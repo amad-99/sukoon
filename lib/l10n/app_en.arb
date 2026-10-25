@@ -1,0 +1,103 @@
+{
+  "@@locale": "en",
+  "appName": "Sukoon",
+  "home": "Home",
+  "qibla": "Qibla",
+  "settings": "Settings",
+  "prayerTimes": "Prayer Times",
+  "nextPrayer": "Next Prayer",
+  "countdown": "Time Remaining",
+  "fajr": "Fajr",
+  "sunrise": "Sunrise",
+  "dhuhr": "Dhuhr",
+  "asr": "Asr",
+  "maghrib": "Maghrib",
+  "isha": "Isha",
+  "language": "Language",
+  "theme": "Theme",
+  "themeRose": "Rose",
+  "themeNavy": "Navy",
+  "english": "English",
+  "arabic": "Arabic",
+  "kurdish": "Kurdish (Sorani)",
+  "location": "Location",
+  "useGps": "Use GPS location",
+  "manualCity": "Manual city selection",
+  "selectCity": "Select city",
+  "searchCityHint": "Search any city (offline)…",
+  "popularCities": "Popular cities",
+  "searchResults": "Search results",
+  "citySearchEmpty": "No cities found. Try another spelling.",
+  "citySearchOffline": "Showing popular cities.",
+  "autoMute": "Auto-Mute / Vibrate",
+  "autoMuteDescription": "Automatically silence or vibrate the phone around prayer times",
+  "muteMode": "Mode",
+  "silentMode": "Silent",
+  "vibrateMode": "Vibrate",
+  "muteOffset": "Trigger offset (minutes)",
+  "muteOffsetHint": "Negative = before Adhan, positive = after",
+  "muteDuration": "Hold duration (minutes)",
+  "grantNotificationPolicy": "Grant notification policy access",
+  "notificationPolicyRequired": "Android requires Notification Policy access to change ringer mode.",
+  "openSettings": "Open Settings",
+  "permissionDenied": "Permission denied",
+  "locationPermissionNeeded": "Location permission is needed for accurate prayer times and Qibla.",
+  "usingDefaultLocation": "Using default location (Erbil, Iraq)",
+  "locationServiceDisabled": "Location is turned off. Enable GPS to use your city.",
+  "locationPermissionDenied": "Location permission denied. Allow location for accurate times.",
+  "locationPermissionDeniedForever": "Location permission blocked. Open app settings to allow it.",
+  "locationTimeout": "Could not get GPS fix. Check signal or pick a city manually.",
+  "locationUnavailable": "GPS unavailable. Using fallback location.",
+  "usingGpsLocation": "GPS: {lat}, {lng}",
+  "@usingGpsLocation": {
+    "placeholders": {
+      "lat": { "type": "String" },
+      "lng": { "type": "String" }
+    }
+  },
+  "usingCityLocation": "City: {city}",
+  "@usingCityLocation": {
+    "placeholders": {
+      "city": { "type": "String" }
+    }
+  },
+  "syncLocation": "Sync location",
+  "enableLocation": "Enable location",
+  "qiblaDirection": "Qibla Direction",
+  "pointToKaaba": "Point your phone toward the Kaaba",
+  "compassUnavailable": "Compass sensor unavailable on this device",
+  "bearing": "Bearing",
+  "degrees": "{value}°",
+  "@degrees": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "hoursMinutes": "{hours}h {minutes}m",
+  "@hoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "loading": "Loading…",
+  "errorGeneric": "Something went wrong",
+  "retry": "Retry",
+  "cityErbil": "Erbil",
+  "cityBaghdad": "Baghdad",
+  "cityBasra": "Basra",
+  "cityMosul": "Mosul",
+  "citySulaymaniyah": "Sulaymaniyah",
+  "cityKirkuk": "Kirkuk",
+  "cityNajaf": "Najaf",
+  "cityKarbala": "Karbala",
+  "cityDuhok": "Duhok",
+  "today": "Today",
+  "currentLocation": "Current location"
+}

@@ -1,0 +1,103 @@
+{
+  "@@locale": "ar",
+  "appName": "سكون",
+  "home": "الرئيسية",
+  "qibla": "القبلة",
+  "settings": "الإعدادات",
+  "prayerTimes": "أوقات الصلاة",
+  "nextPrayer": "الصلاة التالية",
+  "countdown": "الوقت المتبقي",
+  "fajr": "الفجر",
+  "sunrise": "الشروق",
+  "dhuhr": "الظهر",
+  "asr": "العصر",
+  "maghrib": "المغرب",
+  "isha": "العشاء",
+  "language": "اللغة",
+  "theme": "المظهر",
+  "themeRose": "وردي",
+  "themeNavy": "كحلي",
+  "english": "الإنجليزية",
+  "arabic": "العربية",
+  "kurdish": "الكردية (سوراني)",
+  "location": "الموقع",
+  "useGps": "استخدام موقع GPS",
+  "manualCity": "اختيار المدينة يدوياً",
+  "selectCity": "اختر المدينة",
+  "searchCityHint": "ابحث عن أي مدينة (دون اتصال)…",
+  "popularCities": "مدن شائعة",
+  "searchResults": "نتائج البحث",
+  "citySearchEmpty": "لم يتم العثور على مدن. جرّب كتابة أخرى.",
+  "citySearchOffline": "عرض المدن الشائعة.",
+  "autoMute": "كتم / اهتزاز تلقائي",
+  "autoMuteDescription": "كتم الهاتف أو الاهتزاز تلقائياً حول أوقات الصلاة",
+  "muteMode": "الوضع",
+  "silentMode": "صامت",
+  "vibrateMode": "اهتزاز",
+  "muteOffset": "إزاحة التشغيل (دقائق)",
+  "muteOffsetHint": "سالب = قبل الأذان، موجب = بعده",
+  "muteDuration": "مدة الاستمرار (دقائق)",
+  "grantNotificationPolicy": "منح إذن سياسة الإشعارات",
+  "notificationPolicyRequired": "يتطلب أندرويد إذن سياسة الإشعارات لتغيير وضع الرنين.",
+  "openSettings": "فتح الإعدادات",
+  "permissionDenied": "تم رفض الإذن",
+  "locationPermissionNeeded": "إذن الموقع مطلوب لأوقات الصلاة والقبلة بدقة.",
+  "usingDefaultLocation": "استخدام الموقع الافتراضي (أربيل، العراق)",
+  "locationServiceDisabled": "خدمة الموقع مغلقة. فعّل GPS لاستخدام مدينتك.",
+  "locationPermissionDenied": "تم رفض إذن الموقع. اسمح بالموقع لأوقات دقيقة.",
+  "locationPermissionDeniedForever": "إذن الموقع محظور. افتح إعدادات التطبيق للسماح به.",
+  "locationTimeout": "تعذر الحصول على موقع GPS. تحقق من الإشارة أو اختر مدينة يدوياً.",
+  "locationUnavailable": "GPS غير متاح. استخدام موقع بديل.",
+  "usingGpsLocation": "GPS: {lat}, {lng}",
+  "@usingGpsLocation": {
+    "placeholders": {
+      "lat": { "type": "String" },
+      "lng": { "type": "String" }
+    }
+  },
+  "usingCityLocation": "المدينة: {city}",
+  "@usingCityLocation": {
+    "placeholders": {
+      "city": { "type": "String" }
+    }
+  },
+  "syncLocation": "مزامنة الموقع",
+  "enableLocation": "تفعيل الموقع",
+  "qiblaDirection": "اتجاه القبلة",
+  "pointToKaaba": "وجّه هاتفك نحو الكعبة",
+  "compassUnavailable": "مستشعر البوصلة غير متوفر على هذا الجهاز",
+  "bearing": "الاتجاه",
+  "degrees": "{value}°",
+  "@degrees": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "hoursMinutes": "{hours}س {minutes}د",
+  "@hoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "loading": "جاري التحميل…",
+  "errorGeneric": "حدث خطأ ما",
+  "retry": "إعادة المحاولة",
+  "cityErbil": "أربيل",
+  "cityBaghdad": "بغداد",
+  "cityBasra": "البصرة",
+  "cityMosul": "الموصل",
+  "citySulaymaniyah": "السليمانية",
+  "cityKirkuk": "كركوك",
+  "cityNajaf": "النجف",
+  "cityKarbala": "كربلاء",
+  "cityDuhok": "دهوك",
+  "today": "اليوم",
+  "currentLocation": "الموقع الحالي"
+}

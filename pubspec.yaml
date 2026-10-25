@@ -1,0 +1,40 @@
+name: sukoon
+description: Offline-first Islamic Prayer and Utility app (Kurdish, Arabic, English).
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.10.4
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+  provider: ^6.1.5
+  shared_preferences: ^2.5.3
+  intl: any
+  geolocator: ^14.0.2
+  permission_handler: ^12.0.1
+  flutter_compass: ^0.8.1
+  flutter_mute_plus: ^1.1.0
+  muslim_data_flutter: ^1.5.0
+  lottie: ^3.3.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  generate: true
+  uses-material-design: true
+  assets:
+    - assets/lottie/
+    - assets/images/
+  fonts:
+    - family: Family
+      fonts:
+        - asset: assets/fonts/family.ttf

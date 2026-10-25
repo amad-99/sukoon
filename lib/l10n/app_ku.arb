@@ -1,0 +1,103 @@
+{
+  "@@locale": "ku",
+  "appName": "سووکن",
+  "home": "سەرەکی",
+  "qibla": "قیبلە",
+  "settings": "ڕێکخستنەکان",
+  "prayerTimes": "کاتەکانی نوێژ",
+  "nextPrayer": "نوێژی داهاتوو",
+  "countdown": "کاتی ماوە",
+  "fajr": "بەیانی",
+  "sunrise": "خۆرهەڵاتن",
+  "dhuhr": "نیوەڕۆ",
+  "asr": "عەسر",
+  "maghrib": "مەغریب",
+  "isha": "عیشا",
+  "language": "زمان",
+  "theme": "ڕووکار",
+  "themeRose": "گوڵاوی",
+  "themeNavy": "شینی تاریک",
+  "english": "ئینگلیزی",
+  "arabic": "عەرەبی",
+  "kurdish": "کوردی (سۆرانی)",
+  "location": "شوێن",
+  "useGps": "بەکارهێنانی شوێنی GPS",
+  "manualCity": "هەڵبژاردنی شار بە دەستی",
+  "selectCity": "شار هەڵبژێرە",
+  "searchCityHint": "گەڕان بۆ هەر شارێک (بەبێ ئینتەرنێت)…",
+  "popularCities": "شارە بەناوبانگەکان",
+  "searchResults": "ئەنجامەکانی گەڕان",
+  "citySearchEmpty": "هیچ شارێک نەدۆزرایەوە. نووسینێکی تر تاقی بکەرەوە.",
+  "citySearchOffline": "شارە بەناوبانگەکان پیشان بدرێن.",
+  "autoMute": "بێدەنگ / لەرزین خۆکار",
+  "autoMuteDescription": "بێدەنگکردن یان لەرزاندنی مۆبایل خۆکارانە لە دەوری کاتی نوێژ",
+  "muteMode": "دۆخ",
+  "silentMode": "بێدەنگ",
+  "vibrateMode": "لەرزین",
+  "muteOffset": "کاتی دەستپێکردن (خولەک)",
+  "muteOffsetHint": "نەرێنی = پێش بانگ، ئەرێنی = دوای بانگ",
+  "muteDuration": "ماوەی بەردەوامبوون (خولەک)",
+  "grantNotificationPolicy": "پێدانی مۆڵەتی سیاسەتی ئاگاداری",
+  "notificationPolicyRequired": "ئەندرۆید پێویستی بە مۆڵەتی سیاسەتی ئاگاداری هەیە بۆ گۆڕینی دۆخی زەنگ.",
+  "openSettings": "کردنەوەی ڕێکخستنەکان",
+  "permissionDenied": "مۆڵەت ڕەتکرایەوە",
+  "locationPermissionNeeded": "مۆڵەتی شوێن پێویستە بۆ کاتی نوێژ و قیبلەی ورد.",
+  "usingDefaultLocation": "بەکارهێنانی شوێنی بنەڕەتی (هەولێر، عێراق)",
+  "locationServiceDisabled": "شوێن کوژاوەتەوە. GPS هەڵبکە بۆ شارەکەت.",
+  "locationPermissionDenied": "مۆڵەتی شوێن ڕەتکرایەوە. ڕێگە بدە بۆ کاتی ورد.",
+  "locationPermissionDeniedForever": "مۆڵەتی شوێن قەدەغەیە. ڕێکخستنی ئەپ بکەرەوە.",
+  "locationTimeout": "GPS نەدۆزرایەوە. سیگناڵ بپشکنە یان شار هەڵبژێرە.",
+  "locationUnavailable": "GPS بەردەست نییە. شوێنی جێگرەوە بەکاردێت.",
+  "usingGpsLocation": "GPS: {lat}, {lng}",
+  "@usingGpsLocation": {
+    "placeholders": {
+      "lat": { "type": "String" },
+      "lng": { "type": "String" }
+    }
+  },
+  "usingCityLocation": "شار: {city}",
+  "@usingCityLocation": {
+    "placeholders": {
+      "city": { "type": "String" }
+    }
+  },
+  "syncLocation": "هاوکاتکردنی شوێن",
+  "enableLocation": "چالاککردنی شوێن",
+  "qiblaDirection": "ئاڕاستەی قیبلە",
+  "pointToKaaba": "مۆبایلەکەت بەرەو کەعبە ئاراستە بکە",
+  "compassUnavailable": "هەستەوەری قیبلەنەما لەم ئامێرەدا نییە",
+  "bearing": "ئاڕاستە",
+  "degrees": "{value}°",
+  "@degrees": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "hoursMinutes": "{hours}ک {minutes}خ",
+  "@hoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "loading": "بارکردن…",
+  "errorGeneric": "هەڵەیەک ڕوویدا",
+  "retry": "هەوڵدانەوە",
+  "cityErbil": "هەولێر",
+  "cityBaghdad": "بەغدا",
+  "cityBasra": "بەسرە",
+  "cityMosul": "موسڵ",
+  "citySulaymaniyah": "سلێمانی",
+  "cityKirkuk": "کەرکووک",
+  "cityNajaf": "نەجەف",
+  "cityKarbala": "کەربەلا",
+  "cityDuhok": "دهۆک",
+  "today": "ئەمڕۆ",
+  "currentLocation": "شوێنی ئێستا"
+}

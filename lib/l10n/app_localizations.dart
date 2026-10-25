@@ -1,0 +1,570 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_ar.dart';
+import 'app_localizations_en.dart';
+import 'app_localizations_ku.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('ar'),
+    Locale('en'),
+    Locale('ku'),
+  ];
+
+  /// No description provided for @appName.
+  ///
+  /// In en, this message translates to:
+  /// **'Sukoon'**
+  String get appName;
+
+  /// No description provided for @home.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get home;
+
+  /// No description provided for @qibla.
+  ///
+  /// In en, this message translates to:
+  /// **'Qibla'**
+  String get qibla;
+
+  /// No description provided for @settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settings;
+
+  /// No description provided for @prayerTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer Times'**
+  String get prayerTimes;
+
+  /// No description provided for @nextPrayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Next Prayer'**
+  String get nextPrayer;
+
+  /// No description provided for @countdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Time Remaining'**
+  String get countdown;
+
+  /// No description provided for @fajr.
+  ///
+  /// In en, this message translates to:
+  /// **'Fajr'**
+  String get fajr;
+
+  /// No description provided for @sunrise.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunrise'**
+  String get sunrise;
+
+  /// No description provided for @dhuhr.
+  ///
+  /// In en, this message translates to:
+  /// **'Dhuhr'**
+  String get dhuhr;
+
+  /// No description provided for @asr.
+  ///
+  /// In en, this message translates to:
+  /// **'Asr'**
+  String get asr;
+
+  /// No description provided for @maghrib.
+  ///
+  /// In en, this message translates to:
+  /// **'Maghrib'**
+  String get maghrib;
+
+  /// No description provided for @isha.
+  ///
+  /// In en, this message translates to:
+  /// **'Isha'**
+  String get isha;
+
+  /// No description provided for @language.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get language;
+
+  /// No description provided for @theme.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get theme;
+
+  /// No description provided for @themeRose.
+  ///
+  /// In en, this message translates to:
+  /// **'Rose'**
+  String get themeRose;
+
+  /// No description provided for @themeNavy.
+  ///
+  /// In en, this message translates to:
+  /// **'Navy'**
+  String get themeNavy;
+
+  /// No description provided for @english.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get english;
+
+  /// No description provided for @arabic.
+  ///
+  /// In en, this message translates to:
+  /// **'Arabic'**
+  String get arabic;
+
+  /// No description provided for @kurdish.
+  ///
+  /// In en, this message translates to:
+  /// **'Kurdish (Sorani)'**
+  String get kurdish;
+
+  /// No description provided for @location.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get location;
+
+  /// No description provided for @useGps.
+  ///
+  /// In en, this message translates to:
+  /// **'Use GPS location'**
+  String get useGps;
+
+  /// No description provided for @manualCity.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual city selection'**
+  String get manualCity;
+
+  /// No description provided for @selectCity.
+  ///
+  /// In en, this message translates to:
+  /// **'Select city'**
+  String get selectCity;
+
+  /// No description provided for @searchCityHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search any city (offline)…'**
+  String get searchCityHint;
+
+  /// No description provided for @popularCities.
+  ///
+  /// In en, this message translates to:
+  /// **'Popular cities'**
+  String get popularCities;
+
+  /// No description provided for @searchResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Search results'**
+  String get searchResults;
+
+  /// No description provided for @citySearchEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No cities found. Try another spelling.'**
+  String get citySearchEmpty;
+
+  /// No description provided for @citySearchOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing popular cities.'**
+  String get citySearchOffline;
+
+  /// No description provided for @autoMute.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-Mute / Vibrate'**
+  String get autoMute;
+
+  /// No description provided for @autoMuteDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatically silence or vibrate the phone around prayer times'**
+  String get autoMuteDescription;
+
+  /// No description provided for @muteMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Mode'**
+  String get muteMode;
+
+  /// No description provided for @silentMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Silent'**
+  String get silentMode;
+
+  /// No description provided for @vibrateMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Vibrate'**
+  String get vibrateMode;
+
+  /// No description provided for @muteOffset.
+  ///
+  /// In en, this message translates to:
+  /// **'Trigger offset (minutes)'**
+  String get muteOffset;
+
+  /// No description provided for @muteOffsetHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Negative = before Adhan, positive = after'**
+  String get muteOffsetHint;
+
+  /// No description provided for @muteDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold duration (minutes)'**
+  String get muteDuration;
+
+  /// No description provided for @grantNotificationPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Grant notification policy access'**
+  String get grantNotificationPolicy;
+
+  /// No description provided for @notificationPolicyRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Android requires Notification Policy access to change ringer mode.'**
+  String get notificationPolicyRequired;
+
+  /// No description provided for @openSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Settings'**
+  String get openSettings;
+
+  /// No description provided for @permissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Permission denied'**
+  String get permissionDenied;
+
+  /// No description provided for @locationPermissionNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission is needed for accurate prayer times and Qibla.'**
+  String get locationPermissionNeeded;
+
+  /// No description provided for @usingDefaultLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Using default location (Erbil, Iraq)'**
+  String get usingDefaultLocation;
+
+  /// No description provided for @locationServiceDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Location is turned off. Enable GPS to use your city.'**
+  String get locationServiceDisabled;
+
+  /// No description provided for @locationPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission denied. Allow location for accurate times.'**
+  String get locationPermissionDenied;
+
+  /// No description provided for @locationPermissionDeniedForever.
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission blocked. Open app settings to allow it.'**
+  String get locationPermissionDeniedForever;
+
+  /// No description provided for @locationTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not get GPS fix. Check signal or pick a city manually.'**
+  String get locationTimeout;
+
+  /// No description provided for @locationUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'GPS unavailable. Using fallback location.'**
+  String get locationUnavailable;
+
+  /// No description provided for @usingGpsLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'GPS: {lat}, {lng}'**
+  String usingGpsLocation(String lat, String lng);
+
+  /// No description provided for @usingCityLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'City: {city}'**
+  String usingCityLocation(String city);
+
+  /// No description provided for @syncLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync location'**
+  String get syncLocation;
+
+  /// No description provided for @enableLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable location'**
+  String get enableLocation;
+
+  /// No description provided for @qiblaDirection.
+  ///
+  /// In en, this message translates to:
+  /// **'Qibla Direction'**
+  String get qiblaDirection;
+
+  /// No description provided for @pointToKaaba.
+  ///
+  /// In en, this message translates to:
+  /// **'Point your phone toward the Kaaba'**
+  String get pointToKaaba;
+
+  /// No description provided for @compassUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Compass sensor unavailable on this device'**
+  String get compassUnavailable;
+
+  /// No description provided for @bearing.
+  ///
+  /// In en, this message translates to:
+  /// **'Bearing'**
+  String get bearing;
+
+  /// No description provided for @degrees.
+  ///
+  /// In en, this message translates to:
+  /// **'{value}°'**
+  String degrees(String value);
+
+  /// No description provided for @hoursMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours}h {minutes}m'**
+  String hoursMinutes(int hours, int minutes);
+
+  /// No description provided for @loading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading…'**
+  String get loading;
+
+  /// No description provided for @errorGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong'**
+  String get errorGeneric;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
+
+  /// No description provided for @cityErbil.
+  ///
+  /// In en, this message translates to:
+  /// **'Erbil'**
+  String get cityErbil;
+
+  /// No description provided for @cityBaghdad.
+  ///
+  /// In en, this message translates to:
+  /// **'Baghdad'**
+  String get cityBaghdad;
+
+  /// No description provided for @cityBasra.
+  ///
+  /// In en, this message translates to:
+  /// **'Basra'**
+  String get cityBasra;
+
+  /// No description provided for @cityMosul.
+  ///
+  /// In en, this message translates to:
+  /// **'Mosul'**
+  String get cityMosul;
+
+  /// No description provided for @citySulaymaniyah.
+  ///
+  /// In en, this message translates to:
+  /// **'Sulaymaniyah'**
+  String get citySulaymaniyah;
+
+  /// No description provided for @cityKirkuk.
+  ///
+  /// In en, this message translates to:
+  /// **'Kirkuk'**
+  String get cityKirkuk;
+
+  /// No description provided for @cityNajaf.
+  ///
+  /// In en, this message translates to:
+  /// **'Najaf'**
+  String get cityNajaf;
+
+  /// No description provided for @cityKarbala.
+  ///
+  /// In en, this message translates to:
+  /// **'Karbala'**
+  String get cityKarbala;
+
+  /// No description provided for @cityDuhok.
+  ///
+  /// In en, this message translates to:
+  /// **'Duhok'**
+  String get cityDuhok;
+
+  /// No description provided for @today.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get today;
+
+  /// No description provided for @currentLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Current location'**
+  String get currentLocation;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['ar', 'en', 'ku'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'ar':
+      return AppLocalizationsAr();
+    case 'en':
+      return AppLocalizationsEn();
+    case 'ku':
+      return AppLocalizationsKu();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}
