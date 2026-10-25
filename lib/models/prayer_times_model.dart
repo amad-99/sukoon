@@ -54,11 +54,24 @@ class NextPrayerInfo {
     required this.name,
     required this.time,
     required this.remaining,
+    required this.previousTime,
   });
 
   final PrayerName name;
   final DateTime time;
   final Duration remaining;
+
+  /// Start of the current interval (previous prayer / marker).
+  final DateTime previousTime;
+
+  /// 0 = just after previous prayer; 1 = at next adhan.
+  double get progress {
+    final totalMs = time.difference(previousTime).inMilliseconds;
+    if (totalMs <= 0) return 1.0;
+    final remMs = remaining.inMilliseconds;
+    final clampedRem = remMs < 0 ? 0 : (remMs > totalMs ? totalMs : remMs);
+    return ((totalMs - clampedRem) / totalMs).clamp(0.0, 1.0);
+  }
 }
 
 /// Ringer behaviour during auto-mute windows.

@@ -7,6 +7,8 @@ import '../../providers/prayer_provider.dart';
 import '../../providers/settings_provider.dart';
 import '../../services/location_service.dart';
 import '../../theme/app_colors.dart';
+import '../widgets/animated_prayer_icon.dart';
+import '../widgets/prayer_countdown_progress.dart';
 import '../widgets/prayer_name_l10n.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -21,7 +23,7 @@ class HomeScreen extends StatelessWidget {
       body: CustomScrollView(
         slivers: [
           SliverAppBar(
-            expandedHeight: 200,
+            expandedHeight: 228,
             pinned: true,
             backgroundColor: AppColors.primary,
             foregroundColor: AppColors.onHero,
@@ -87,10 +89,10 @@ class HomeScreen extends StatelessWidget {
                     final isNext = prayer.next?.name == entry.key &&
                         prayer.next!.time.day == entry.value.day;
                     return _PrayerTile(
+                      prayer: entry.key,
                       name: entry.key.label(l10n),
                       time: formatPrayerClock(context, entry.value),
                       isNext: isNext,
-                      icon: _iconFor(entry.key),
                     );
                   },
                   childCount: 1 + prayer.today!.asList.length,
@@ -100,23 +102,6 @@ class HomeScreen extends StatelessWidget {
         ],
       ),
     );
-  }
-
-  IconData _iconFor(PrayerName name) {
-    switch (name) {
-      case PrayerName.fajr:
-        return Icons.nights_stay_outlined;
-      case PrayerName.sunrise:
-        return Icons.wb_twilight_outlined;
-      case PrayerName.dhuhr:
-        return Icons.wb_sunny_outlined;
-      case PrayerName.asr:
-        return Icons.wb_cloudy_outlined;
-      case PrayerName.maghrib:
-        return Icons.nightlight_outlined;
-      case PrayerName.isha:
-        return Icons.dark_mode_outlined;
-    }
   }
 }
 
@@ -285,14 +270,14 @@ class _CountdownCard extends StatelessWidget {
             fontWeight: FontWeight.w500,
           ),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 4),
         Text(
           '${hours.toString().padLeft(2, '0')}:'
           '${minutes.toString().padLeft(2, '0')}:'
           '${seconds.toString().padLeft(2, '0')}',
           style: TextStyle(
             color: AppColors.heroCountdown,
-            fontSize: 36,
+            fontSize: 34,
             fontWeight: FontWeight.w700,
             letterSpacing: 2,
             fontFeatures: const [FontFeature.tabularFigures()],
@@ -305,6 +290,8 @@ class _CountdownCard extends StatelessWidget {
             fontSize: 12,
           ),
         ),
+        const SizedBox(height: 10),
+        PrayerCountdownProgress(progress: next.progress),
       ],
     );
   }
@@ -312,20 +299,21 @@ class _CountdownCard extends StatelessWidget {
 
 class _PrayerTile extends StatelessWidget {
   const _PrayerTile({
+    required this.prayer,
     required this.name,
     required this.time,
     required this.isNext,
-    required this.icon,
   });
 
+  final PrayerName prayer;
   final String name;
   final String time;
   final bool isNext;
-  final IconData icon;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final iconColor = isNext ? AppColors.primary : scheme.primary;
     return AnimatedContainer(
       duration: const Duration(milliseconds: 250),
       margin: const EdgeInsets.only(bottom: 10),
@@ -343,7 +331,11 @@ class _PrayerTile extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(icon, color: isNext ? AppColors.primary : scheme.primary),
+          AnimatedPrayerIcon(
+            prayer: prayer,
+            color: iconColor,
+            emphasized: isNext,
+          ),
           const SizedBox(width: 14),
           Expanded(
             child: Text(

@@ -101,12 +101,18 @@ class PrayerService {
     DateTime? now,
   }) {
     final current = now ?? DateTime.now();
-    for (final entry in today.asList) {
+    final list = today.asList;
+    for (var i = 0; i < list.length; i++) {
+      final entry = list[i];
       if (entry.value.isAfter(current)) {
+        final previous = i == 0
+            ? today.isha.subtract(const Duration(days: 1))
+            : list[i - 1].value;
         return NextPrayerInfo(
           name: entry.key,
           time: entry.value,
           remaining: entry.value.difference(current),
+          previousTime: previous,
         );
       }
     }
@@ -114,6 +120,7 @@ class PrayerService {
       name: PrayerName.fajr,
       time: tomorrow.fajr,
       remaining: tomorrow.fajr.difference(current),
+      previousTime: today.isha,
     );
   }
 
