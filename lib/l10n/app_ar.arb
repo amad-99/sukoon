@@ -79,7 +79,7 @@
   "locationPermissionDeniedForever": "إذن الموقع محظور. افتح إعدادات التطبيق للسماح به.",
   "locationTimeout": "تعذر الحصول على موقع GPS. تحقق من الإشارة أو اختر مدينة يدوياً.",
   "locationUnavailable": "GPS غير متاح. استخدام موقع بديل.",
-  "usingGpsLocation": "GPS: {place}",
+  "usingGpsLocation": "{place}",
   "@usingGpsLocation": {
     "placeholders": {
       "place": { "type": "String" }

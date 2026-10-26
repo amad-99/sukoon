@@ -79,7 +79,7 @@
   "locationPermissionDeniedForever": "مۆڵەتی شوێن قەدەغەیە. ڕێکخستنی ئەپ بکەرەوە.",
   "locationTimeout": "GPS نەدۆزرایەوە. سیگناڵ بپشکنە یان شار هەڵبژێرە.",
   "locationUnavailable": "GPS بەردەست نییە. شوێنی جێگرەوە بەکاردێت.",
-  "usingGpsLocation": "GPS: {place}",
+  "usingGpsLocation": "{place}",
   "@usingGpsLocation": {
     "placeholders": {
       "place": { "type": "String" }

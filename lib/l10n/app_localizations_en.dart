@@ -237,7 +237,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String usingGpsLocation(String place) {
-    return 'GPS: $place';
+    return '$place';
   }
 
   @override

@@ -10,36 +10,46 @@ class PrayerCountdownProgress extends StatelessWidget {
   const PrayerCountdownProgress({
     super.key,
     required this.progress,
+    this.labelUnderIcon,
   });
 
   final double progress;
+
+  /// Centered directly under the moving pray icon (follows its position).
+  final String? labelUnderIcon;
 
   @override
   Widget build(BuildContext context) {
     final p = progress.clamp(0.0, 1.0);
     final isRtl = Directionality.of(context) == TextDirection.rtl;
     final edgeX = isRtl ? (1.0 - 2.0 * p) : (-1.0 + 2.0 * p);
+    final hasLabel = labelUnderIcon != null && labelUnderIcon!.isNotEmpty;
 
     return SizedBox(
-      height: 36,
+      height: hasLabel ? 64 : 36,
       child: LayoutBuilder(
         builder: (context, constraints) {
           return Stack(
-            alignment: Alignment.center,
             clipBehavior: Clip.none,
             children: [
-              // Track
-              Container(
-                height: 7,
-                width: constraints.maxWidth,
-                decoration: BoxDecoration(
-                  color: AppColors.onHero.withValues(alpha: 0.22),
-                  borderRadius: BorderRadius.circular(999),
+              // Track — vertically centered in the upper band (icon zone).
+              Positioned(
+                top: 14,
+                left: 0,
+                right: 0,
+                child: Container(
+                  height: 7,
+                  decoration: BoxDecoration(
+                    color: AppColors.onHero.withValues(alpha: 0.22),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
                 ),
               ),
               // Fill
-              Align(
-                alignment: isRtl ? Alignment.centerRight : Alignment.centerLeft,
+              Positioned(
+                top: 14,
+                left: isRtl ? null : 0,
+                right: isRtl ? 0 : null,
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 400),
                   curve: Curves.easeOutCubic,
@@ -63,10 +73,28 @@ class PrayerCountdownProgress extends StatelessWidget {
                   ),
                 ),
               ),
-              // Animated pray icon at the tip of the fill
+              // Icon + optional label, locked to the tip of the fill.
               Align(
-                alignment: Alignment(edgeX, 0),
-                child: const _AnimatedPrayIcon(),
+                alignment: Alignment(edgeX, -1),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const _AnimatedPrayIcon(),
+                    if (hasLabel) ...[
+                      const SizedBox(height: 8),
+                      Text(
+                        labelUnderIcon!,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: AppColors.onHero.withValues(alpha: 0.95),
+                          fontWeight: FontWeight.w600,
+                          fontSize: 12,
+                          height: 1.1,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
               ),
             ],
           );

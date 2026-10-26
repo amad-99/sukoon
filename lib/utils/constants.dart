@@ -30,6 +30,7 @@ class AppConstants {
   static const String prefMuteDuration = 'mute_duration_minutes';
   static const String prefMuteActive = 'mute_active_by_us';
   static const String prefMutePreviousMode = 'mute_previous_ringer_mode';
+  static const String prefMuteScheduleJson = 'mute_schedule_json';
   static const String prefLastGpsLat = 'last_gps_lat';
   static const String prefLastGpsLng = 'last_gps_lng';
 }

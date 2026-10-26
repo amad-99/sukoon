@@ -44,17 +44,26 @@ class _SettingsScreenState extends State<SettingsScreen>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      unawaited(_refreshPolicy());
+      // Only refresh the permission badge — avoid heavy reschedule while a
+      // system settings screen is closing (that was crashing the sheet).
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(_refreshPolicy());
+      });
     }
   }
 
-  Future<void> _refreshPolicy() async {
-    final granted =
-        await context.read<PrayerProvider>().muteService.isPolicyAccessGranted;
+  Future<void> _refreshPolicy({bool reschedule = false}) async {
     if (!mounted) return;
-    setState(() => _policyGranted = granted);
-    if (granted) {
-      await context.read<PrayerProvider>().onAppResumed();
+    try {
+      final prayer = context.read<PrayerProvider>();
+      final granted = await prayer.muteService.isPolicyAccessGranted;
+      if (!mounted) return;
+      setState(() => _policyGranted = granted);
+      if (reschedule && granted) {
+        await prayer.onAppResumed();
+      }
+    } catch (e) {
+      debugPrint('Settings _refreshPolicy failed: $e');
     }
   }
 
@@ -340,6 +349,12 @@ class _SettingsScreenState extends State<SettingsScreen>
         );
         return;
       }
+    }
+
+    // Exact alarms help mute fire while the app is closed (Android 12+).
+    final exact = await prayer.muteService.canScheduleExactAlarms;
+    if (!exact && mounted) {
+      await prayer.muteService.openExactAlarmSettings();
     }
 
     await settings.setAutoMuteEnabled(true);

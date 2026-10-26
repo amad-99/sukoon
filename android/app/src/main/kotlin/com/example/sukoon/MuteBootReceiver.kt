@@ -1,0 +1,45 @@
+package com.example.sukoon
+
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.util.Log
+import org.json.JSONArray
+
+/**
+ * After reboot, re-arms mute alarms from the last schedule Flutter persisted.
+ */
+class MuteBootReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent?) {
+        val action = intent?.action ?: return
+        if (action != Intent.ACTION_BOOT_COMPLETED &&
+            action != Intent.ACTION_LOCKED_BOOT_COMPLETED
+        ) {
+            return
+        }
+        val prefs = context.getSharedPreferences(MuteAlarmReceiver.PREFS, Context.MODE_PRIVATE)
+        val raw = prefs.getString(KEY_SCHEDULE_JSON, null) ?: return
+        try {
+            val arr = JSONArray(raw)
+            val windows = mutableListOf<Map<String, Any>>()
+            for (i in 0 until arr.length()) {
+                val o = arr.getJSONObject(i)
+                windows.add(
+                    mapOf(
+                        "startMs" to o.getLong("startMs"),
+                        "endMs" to o.getLong("endMs"),
+                        "mode" to o.getString("mode"),
+                    ),
+                )
+            }
+            MuteScheduler.schedule(context, windows)
+            Log.i(MuteAlarmReceiver.TAG, "re-armed ${windows.size} windows after boot")
+        } catch (e: Exception) {
+            Log.e(MuteAlarmReceiver.TAG, "boot reschedule failed: ${e.message}")
+        }
+    }
+
+    companion object {
+        const val KEY_SCHEDULE_JSON = "schedule_json"
+    }
+}

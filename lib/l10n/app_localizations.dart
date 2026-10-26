@@ -517,7 +517,7 @@ abstract class AppLocalizations {
   /// No description provided for @usingGpsLocation.
   ///
   /// In en, this message translates to:
-  /// **'GPS: {place}'**
+  /// **'{place}'**
   String usingGpsLocation(String place);
 
   /// No description provided for @usingCityLocation.

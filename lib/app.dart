@@ -86,7 +86,10 @@ class _AppBootstrapState extends State<AppBootstrap>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed && _ready) {
-      unawaited(context.read<PrayerProvider>().onAppResumed());
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        unawaited(context.read<PrayerProvider>().onAppResumed());
+      });
     }
   }
 

@@ -79,7 +79,7 @@
   "locationPermissionDeniedForever": "Location permission blocked. Open app settings to allow it.",
   "locationTimeout": "Could not get GPS fix. Check signal or pick a city manually.",
   "locationUnavailable": "GPS unavailable. Using fallback location.",
-  "usingGpsLocation": "GPS: {place}",
+  "usingGpsLocation": "{place}",
   "@usingGpsLocation": {
     "placeholders": {
       "place": { "type": "String" }
