@@ -18,7 +18,7 @@ class AppSettings {
     this.hasFixedPrayerTime = false,
     this.autoMuteEnabled = false,
     this.muteMode = MuteMode.silent,
-    this.muteOffsetMinutes = 0,
+    this.muteOffsetMinutes = 0, // minutes before Adhan
     this.muteDurationMinutes = 20,
   });
 

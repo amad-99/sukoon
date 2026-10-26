@@ -25,8 +25,11 @@ class AppConstants {
   static const String prefHasFixedPrayer = 'has_fixed_prayer';
   static const String prefAutoMute = 'auto_mute_enabled';
   static const String prefMuteMode = 'mute_mode'; // silent | vibrate
-  static const String prefMuteOffset = 'mute_offset_minutes';
+  static const String prefMuteOffset = 'mute_offset_minutes'; // legacy signed
+  static const String prefMuteBefore = 'mute_before_minutes';
   static const String prefMuteDuration = 'mute_duration_minutes';
+  static const String prefMuteActive = 'mute_active_by_us';
+  static const String prefMutePreviousMode = 'mute_previous_ringer_mode';
   static const String prefLastGpsLat = 'last_gps_lat';
   static const String prefLastGpsLng = 'last_gps_lng';
 }

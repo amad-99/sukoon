@@ -112,23 +112,99 @@ class AppLocalizationsEn extends AppLocalizations {
   String get vibrateMode => 'Vibrate';
 
   @override
-  String get muteOffset => 'Trigger offset (minutes)';
+  String get muteOffset => 'Minutes before Adhan';
 
   @override
-  String get muteOffsetHint => 'Negative = before Adhan, positive = after';
+  String get muteOffsetHint =>
+      'How early mute starts before prayer. 0 = at Adhan time.';
 
   @override
-  String get muteDuration => 'Hold duration (minutes)';
+  String get muteDuration => 'Mute duration';
 
   @override
-  String get grantNotificationPolicy => 'Grant notification policy access';
+  String get muteDurationHint =>
+      'Slide up to 2 hours, or tap the time to set a custom length (up to 5 hours).';
+
+  @override
+  String get muteCustomDuration => 'Custom duration';
+
+  @override
+  String muteMinutes(int value) {
+    return '$value min';
+  }
+
+  @override
+  String get hoursLabel => 'Hours';
+
+  @override
+  String get minutesLabel => 'Minutes';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get grantNotificationPolicy => 'Allow Auto-Mute';
 
   @override
   String get notificationPolicyRequired =>
-      'Android requires Notification Policy access to change ringer mode.';
+      'Sukoon needs Do Not Disturb access to mute or vibrate at prayer time. Tap Allow, find Sukoon in the list, and turn it ON. When you return, Auto-Mute continues automatically.';
 
   @override
   String get openSettings => 'Open Settings';
+
+  @override
+  String get mutePermissionGranted => 'Auto-Mute permission is ready';
+
+  @override
+  String get mutePermissionMissing => 'Allow Auto-Mute permission to continue';
+
+  @override
+  String get mutePermissionAllow => 'Allow in this app';
+
+  @override
+  String get mutePermissionContinue => 'Continue';
+
+  @override
+  String get mutePermissionWaiting =>
+      'Waiting for permission… return here after enabling Sukoon';
+
+  @override
+  String get mutePermissionInAppBody =>
+      'Android only lets apps change the ringer after you allow Sukoon once. You stay in this flow — enable Sukoon in the list, then come back. After the mute period ends, your previous sound mode is restored.';
+
+  @override
+  String get mutePermissionStep1 => 'Tap Allow in this app';
+
+  @override
+  String get mutePermissionStep2 => 'Find Sukoon and turn the switch ON';
+
+  @override
+  String get mutePermissionStep3 =>
+      'Return here — Auto-Mute turns on by itself';
+
+  @override
+  String get testMute => 'Test mute now';
+
+  @override
+  String get testMuteSuccess =>
+      'Muted for 15 seconds, then restores your previous sound mode';
+
+  @override
+  String get testMuteFailed =>
+      'Could not change ringer. Allow Auto-Mute permission first.';
+
+  @override
+  String get muteActiveNow =>
+      'Muted now — will restore previous mode after the period';
+
+  @override
+  String muteNextAt(String time) {
+    return 'Next mute: $time';
+  }
+
+  @override
+  String get muteRestoresPrevious =>
+      'After each mute period, Sukoon restores your previous sound mode (Normal / Vibrate / Silent).';
 
   @override
   String get permissionDenied => 'Permission denied';
@@ -160,8 +236,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get locationUnavailable => 'GPS unavailable. Using fallback location.';
 
   @override
-  String usingGpsLocation(String lat, String lng) {
-    return 'GPS: $lat, $lng';
+  String usingGpsLocation(String place) {
+    return 'GPS: $place';
   }
 
   @override

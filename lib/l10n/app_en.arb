@@ -34,12 +34,43 @@
   "muteMode": "Mode",
   "silentMode": "Silent",
   "vibrateMode": "Vibrate",
-  "muteOffset": "Trigger offset (minutes)",
-  "muteOffsetHint": "Negative = before Adhan, positive = after",
-  "muteDuration": "Hold duration (minutes)",
-  "grantNotificationPolicy": "Grant notification policy access",
-  "notificationPolicyRequired": "Android requires Notification Policy access to change ringer mode.",
+  "muteOffset": "Minutes before Adhan",
+  "muteOffsetHint": "How early mute starts before prayer. 0 = at Adhan time.",
+  "muteDuration": "Mute duration",
+  "muteDurationHint": "Slide up to 2 hours, or tap the time to set a custom length (up to 5 hours).",
+  "muteCustomDuration": "Custom duration",
+  "muteMinutes": "{value} min",
+  "@muteMinutes": {
+    "placeholders": {
+      "value": { "type": "int" }
+    }
+  },
+  "hoursLabel": "Hours",
+  "minutesLabel": "Minutes",
+  "save": "Save",
+  "grantNotificationPolicy": "Allow Auto-Mute",
+  "notificationPolicyRequired": "Sukoon needs Do Not Disturb access to mute or vibrate at prayer time. Tap Allow, find Sukoon in the list, and turn it ON. When you return, Auto-Mute continues automatically.",
   "openSettings": "Open Settings",
+  "mutePermissionGranted": "Auto-Mute permission is ready",
+  "mutePermissionMissing": "Allow Auto-Mute permission to continue",
+  "mutePermissionAllow": "Allow in this app",
+  "mutePermissionContinue": "Continue",
+  "mutePermissionWaiting": "Waiting for permission… return here after enabling Sukoon",
+  "mutePermissionInAppBody": "Android only lets apps change the ringer after you allow Sukoon once. You stay in this flow — enable Sukoon in the list, then come back. After the mute period ends, your previous sound mode is restored.",
+  "mutePermissionStep1": "Tap Allow in this app",
+  "mutePermissionStep2": "Find Sukoon and turn the switch ON",
+  "mutePermissionStep3": "Return here — Auto-Mute turns on by itself",
+  "testMute": "Test mute now",
+  "testMuteSuccess": "Muted for 15 seconds, then restores your previous sound mode",
+  "testMuteFailed": "Could not change ringer. Allow Auto-Mute permission first.",
+  "muteActiveNow": "Muted now — will restore previous mode after the period",
+  "muteNextAt": "Next mute: {time}",
+  "@muteNextAt": {
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  },
+  "muteRestoresPrevious": "After each mute period, Sukoon restores your previous sound mode (Normal / Vibrate / Silent).",
   "permissionDenied": "Permission denied",
   "locationPermissionNeeded": "Location permission is needed for accurate prayer times and Qibla.",
   "usingDefaultLocation": "Using default location (Erbil, Iraq)",
@@ -48,11 +79,10 @@
   "locationPermissionDeniedForever": "Location permission blocked. Open app settings to allow it.",
   "locationTimeout": "Could not get GPS fix. Check signal or pick a city manually.",
   "locationUnavailable": "GPS unavailable. Using fallback location.",
-  "usingGpsLocation": "GPS: {lat}, {lng}",
+  "usingGpsLocation": "GPS: {place}",
   "@usingGpsLocation": {
     "placeholders": {
-      "lat": { "type": "String" },
-      "lng": { "type": "String" }
+      "place": { "type": "String" }
     }
   },
   "usingCityLocation": "City: {city}",

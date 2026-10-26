@@ -79,15 +79,16 @@ class PrayerProvider extends ChangeNotifier {
 
       _locationFailure = resolved.failure;
       _usedFallback = s.useGps && !resolved.usedGps;
-      _location = resolved.location;
+      final place = await _prayerService.resolvePlaceName(resolved.location);
+      _location = place;
 
       final now = DateTime.now();
       final today = await _prayerService.getTimes(
-        location: resolved.location,
+        location: place,
         date: now,
       );
       final tomorrow = await _prayerService.getTimes(
-        location: resolved.location,
+        location: place,
         date: now.add(const Duration(days: 1)),
       );
 
@@ -128,7 +129,22 @@ class PrayerProvider extends ChangeNotifier {
         return;
       }
     }
+    // Keep ringer in sync with prayer mute windows while the process is alive.
+    if (_settings.settings.autoMuteEnabled || _muteService.isMutedByUs) {
+      unawaited(_muteService.sync(DateTime.now()));
+    }
     notifyListeners();
+  }
+
+  /// Call when the app returns to foreground (e.g. after DND permission screen).
+  Future<void> onAppResumed() async {
+    await _rescheduleMute();
+  }
+
+  /// Immediate mute test (verifies Do Not Disturb / policy access).
+  Future<bool> testMuteNow() async {
+    final mode = _settings.settings.muteMode;
+    return _muteService.startTest(mode: mode);
   }
 
   Future<void> _rescheduleMute() async {
@@ -139,7 +155,8 @@ class PrayerProvider extends ChangeNotifier {
       tomorrow: _tomorrow!,
       enabled: s.autoMuteEnabled,
       muteMode: s.muteMode,
-      offsetMinutes: s.muteOffsetMinutes,
+      // Settings store minutes *before* Adhan; mute service uses signed offset.
+      offsetMinutes: -s.muteOffsetMinutes,
       durationMinutes: s.muteDurationMinutes,
     );
   }

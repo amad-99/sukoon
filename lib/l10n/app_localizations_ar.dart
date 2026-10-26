@@ -112,23 +112,95 @@ class AppLocalizationsAr extends AppLocalizations {
   String get vibrateMode => 'اهتزاز';
 
   @override
-  String get muteOffset => 'إزاحة التشغيل (دقائق)';
+  String get muteOffset => 'دقائق قبل الأذان';
 
   @override
-  String get muteOffsetHint => 'سالب = قبل الأذان، موجب = بعده';
+  String get muteOffsetHint => 'متى يبدأ الكتم قبل الصلاة. 0 = عند الأذان.';
 
   @override
-  String get muteDuration => 'مدة الاستمرار (دقائق)';
+  String get muteDuration => 'مدة الكتم';
 
   @override
-  String get grantNotificationPolicy => 'منح إذن سياسة الإشعارات';
+  String get muteDurationHint =>
+      'اسحب حتى ساعتين، أو اضغط على الوقت لتحديد مدة مخصصة (حتى 5 ساعات).';
+
+  @override
+  String get muteCustomDuration => 'مدة مخصصة';
+
+  @override
+  String muteMinutes(int value) {
+    return '$value د';
+  }
+
+  @override
+  String get hoursLabel => 'ساعات';
+
+  @override
+  String get minutesLabel => 'دقائق';
+
+  @override
+  String get save => 'حفظ';
+
+  @override
+  String get grantNotificationPolicy => 'السماح بالكتم التلقائي';
 
   @override
   String get notificationPolicyRequired =>
-      'يتطلب أندرويد إذن سياسة الإشعارات لتغيير وضع الرنين.';
+      'يحتاج سكون إذن عدم الإزعاج لكتم أو اهتزاز الهاتف عند الصلاة. اضغط السماح، ابحث عن سكون، وفعّله. عند العودة يكمل الكتم التلقائي وحده.';
 
   @override
   String get openSettings => 'فتح الإعدادات';
+
+  @override
+  String get mutePermissionGranted => 'إذن الكتم التلقائي جاهز';
+
+  @override
+  String get mutePermissionMissing => 'اسمح بإذن الكتم التلقائي للمتابعة';
+
+  @override
+  String get mutePermissionAllow => 'السماح من التطبيق';
+
+  @override
+  String get mutePermissionContinue => 'متابعة';
+
+  @override
+  String get mutePermissionWaiting => 'بانتظار الإذن… ارجع هنا بعد تفعيل سكون';
+
+  @override
+  String get mutePermissionInAppBody =>
+      'أندرويد يسمح بتغيير الرنين فقط بعد السماح لسكون مرة واحدة. ابقَ في هذه الخطوة — فعّل سكون في القائمة ثم ارجع. بعد انتهاء مدة الكتم يُعاد وضع الصوت السابق.';
+
+  @override
+  String get mutePermissionStep1 => 'اضغط السماح من هذا التطبيق';
+
+  @override
+  String get mutePermissionStep2 => 'ابحث عن سكون وفعّل المفتاح';
+
+  @override
+  String get mutePermissionStep3 =>
+      'ارجع هنا — يُفعَّل الكتم التلقائي تلقائياً';
+
+  @override
+  String get testMute => 'اختبار الكتم الآن';
+
+  @override
+  String get testMuteSuccess => 'كتم لمدة ١٥ ثانية ثم يعود وضع الصوت السابق';
+
+  @override
+  String get testMuteFailed =>
+      'تعذر تغيير الرنين. اسمح بإذن الكتم التلقائي أولاً.';
+
+  @override
+  String get muteActiveNow => 'الكتم مفعّل الآن — سيعود الوضع السابق بعد المدة';
+
+  @override
+  String muteNextAt(String time) {
+    return 'الكتم التالي: $time';
+  }
+
+  @override
+  String get muteRestoresPrevious =>
+      'بعد كل مدة كتم، يعيد سكون وضع الصوت السابق (عادي / اهتزاز / صامت).';
 
   @override
   String get permissionDenied => 'تم رفض الإذن';
@@ -160,8 +232,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get locationUnavailable => 'GPS غير متاح. استخدام موقع بديل.';
 
   @override
-  String usingGpsLocation(String lat, String lng) {
-    return 'GPS: $lat, $lng';
+  String usingGpsLocation(String place) {
+    return 'GPS: $place';
   }
 
   @override

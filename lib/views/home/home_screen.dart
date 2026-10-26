@@ -139,10 +139,7 @@ class _LocationStatusBanner extends StatelessWidget {
     final loc = prayer.location;
     if (loc == null) return l10n.loading;
     if (loc.isGps) {
-      return l10n.usingGpsLocation(
-        loc.latitude.toStringAsFixed(4),
-        loc.longitude.toStringAsFixed(4),
-      );
+      return l10n.usingGpsLocation(loc.displayName);
     }
     return l10n.usingCityLocation(
       selectedCityLabel(l10n, cityName: cityName, cityId: cityId),

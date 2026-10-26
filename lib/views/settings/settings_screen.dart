@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../../l10n/app_localizations.dart';
@@ -10,9 +13,50 @@ import '../../theme/app_theme_id.dart';
 import '../../utils/constants.dart';
 import '../widgets/prayer_name_l10n.dart';
 import 'city_picker_screen.dart';
+import 'mute_permission_sheet.dart';
 
-class SettingsScreen extends StatelessWidget {
+class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
+
+  @override
+  State<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends State<SettingsScreen>
+    with WidgetsBindingObserver {
+  bool? _policyGranted;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      unawaited(_refreshPolicy());
+    });
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      unawaited(_refreshPolicy());
+    }
+  }
+
+  Future<void> _refreshPolicy() async {
+    final granted =
+        await context.read<PrayerProvider>().muteService.isPolicyAccessGranted;
+    if (!mounted) return;
+    setState(() => _policyGranted = granted);
+    if (granted) {
+      await context.read<PrayerProvider>().onAppResumed();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -111,10 +155,7 @@ class SettingsScreen extends StatelessWidget {
                     if (!context.mounted) return;
                     final loc = prayer.location;
                     final msg = (loc != null && loc.isGps)
-                        ? l10n.usingGpsLocation(
-                            loc.latitude.toStringAsFixed(4),
-                            loc.longitude.toStringAsFixed(4),
-                          )
+                        ? l10n.usingGpsLocation(loc.displayName)
                         : l10n.locationUnavailable;
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(content: Text(msg)),
@@ -143,38 +184,40 @@ class SettingsScreen extends StatelessWidget {
             title: Text(l10n.autoMute),
             subtitle: Text(l10n.autoMuteDescription),
             value: s.autoMuteEnabled,
-            onChanged: (v) async {
-              if (v) {
-                final granted =
-                    await prayer.muteService.isPolicyAccessGranted;
-                if (!granted && context.mounted) {
-                  final open = await showDialog<bool>(
-                    context: context,
-                    builder: (ctx) => AlertDialog(
-                      title: Text(l10n.grantNotificationPolicy),
-                      content: Text(l10n.notificationPolicyRequired),
-                      actions: [
-                        TextButton(
-                          onPressed: () => Navigator.pop(ctx, false),
-                          child: Text(MaterialLocalizations.of(ctx)
-                              .cancelButtonLabel),
-                        ),
-                        FilledButton(
-                          onPressed: () => Navigator.pop(ctx, true),
-                          child: Text(l10n.openSettings),
-                        ),
-                      ],
-                    ),
-                  );
-                  if (open == true) {
-                    await prayer.muteService.openNotificationPolicySettings();
-                  }
-                }
-              }
-              await settings.setAutoMuteEnabled(v);
-            },
+            onChanged: (v) => _onAutoMuteChanged(
+              context,
+              settings: settings,
+              prayer: prayer,
+              enable: v,
+            ),
           ),
           if (s.autoMuteEnabled) ...[
+            ListTile(
+              leading: Icon(
+                _policyGranted == true
+                    ? Icons.verified_user_outlined
+                    : Icons.warning_amber_rounded,
+                color: _policyGranted == true
+                    ? Colors.green.shade700
+                    : Colors.orange.shade800,
+              ),
+              title: Text(
+                _policyGranted == true
+                    ? l10n.mutePermissionGranted
+                    : l10n.mutePermissionMissing,
+              ),
+              subtitle: prayer.muteService.isMutedByUs
+                  ? Text(l10n.muteActiveNow)
+                  : (prayer.muteService.nextWindowStart != null
+                      ? Text(
+                          l10n.muteNextAt(
+                            DateFormat.Hm().format(
+                              prayer.muteService.nextWindowStart!,
+                            ),
+                          ),
+                        )
+                      : null),
+            ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Text(
@@ -203,39 +246,214 @@ class SettingsScreen extends StatelessWidget {
             ListTile(
               title: Text(l10n.muteOffset),
               subtitle: Text(l10n.muteOffsetHint),
-              trailing: Text('${s.muteOffsetMinutes}'),
+              trailing: Text(l10n.muteMinutes(s.muteOffsetMinutes)),
             ),
             Slider(
               value: s.muteOffsetMinutes.toDouble(),
-              min: -15,
-              max: 15,
-              divisions: 30,
-              label: '${s.muteOffsetMinutes}',
+              min: 0,
+              max: 60,
+              divisions: 60,
+              label: l10n.muteMinutes(s.muteOffsetMinutes),
               onChanged: (v) => settings.setMuteOffsetMinutes(v.round()),
             ),
             ListTile(
               title: Text(l10n.muteDuration),
-              trailing: Text('${s.muteDurationMinutes}'),
+              subtitle: Text(l10n.muteDurationHint),
+              trailing: Text(
+                _formatDuration(l10n, s.muteDurationMinutes),
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.primary,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              onTap: () => _editCustomDuration(context, settings),
             ),
             Slider(
-              value: s.muteDurationMinutes.toDouble(),
+              value: s.muteDurationMinutes.clamp(5, 120).toDouble(),
               min: 5,
-              max: 60,
-              divisions: 11,
-              label: '${s.muteDurationMinutes}',
+              max: 120,
+              divisions: 23,
+              label: _formatDuration(
+                l10n,
+                s.muteDurationMinutes.clamp(5, 120),
+              ),
               onChanged: (v) => settings.setMuteDurationMinutes(v.round()),
             ),
-            ListTile(
-              leading: const Icon(Icons.security),
-              title: Text(l10n.grantNotificationPolicy),
-              onTap: () =>
-                  prayer.muteService.openNotificationPolicySettings(),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: Text(
+                l10n.muteRestoresPrevious,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: AppColors.onSurfaceMuted,
+                    ),
+              ),
             ),
+            ListTile(
+              leading: const Icon(Icons.vibration),
+              title: Text(l10n.testMute),
+              onTap: () => _runMuteTest(context, prayer),
+            ),
+            if (_policyGranted != true)
+              ListTile(
+                leading: const Icon(Icons.shield_outlined),
+                title: Text(l10n.mutePermissionAllow),
+                subtitle: Text(l10n.mutePermissionMissing),
+                onTap: () async {
+                  final ok = await showMutePermissionSheet(context);
+                  if (!mounted) return;
+                  await _refreshPolicy();
+                  if (!mounted || !ok) return;
+                  ScaffoldMessenger.of(this.context).showSnackBar(
+                    SnackBar(content: Text(l10n.mutePermissionGranted)),
+                  );
+                },
+              ),
           ],
           const SizedBox(height: 24),
         ],
       ),
     );
+  }
+
+  Future<void> _onAutoMuteChanged(
+    BuildContext context, {
+    required SettingsProvider settings,
+    required PrayerProvider prayer,
+    required bool enable,
+  }) async {
+    final l10n = AppLocalizations.of(context);
+    if (!enable) {
+      await settings.setAutoMuteEnabled(false);
+      await prayer.onAppResumed();
+      return;
+    }
+
+    var granted = await prayer.muteService.isPolicyAccessGranted;
+    if (!granted) {
+      if (!mounted) return;
+      granted = await showMutePermissionSheet(this.context);
+      if (!mounted) return;
+      setState(() => _policyGranted = granted);
+      if (!granted) {
+        ScaffoldMessenger.of(this.context).showSnackBar(
+          SnackBar(content: Text(l10n.mutePermissionMissing)),
+        );
+        return;
+      }
+    }
+
+    await settings.setAutoMuteEnabled(true);
+    await prayer.onAppResumed();
+    if (!mounted) return;
+    setState(() => _policyGranted = true);
+  }
+
+  Future<void> _runMuteTest(
+    BuildContext context,
+    PrayerProvider prayer,
+  ) async {
+    final l10n = AppLocalizations.of(context);
+    final granted = await prayer.muteService.isPolicyAccessGranted;
+    if (!granted) {
+      if (!mounted) return;
+      final allowed = await showMutePermissionSheet(this.context);
+      if (!mounted) return;
+      await _refreshPolicy();
+      if (!mounted) return;
+      if (!allowed) {
+        ScaffoldMessenger.of(this.context).showSnackBar(
+          SnackBar(content: Text(l10n.testMuteFailed)),
+        );
+        return;
+      }
+    }
+
+    final ok = await prayer.testMuteNow();
+    if (!mounted) return;
+    ScaffoldMessenger.of(this.context).showSnackBar(
+      SnackBar(
+        content: Text(ok ? l10n.testMuteSuccess : l10n.testMuteFailed),
+      ),
+    );
+    setState(() {});
+  }
+
+  String _formatDuration(AppLocalizations l10n, int totalMinutes) {
+    if (totalMinutes < 60) return l10n.muteMinutes(totalMinutes);
+    final hours = totalMinutes ~/ 60;
+    final minutes = totalMinutes % 60;
+    return l10n.hoursMinutes(hours, minutes);
+  }
+
+  Future<void> _editCustomDuration(
+    BuildContext context,
+    SettingsProvider settings,
+  ) async {
+    final l10n = AppLocalizations.of(context);
+    final current = settings.settings.muteDurationMinutes;
+    final hoursCtrl = TextEditingController(text: '${current ~/ 60}');
+    final minsCtrl = TextEditingController(text: '${current % 60}');
+
+    final saved = await showDialog<int>(
+      context: context,
+      builder: (ctx) {
+        return AlertDialog(
+          title: Text(l10n.muteCustomDuration),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(l10n.muteDurationHint),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: hoursCtrl,
+                      keyboardType: TextInputType.number,
+                      decoration: InputDecoration(
+                        labelText: l10n.hoursLabel,
+                        border: const OutlineInputBorder(),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: TextField(
+                      controller: minsCtrl,
+                      keyboardType: TextInputType.number,
+                      decoration: InputDecoration(
+                        labelText: l10n.minutesLabel,
+                        border: const OutlineInputBorder(),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(MaterialLocalizations.of(ctx).cancelButtonLabel),
+            ),
+            FilledButton(
+              onPressed: () {
+                final h = int.tryParse(hoursCtrl.text.trim()) ?? 0;
+                final m = int.tryParse(minsCtrl.text.trim()) ?? 0;
+                Navigator.pop(ctx, (h * 60 + m).clamp(5, 300));
+              },
+              child: Text(l10n.save),
+            ),
+          ],
+        );
+      },
+    );
+
+    hoursCtrl.dispose();
+    minsCtrl.dispose();
+    if (saved != null) {
+      await settings.setMuteDurationMinutes(saved);
+    }
   }
 
   String _locationSubtitle(
@@ -246,10 +464,7 @@ class SettingsScreen extends StatelessWidget {
     if (!useGps) return l10n.manualCity;
     final loc = prayer.location;
     if (loc != null && loc.isGps) {
-      return l10n.usingGpsLocation(
-        loc.latitude.toStringAsFixed(4),
-        loc.longitude.toStringAsFixed(4),
-      );
+      return l10n.usingGpsLocation(loc.displayName);
     }
     return l10n.locationPermissionNeeded;
   }

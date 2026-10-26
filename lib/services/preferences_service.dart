@@ -40,9 +40,21 @@ class PreferencesService {
           p.getBool(AppConstants.prefHasFixedPrayer) ?? false,
       autoMuteEnabled: p.getBool(AppConstants.prefAutoMute) ?? false,
       muteMode: mode == 'vibrate' ? MuteMode.vibrate : MuteMode.silent,
-      muteOffsetMinutes: p.getInt(AppConstants.prefMuteOffset) ?? 0,
-      muteDurationMinutes: p.getInt(AppConstants.prefMuteDuration) ?? 20,
+      muteOffsetMinutes: _loadMuteBefore(p),
+      muteDurationMinutes:
+          (p.getInt(AppConstants.prefMuteDuration) ?? 20).clamp(5, 300),
     );
+  }
+
+  /// Minutes before Adhan. Migrates legacy signed [prefMuteOffset] once.
+  int _loadMuteBefore(SharedPreferences p) {
+    final modern = p.getInt(AppConstants.prefMuteBefore);
+    if (modern != null) return modern.clamp(0, 60);
+
+    final legacy = p.getInt(AppConstants.prefMuteOffset);
+    if (legacy == null) return 0;
+    // Legacy: negative = before, positive = after (dropped → 0).
+    return legacy < 0 ? (-legacy).clamp(0, 60) : 0;
   }
 
   Future<void> save(AppSettings settings) async {
@@ -74,7 +86,8 @@ class PreferencesService {
       AppConstants.prefMuteMode,
       settings.muteMode == MuteMode.vibrate ? 'vibrate' : 'silent',
     );
-    await p.setInt(AppConstants.prefMuteOffset, settings.muteOffsetMinutes);
+    await p.setInt(AppConstants.prefMuteBefore, settings.muteOffsetMinutes);
+    await p.remove(AppConstants.prefMuteOffset);
     await p.setInt(AppConstants.prefMuteDuration, settings.muteDurationMinutes);
   }
 }

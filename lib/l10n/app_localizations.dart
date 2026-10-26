@@ -307,31 +307,67 @@ abstract class AppLocalizations {
   /// No description provided for @muteOffset.
   ///
   /// In en, this message translates to:
-  /// **'Trigger offset (minutes)'**
+  /// **'Minutes before Adhan'**
   String get muteOffset;
 
   /// No description provided for @muteOffsetHint.
   ///
   /// In en, this message translates to:
-  /// **'Negative = before Adhan, positive = after'**
+  /// **'How early mute starts before prayer. 0 = at Adhan time.'**
   String get muteOffsetHint;
 
   /// No description provided for @muteDuration.
   ///
   /// In en, this message translates to:
-  /// **'Hold duration (minutes)'**
+  /// **'Mute duration'**
   String get muteDuration;
+
+  /// No description provided for @muteDurationHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Slide up to 2 hours, or tap the time to set a custom length (up to 5 hours).'**
+  String get muteDurationHint;
+
+  /// No description provided for @muteCustomDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom duration'**
+  String get muteCustomDuration;
+
+  /// No description provided for @muteMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} min'**
+  String muteMinutes(int value);
+
+  /// No description provided for @hoursLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Hours'**
+  String get hoursLabel;
+
+  /// No description provided for @minutesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Minutes'**
+  String get minutesLabel;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
 
   /// No description provided for @grantNotificationPolicy.
   ///
   /// In en, this message translates to:
-  /// **'Grant notification policy access'**
+  /// **'Allow Auto-Mute'**
   String get grantNotificationPolicy;
 
   /// No description provided for @notificationPolicyRequired.
   ///
   /// In en, this message translates to:
-  /// **'Android requires Notification Policy access to change ringer mode.'**
+  /// **'Sukoon needs Do Not Disturb access to mute or vibrate at prayer time. Tap Allow, find Sukoon in the list, and turn it ON. When you return, Auto-Mute continues automatically.'**
   String get notificationPolicyRequired;
 
   /// No description provided for @openSettings.
@@ -339,6 +375,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open Settings'**
   String get openSettings;
+
+  /// No description provided for @mutePermissionGranted.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-Mute permission is ready'**
+  String get mutePermissionGranted;
+
+  /// No description provided for @mutePermissionMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow Auto-Mute permission to continue'**
+  String get mutePermissionMissing;
+
+  /// No description provided for @mutePermissionAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow in this app'**
+  String get mutePermissionAllow;
+
+  /// No description provided for @mutePermissionContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get mutePermissionContinue;
+
+  /// No description provided for @mutePermissionWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for permission… return here after enabling Sukoon'**
+  String get mutePermissionWaiting;
+
+  /// No description provided for @mutePermissionInAppBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Android only lets apps change the ringer after you allow Sukoon once. You stay in this flow — enable Sukoon in the list, then come back. After the mute period ends, your previous sound mode is restored.'**
+  String get mutePermissionInAppBody;
+
+  /// No description provided for @mutePermissionStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap Allow in this app'**
+  String get mutePermissionStep1;
+
+  /// No description provided for @mutePermissionStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'Find Sukoon and turn the switch ON'**
+  String get mutePermissionStep2;
+
+  /// No description provided for @mutePermissionStep3.
+  ///
+  /// In en, this message translates to:
+  /// **'Return here — Auto-Mute turns on by itself'**
+  String get mutePermissionStep3;
+
+  /// No description provided for @testMute.
+  ///
+  /// In en, this message translates to:
+  /// **'Test mute now'**
+  String get testMute;
+
+  /// No description provided for @testMuteSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Muted for 15 seconds, then restores your previous sound mode'**
+  String get testMuteSuccess;
+
+  /// No description provided for @testMuteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not change ringer. Allow Auto-Mute permission first.'**
+  String get testMuteFailed;
+
+  /// No description provided for @muteActiveNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Muted now — will restore previous mode after the period'**
+  String get muteActiveNow;
+
+  /// No description provided for @muteNextAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Next mute: {time}'**
+  String muteNextAt(String time);
+
+  /// No description provided for @muteRestoresPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'After each mute period, Sukoon restores your previous sound mode (Normal / Vibrate / Silent).'**
+  String get muteRestoresPrevious;
 
   /// No description provided for @permissionDenied.
   ///
@@ -391,8 +517,8 @@ abstract class AppLocalizations {
   /// No description provided for @usingGpsLocation.
   ///
   /// In en, this message translates to:
-  /// **'GPS: {lat}, {lng}'**
-  String usingGpsLocation(String lat, String lng);
+  /// **'GPS: {place}'**
+  String usingGpsLocation(String place);
 
   /// No description provided for @usingCityLocation.
   ///

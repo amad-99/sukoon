@@ -34,12 +34,43 @@
   "muteMode": "دۆخ",
   "silentMode": "بێدەنگ",
   "vibrateMode": "لەرزین",
-  "muteOffset": "کاتی دەستپێکردن (خولەک)",
-  "muteOffsetHint": "نەرێنی = پێش بانگ، ئەرێنی = دوای بانگ",
-  "muteDuration": "ماوەی بەردەوامبوون (خولەک)",
-  "grantNotificationPolicy": "پێدانی مۆڵەتی سیاسەتی ئاگاداری",
-  "notificationPolicyRequired": "ئەندرۆید پێویستی بە مۆڵەتی سیاسەتی ئاگاداری هەیە بۆ گۆڕینی دۆخی زەنگ.",
+  "muteOffset": "خولەک پێش بانگ",
+  "muteOffsetHint": "چەند خولەک پێش نوێژ بێدەنگ ببێت. 0 = لە کاتی بانگ.",
+  "muteDuration": "ماوەی بێدەنگی",
+  "muteDurationHint": "هەڵی بکێشە تا ٢ کاتژمێر، یان کرتە لەسەر کات بکە بۆ ماوەی دەستی (تا ٥ کاتژمێر).",
+  "muteCustomDuration": "ماوەی دەستی",
+  "muteMinutes": "{value} خولەک",
+  "@muteMinutes": {
+    "placeholders": {
+      "value": { "type": "int" }
+    }
+  },
+  "hoursLabel": "کاتژمێر",
+  "minutesLabel": "خولەک",
+  "save": "پاشەکەوت",
+  "grantNotificationPolicy": "ڕێگەدان بە بێدەنگی خۆکار",
+  "notificationPolicyRequired": "سووکوون پێویستی بە مۆڵەتی بێزارنەکردن هەیە بۆ بێدەنگ یان لەرزین لە کاتی نوێژ. ڕێگەدان دابگرە، سووکوون بدۆزەرەوە و هەڵیبکە. کاتێک دەگەڕێیتەوە، بێدەنگی خۆکار خۆی بەردەوام دەبێت.",
   "openSettings": "کردنەوەی ڕێکخستنەکان",
+  "mutePermissionGranted": "مۆڵەتی بێدەنگی خۆکار ئامادەیە",
+  "mutePermissionMissing": "مۆڵەتی بێدەنگی خۆکار بدە بۆ بەردەوامبوون",
+  "mutePermissionAllow": "ڕێگەدان لەم ئەپەدا",
+  "mutePermissionContinue": "بەردەوامبە",
+  "mutePermissionWaiting": "چاوەڕوانی مۆڵەت… دوای هەڵکردنی سووکوون بگەڕێوە",
+  "mutePermissionInAppBody": "ئەندرۆید تەنها دوای یەکجار ڕێگەدان بە سووکوون ڕێگە دەدات زەنگ بگۆڕدرێت. لەم هەنگاوە بمێنەرەوە — سووکوون هەڵبکە پاشان بگەڕێوە. دوای ماوەی بێدەنگی، دۆخی پێشووی دەنگ دەگەڕێتەوە.",
+  "mutePermissionStep1": "لەم ئەپەدا ڕێگەدان دابگرە",
+  "mutePermissionStep2": "سووکوون بدۆزەرەوە و سوئیچەکە هەڵبکە",
+  "mutePermissionStep3": "بگەڕێوە — بێدەنگی خۆکار خۆی کارا دەبێت",
+  "testMute": "تاقیکردنەوەی بێدەنگی ئێستا",
+  "testMuteSuccess": "بۆ ١٥ چرکە بێدەنگ دەبێت پاشان دۆخی پێشوو دەگەڕێتەوە",
+  "testMuteFailed": "نەتوانرا زەنگ بگۆڕدرێت. سەرەتا مۆڵەتی بێدەنگی خۆکار بدە.",
+  "muteActiveNow": "ئێستا بێدەنگە — دوای ماوەکە دۆخی پێشوو دەگەڕێتەوە",
+  "muteNextAt": "بێدەنگی داهاتوو: {time}",
+  "@muteNextAt": {
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  },
+  "muteRestoresPrevious": "دوای هەر ماوەی بێدەنگی، سووکوون دۆخی پێشووی دەنگ دەگەڕێنێتەوە (ئاسایی / لەرزین / بێدەنگ).",
   "permissionDenied": "مۆڵەت ڕەتکرایەوە",
   "locationPermissionNeeded": "مۆڵەتی شوێن پێویستە بۆ کاتی نوێژ و قیبلەی ورد.",
   "usingDefaultLocation": "بەکارهێنانی شوێنی بنەڕەتی (هەولێر، عێراق)",
@@ -48,11 +79,10 @@
   "locationPermissionDeniedForever": "مۆڵەتی شوێن قەدەغەیە. ڕێکخستنی ئەپ بکەرەوە.",
   "locationTimeout": "GPS نەدۆزرایەوە. سیگناڵ بپشکنە یان شار هەڵبژێرە.",
   "locationUnavailable": "GPS بەردەست نییە. شوێنی جێگرەوە بەکاردێت.",
-  "usingGpsLocation": "GPS: {lat}, {lng}",
+  "usingGpsLocation": "GPS: {place}",
   "@usingGpsLocation": {
     "placeholders": {
-      "lat": { "type": "String" },
-      "lng": { "type": "String" }
+      "place": { "type": "String" }
     }
   },
   "usingCityLocation": "شار: {city}",

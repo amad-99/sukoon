@@ -113,23 +113,99 @@ class AppLocalizationsKu extends AppLocalizations {
   String get vibrateMode => 'لەرزین';
 
   @override
-  String get muteOffset => 'کاتی دەستپێکردن (خولەک)';
+  String get muteOffset => 'خولەک پێش بانگ';
 
   @override
-  String get muteOffsetHint => 'نەرێنی = پێش بانگ، ئەرێنی = دوای بانگ';
+  String get muteOffsetHint =>
+      'چەند خولەک پێش نوێژ بێدەنگ ببێت. 0 = لە کاتی بانگ.';
 
   @override
-  String get muteDuration => 'ماوەی بەردەوامبوون (خولەک)';
+  String get muteDuration => 'ماوەی بێدەنگی';
 
   @override
-  String get grantNotificationPolicy => 'پێدانی مۆڵەتی سیاسەتی ئاگاداری';
+  String get muteDurationHint =>
+      'هەڵی بکێشە تا ٢ کاتژمێر، یان کرتە لەسەر کات بکە بۆ ماوەی دەستی (تا ٥ کاتژمێر).';
+
+  @override
+  String get muteCustomDuration => 'ماوەی دەستی';
+
+  @override
+  String muteMinutes(int value) {
+    return '$value خولەک';
+  }
+
+  @override
+  String get hoursLabel => 'کاتژمێر';
+
+  @override
+  String get minutesLabel => 'خولەک';
+
+  @override
+  String get save => 'پاشەکەوت';
+
+  @override
+  String get grantNotificationPolicy => 'ڕێگەدان بە بێدەنگی خۆکار';
 
   @override
   String get notificationPolicyRequired =>
-      'ئەندرۆید پێویستی بە مۆڵەتی سیاسەتی ئاگاداری هەیە بۆ گۆڕینی دۆخی زەنگ.';
+      'سووکوون پێویستی بە مۆڵەتی بێزارنەکردن هەیە بۆ بێدەنگ یان لەرزین لە کاتی نوێژ. ڕێگەدان دابگرە، سووکوون بدۆزەرەوە و هەڵیبکە. کاتێک دەگەڕێیتەوە، بێدەنگی خۆکار خۆی بەردەوام دەبێت.';
 
   @override
   String get openSettings => 'کردنەوەی ڕێکخستنەکان';
+
+  @override
+  String get mutePermissionGranted => 'مۆڵەتی بێدەنگی خۆکار ئامادەیە';
+
+  @override
+  String get mutePermissionMissing =>
+      'مۆڵەتی بێدەنگی خۆکار بدە بۆ بەردەوامبوون';
+
+  @override
+  String get mutePermissionAllow => 'ڕێگەدان لەم ئەپەدا';
+
+  @override
+  String get mutePermissionContinue => 'بەردەوامبە';
+
+  @override
+  String get mutePermissionWaiting =>
+      'چاوەڕوانی مۆڵەت… دوای هەڵکردنی سووکوون بگەڕێوە';
+
+  @override
+  String get mutePermissionInAppBody =>
+      'ئەندرۆید تەنها دوای یەکجار ڕێگەدان بە سووکوون ڕێگە دەدات زەنگ بگۆڕدرێت. لەم هەنگاوە بمێنەرەوە — سووکوون هەڵبکە پاشان بگەڕێوە. دوای ماوەی بێدەنگی، دۆخی پێشووی دەنگ دەگەڕێتەوە.';
+
+  @override
+  String get mutePermissionStep1 => 'لەم ئەپەدا ڕێگەدان دابگرە';
+
+  @override
+  String get mutePermissionStep2 => 'سووکوون بدۆزەرەوە و سوئیچەکە هەڵبکە';
+
+  @override
+  String get mutePermissionStep3 => 'بگەڕێوە — بێدەنگی خۆکار خۆی کارا دەبێت';
+
+  @override
+  String get testMute => 'تاقیکردنەوەی بێدەنگی ئێستا';
+
+  @override
+  String get testMuteSuccess =>
+      'بۆ ١٥ چرکە بێدەنگ دەبێت پاشان دۆخی پێشوو دەگەڕێتەوە';
+
+  @override
+  String get testMuteFailed =>
+      'نەتوانرا زەنگ بگۆڕدرێت. سەرەتا مۆڵەتی بێدەنگی خۆکار بدە.';
+
+  @override
+  String get muteActiveNow =>
+      'ئێستا بێدەنگە — دوای ماوەکە دۆخی پێشوو دەگەڕێتەوە';
+
+  @override
+  String muteNextAt(String time) {
+    return 'بێدەنگی داهاتوو: $time';
+  }
+
+  @override
+  String get muteRestoresPrevious =>
+      'دوای هەر ماوەی بێدەنگی، سووکوون دۆخی پێشووی دەنگ دەگەڕێنێتەوە (ئاسایی / لەرزین / بێدەنگ).';
 
   @override
   String get permissionDenied => 'مۆڵەت ڕەتکرایەوە';
@@ -162,8 +238,8 @@ class AppLocalizationsKu extends AppLocalizations {
   String get locationUnavailable => 'GPS بەردەست نییە. شوێنی جێگرەوە بەکاردێت.';
 
   @override
-  String usingGpsLocation(String lat, String lng) {
-    return 'GPS: $lat, $lng';
+  String usingGpsLocation(String place) {
+    return 'GPS: $place';
   }
 
   @override

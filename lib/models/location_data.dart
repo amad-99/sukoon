@@ -28,6 +28,19 @@ class LocationData {
   /// True when coordinates came from the device GPS.
   final bool isGps;
 
+  /// Human-readable place label (city[, country] or coordinates fallback).
+  String get displayName {
+    final city = cityName?.trim();
+    final country = countryName?.trim();
+    if (city != null && city.isNotEmpty) {
+      if (country != null && country.isNotEmpty && country != city) {
+        return '$city, $country';
+      }
+      return city;
+    }
+    return '${latitude.toStringAsFixed(2)}, ${longitude.toStringAsFixed(2)}';
+  }
+
   LocationData copyWith({
     double? latitude,
     double? longitude,

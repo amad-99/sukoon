@@ -34,12 +34,43 @@
   "muteMode": "الوضع",
   "silentMode": "صامت",
   "vibrateMode": "اهتزاز",
-  "muteOffset": "إزاحة التشغيل (دقائق)",
-  "muteOffsetHint": "سالب = قبل الأذان، موجب = بعده",
-  "muteDuration": "مدة الاستمرار (دقائق)",
-  "grantNotificationPolicy": "منح إذن سياسة الإشعارات",
-  "notificationPolicyRequired": "يتطلب أندرويد إذن سياسة الإشعارات لتغيير وضع الرنين.",
+  "muteOffset": "دقائق قبل الأذان",
+  "muteOffsetHint": "متى يبدأ الكتم قبل الصلاة. 0 = عند الأذان.",
+  "muteDuration": "مدة الكتم",
+  "muteDurationHint": "اسحب حتى ساعتين، أو اضغط على الوقت لتحديد مدة مخصصة (حتى 5 ساعات).",
+  "muteCustomDuration": "مدة مخصصة",
+  "muteMinutes": "{value} د",
+  "@muteMinutes": {
+    "placeholders": {
+      "value": { "type": "int" }
+    }
+  },
+  "hoursLabel": "ساعات",
+  "minutesLabel": "دقائق",
+  "save": "حفظ",
+  "grantNotificationPolicy": "السماح بالكتم التلقائي",
+  "notificationPolicyRequired": "يحتاج سكون إذن عدم الإزعاج لكتم أو اهتزاز الهاتف عند الصلاة. اضغط السماح، ابحث عن سكون، وفعّله. عند العودة يكمل الكتم التلقائي وحده.",
   "openSettings": "فتح الإعدادات",
+  "mutePermissionGranted": "إذن الكتم التلقائي جاهز",
+  "mutePermissionMissing": "اسمح بإذن الكتم التلقائي للمتابعة",
+  "mutePermissionAllow": "السماح من التطبيق",
+  "mutePermissionContinue": "متابعة",
+  "mutePermissionWaiting": "بانتظار الإذن… ارجع هنا بعد تفعيل سكون",
+  "mutePermissionInAppBody": "أندرويد يسمح بتغيير الرنين فقط بعد السماح لسكون مرة واحدة. ابقَ في هذه الخطوة — فعّل سكون في القائمة ثم ارجع. بعد انتهاء مدة الكتم يُعاد وضع الصوت السابق.",
+  "mutePermissionStep1": "اضغط السماح من هذا التطبيق",
+  "mutePermissionStep2": "ابحث عن سكون وفعّل المفتاح",
+  "mutePermissionStep3": "ارجع هنا — يُفعَّل الكتم التلقائي تلقائياً",
+  "testMute": "اختبار الكتم الآن",
+  "testMuteSuccess": "كتم لمدة ١٥ ثانية ثم يعود وضع الصوت السابق",
+  "testMuteFailed": "تعذر تغيير الرنين. اسمح بإذن الكتم التلقائي أولاً.",
+  "muteActiveNow": "الكتم مفعّل الآن — سيعود الوضع السابق بعد المدة",
+  "muteNextAt": "الكتم التالي: {time}",
+  "@muteNextAt": {
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  },
+  "muteRestoresPrevious": "بعد كل مدة كتم، يعيد سكون وضع الصوت السابق (عادي / اهتزاز / صامت).",
   "permissionDenied": "تم رفض الإذن",
   "locationPermissionNeeded": "إذن الموقع مطلوب لأوقات الصلاة والقبلة بدقة.",
   "usingDefaultLocation": "استخدام الموقع الافتراضي (أربيل، العراق)",
@@ -48,11 +79,10 @@
   "locationPermissionDeniedForever": "إذن الموقع محظور. افتح إعدادات التطبيق للسماح به.",
   "locationTimeout": "تعذر الحصول على موقع GPS. تحقق من الإشارة أو اختر مدينة يدوياً.",
   "locationUnavailable": "GPS غير متاح. استخدام موقع بديل.",
-  "usingGpsLocation": "GPS: {lat}, {lng}",
+  "usingGpsLocation": "GPS: {place}",
   "@usingGpsLocation": {
     "placeholders": {
-      "lat": { "type": "String" },
-      "lng": { "type": "String" }
+      "place": { "type": "String" }
     }
   },
   "usingCityLocation": "المدينة: {city}",

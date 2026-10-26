@@ -83,13 +83,15 @@ class SettingsProvider extends ChangeNotifier {
     await _persist();
   }
 
+  /// Minutes before Adhan when mute starts (0 = at Adhan).
   Future<void> setMuteOffsetMinutes(int minutes) async {
-    _settings = _settings.copyWith(muteOffsetMinutes: minutes.clamp(-30, 30));
+    _settings = _settings.copyWith(muteOffsetMinutes: minutes.clamp(0, 60));
     await _persist();
   }
 
+  /// How long mute stays on after it starts (5 min … 5 hours).
   Future<void> setMuteDurationMinutes(int minutes) async {
-    _settings = _settings.copyWith(muteDurationMinutes: minutes.clamp(5, 60));
+    _settings = _settings.copyWith(muteDurationMinutes: minutes.clamp(5, 300));
     await _persist();
   }
 }

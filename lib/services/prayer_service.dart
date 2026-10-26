@@ -57,40 +57,55 @@ class PrayerService {
     );
   }
 
-  Future<Location> _resolveMuslimLocation(LocationData data) async {
-    if (data.muslimLocationId != null) {
-      return Location(
-        id: data.muslimLocationId!,
-        name: data.cityName ?? data.cityId ?? 'City',
-        latitude: data.latitude,
-        longitude: data.longitude,
-        countryCode: data.countryCode ?? '',
-        countryName: data.countryName ?? '',
-        hasFixedPrayerTime: data.hasFixedPrayerTime,
-      );
+  /// Fills [cityName] / country from nearest muslim_data place (offline).
+  Future<LocationData> resolvePlaceName(LocationData data) async {
+    if (data.cityName != null && data.cityName!.trim().isNotEmpty) {
+      return data;
     }
 
-    // GPS / unknown city: map to nearest DB location for fixed tables.
     final nearest = await _repo.reverseGeocoder(
       latitude: data.latitude,
       longitude: data.longitude,
     );
-    if (nearest != null) {
-      debugPrint(
-        'PrayerService: reverse geocoded → ${nearest.name}, '
-        '${nearest.countryName} (fixed=${nearest.hasFixedPrayerTime})',
+    if (nearest == null) return data;
+
+    debugPrint(
+      'PrayerService: reverse geocoded → ${nearest.name}, '
+      '${nearest.countryName} (fixed=${nearest.hasFixedPrayerTime})',
+    );
+
+    return data.copyWith(
+      cityName: nearest.name,
+      countryCode: nearest.countryCode,
+      countryName: nearest.countryName,
+      muslimLocationId: nearest.id,
+      hasFixedPrayerTime: nearest.hasFixedPrayerTime,
+    );
+  }
+
+  Future<Location> _resolveMuslimLocation(LocationData data) async {
+    final enriched = await resolvePlaceName(data);
+
+    if (enriched.muslimLocationId != null) {
+      return Location(
+        id: enriched.muslimLocationId!,
+        name: enriched.cityName ?? enriched.cityId ?? 'City',
+        latitude: enriched.latitude,
+        longitude: enriched.longitude,
+        countryCode: enriched.countryCode ?? '',
+        countryName: enriched.countryName ?? '',
+        hasFixedPrayerTime: enriched.hasFixedPrayerTime,
       );
-      return nearest;
     }
 
     // Pure calculation fallback (no DB row).
     return Location(
       id: 0,
-      name: data.cityName ?? data.cityId ?? 'GPS',
-      latitude: data.latitude,
-      longitude: data.longitude,
-      countryCode: data.countryCode ?? '',
-      countryName: data.countryName ?? '',
+      name: enriched.cityName ?? enriched.cityId ?? 'GPS',
+      latitude: enriched.latitude,
+      longitude: enriched.longitude,
+      countryCode: enriched.countryCode ?? '',
+      countryName: enriched.countryName ?? '',
       hasFixedPrayerTime: false,
     );
   }
