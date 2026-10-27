@@ -466,6 +466,30 @@ abstract class AppLocalizations {
   /// **'After each mute period, Sukoon restores your previous sound mode (Normal / Vibrate / Silent).'**
   String get muteRestoresPrevious;
 
+  /// No description provided for @batteryOptimizationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow background mute'**
+  String get batteryOptimizationTitle;
+
+  /// No description provided for @batteryOptimizationBody.
+  ///
+  /// In en, this message translates to:
+  /// **'On some phones, battery savers delay mute until you open Sukoon. Allow unrestricted battery so Do Not Disturb works on time.'**
+  String get batteryOptimizationBody;
+
+  /// No description provided for @batteryOptimizationAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow unrestricted battery'**
+  String get batteryOptimizationAllow;
+
+  /// No description provided for @batteryOptimizationMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off battery optimization for reliable Auto-Mute'**
+  String get batteryOptimizationMissing;
+
   /// No description provided for @permissionDenied.
   ///
   /// In en, this message translates to:
@@ -657,6 +681,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Current location'**
   String get currentLocation;
+
+  /// No description provided for @quran.
+  ///
+  /// In en, this message translates to:
+  /// **'Quran'**
+  String get quran;
+
+  /// No description provided for @verseCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} verses'**
+  String verseCount(int count);
+
+  /// No description provided for @meccan.
+  ///
+  /// In en, this message translates to:
+  /// **'Meccan'**
+  String get meccan;
+
+  /// No description provided for @medinan.
+  ///
+  /// In en, this message translates to:
+  /// **'Medinan'**
+  String get medinan;
+
+  /// No description provided for @copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get copied;
+
+  /// No description provided for @copyAyah.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy verse'**
+  String get copyAyah;
+
+  /// No description provided for @copySurah.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy surah'**
+  String get copySurah;
+
+  /// No description provided for @fontSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Font size'**
+  String get fontSize;
+
+  /// No description provided for @searchSurah.
+  ///
+  /// In en, this message translates to:
+  /// **'Search surah'**
+  String get searchSurah;
+
+  /// No description provided for @surahSearchEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No surah found'**
+  String get surahSearchEmpty;
+
+  /// No description provided for @sajdah.
+  ///
+  /// In en, this message translates to:
+  /// **'Sajdah'**
+  String get sajdah;
+
+  /// No description provided for @continueReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue reading'**
+  String get continueReading;
+
+  /// No description provided for @nextSurah.
+  ///
+  /// In en, this message translates to:
+  /// **'Next surah'**
+  String get nextSurah;
+
+  /// No description provided for @previousSurah.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous surah'**
+  String get previousSurah;
 }
 
 class _AppLocalizationsDelegate

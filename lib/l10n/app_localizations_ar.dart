@@ -203,6 +203,20 @@ class AppLocalizationsAr extends AppLocalizations {
       'بعد كل مدة كتم، يعيد سكون وضع الصوت السابق (عادي / اهتزاز / صامت).';
 
   @override
+  String get batteryOptimizationTitle => 'السماح بالكتم في الخلفية';
+
+  @override
+  String get batteryOptimizationBody =>
+      'في بعض الأجهزة يؤخر موفر البطارية الكتم حتى تفتح سكون. اسمح ببطارية غير مقيدة ليعمل عدم الإزعاج في الوقت المحدد.';
+
+  @override
+  String get batteryOptimizationAllow => 'السماح ببطارية غير مقيدة';
+
+  @override
+  String get batteryOptimizationMissing =>
+      'أوقف تحسين البطارية لكتم تلقائي موثوق';
+
+  @override
   String get permissionDenied => 'تم رفض الإذن';
 
   @override
@@ -310,4 +324,48 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get currentLocation => 'الموقع الحالي';
+
+  @override
+  String get quran => 'القرآن';
+
+  @override
+  String verseCount(int count) {
+    return '$count آيات';
+  }
+
+  @override
+  String get meccan => 'مكية';
+
+  @override
+  String get medinan => 'مدنية';
+
+  @override
+  String get copied => 'تم النسخ';
+
+  @override
+  String get copyAyah => 'نسخ الآية';
+
+  @override
+  String get copySurah => 'نسخ السورة';
+
+  @override
+  String get fontSize => 'حجم الخط';
+
+  @override
+  String get searchSurah => 'ابحث عن سورة';
+
+  @override
+  String get surahSearchEmpty => 'لا توجد سورة';
+
+  @override
+  String get sajdah => 'سجدة';
+
+  @override
+  String get continueReading => 'متابعة القراءة';
+
+  @override
+  String get nextSurah => 'السورة التالية';
+
+  @override
+  String get previousSurah => 'السورة السابقة';
 }

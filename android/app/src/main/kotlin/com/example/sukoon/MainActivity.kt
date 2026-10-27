@@ -4,7 +4,9 @@ import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
 import android.media.AudioManager
+import android.net.Uri
 import android.os.Build
+import android.os.PowerManager
 import android.provider.Settings
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -31,6 +33,8 @@ class MainActivity : FlutterActivity() {
                     }
                     "applyMuteNow" -> {
                         val mode = call.argument<String>("mode") ?: "silent"
+                        val endMs = call.argument<Number>("endMs")?.toLong()
+                            ?: (System.currentTimeMillis() + 15_000L)
                         val audio =
                             getSystemService(Context.AUDIO_SERVICE) as AudioManager
                         val nm =
@@ -52,16 +56,21 @@ class MainActivity : FlutterActivity() {
                         }
                         val ok = MuteAlarmReceiver.applyMute(audio, nm, mode)
                         prefs.edit().putBoolean(MuteAlarmReceiver.KEY_MUTED, ok).apply()
+                        // Keep mute alive the same way background alarms do.
+                        MuteKeeperService.start(applicationContext, mode, endMs)
                         result.success(ok)
                     }
                     "restoreMuteNow" -> {
-                        val audio =
-                            getSystemService(Context.AUDIO_SERVICE) as AudioManager
-                        val nm =
-                            getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+                        MuteKeeperService.stop(applicationContext)
                         val prefs =
                             getSharedPreferences(MuteAlarmReceiver.PREFS, MODE_PRIVATE)
-                        MuteAlarmReceiver.restore(audio, nm, prefs)
+                        if (prefs.getBoolean(MuteAlarmReceiver.KEY_MUTED, false)) {
+                            val audio =
+                                getSystemService(Context.AUDIO_SERVICE) as AudioManager
+                            val nm =
+                                getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+                            MuteAlarmReceiver.restore(audio, nm, prefs)
+                        }
                         result.success(true)
                     }
                     "isNotificationPolicyAccessGranted" -> {
@@ -96,6 +105,31 @@ class MainActivity : FlutterActivity() {
                             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                             startActivity(intent)
                         }
+                        result.success(null)
+                    }
+                    "isIgnoringBatteryOptimizations" -> {
+                        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
+                            result.success(true)
+                            return@setMethodCallHandler
+                        }
+                        val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
+                        result.success(pm.isIgnoringBatteryOptimizations(packageName))
+                    }
+                    "requestIgnoreBatteryOptimizations" -> {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                            val intent = Intent(
+                                Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                                Uri.parse("package:$packageName"),
+                            )
+                            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            startActivity(intent)
+                        }
+                        result.success(null)
+                    }
+                    "openBatteryOptimizationSettings" -> {
+                        val intent = Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+                        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        startActivity(intent)
                         result.success(null)
                     }
                     else -> result.notImplemented()

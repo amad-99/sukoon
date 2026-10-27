@@ -50,6 +50,35 @@ class MuteNative {
     }
   }
 
+  static Future<bool> isIgnoringBatteryOptimizations() async {
+    if (!_android) return true;
+    try {
+      final v =
+          await _channel.invokeMethod<bool>('isIgnoringBatteryOptimizations');
+      return v ?? true;
+    } catch (_) {
+      return true;
+    }
+  }
+
+  static Future<void> requestIgnoreBatteryOptimizations() async {
+    if (!_android) return;
+    try {
+      await _channel.invokeMethod<void>('requestIgnoreBatteryOptimizations');
+    } catch (e) {
+      debugPrint('MuteNative.requestIgnoreBatteryOptimizations: $e');
+    }
+  }
+
+  static Future<void> openBatteryOptimizationSettings() async {
+    if (!_android) return;
+    try {
+      await _channel.invokeMethod<void>('openBatteryOptimizationSettings');
+    } catch (e) {
+      debugPrint('MuteNative.openBatteryOptimizationSettings: $e');
+    }
+  }
+
   static Future<void> scheduleWindows(
     List<Map<String, dynamic>> windows,
   ) async {
@@ -70,10 +99,13 @@ class MuteNative {
     }
   }
 
-  static Future<bool> applyMuteNow(String mode) async {
+  static Future<bool> applyMuteNow(String mode, {int? endMs}) async {
     if (!_android) return false;
     try {
-      final v = await _channel.invokeMethod<bool>('applyMuteNow', {'mode': mode});
+      final v = await _channel.invokeMethod<bool>('applyMuteNow', {
+        'mode': mode,
+        if (endMs != null) 'endMs': endMs,
+      });
       return v ?? false;
     } catch (e) {
       debugPrint('MuteNative.applyMuteNow: $e');

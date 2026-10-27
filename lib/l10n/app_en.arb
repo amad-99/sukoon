@@ -71,6 +71,10 @@
     }
   },
   "muteRestoresPrevious": "After each mute period, Sukoon restores your previous sound mode (Normal / Vibrate / Silent).",
+  "batteryOptimizationTitle": "Allow background mute",
+  "batteryOptimizationBody": "On some phones, battery savers delay mute until you open Sukoon. Allow unrestricted battery so Do Not Disturb works on time.",
+  "batteryOptimizationAllow": "Allow unrestricted battery",
+  "batteryOptimizationMissing": "Turn off battery optimization for reliable Auto-Mute",
   "permissionDenied": "Permission denied",
   "locationPermissionNeeded": "Location permission is needed for accurate prayer times and Qibla.",
   "usingDefaultLocation": "Using default location (Erbil, Iraq)",
@@ -129,5 +133,26 @@
   "cityKarbala": "Karbala",
   "cityDuhok": "Duhok",
   "today": "Today",
-  "currentLocation": "Current location"
+  "currentLocation": "Current location",
+  "quran": "Quran",
+  "verseCount": "{count} verses",
+  "@verseCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "meccan": "Meccan",
+  "medinan": "Medinan",
+  "copied": "Copied",
+  "copyAyah": "Copy verse",
+  "copySurah": "Copy surah",
+  "fontSize": "Font size",
+  "searchSurah": "Search surah",
+  "surahSearchEmpty": "No surah found",
+  "sajdah": "Sajdah",
+  "continueReading": "Continue reading",
+  "nextSurah": "Next surah",
+  "previousSurah": "Previous surah"
 }

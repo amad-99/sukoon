@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
 
 import '../../l10n/app_localizations.dart';
@@ -25,6 +27,7 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen>
     with WidgetsBindingObserver {
   bool? _policyGranted;
+  bool? _batteryUnrestricted;
 
   @override
   void initState() {
@@ -57,8 +60,13 @@ class _SettingsScreenState extends State<SettingsScreen>
     try {
       final prayer = context.read<PrayerProvider>();
       final granted = await prayer.muteService.isPolicyAccessGranted;
+      final battery =
+          await prayer.muteService.isIgnoringBatteryOptimizations;
       if (!mounted) return;
-      setState(() => _policyGranted = granted);
+      setState(() {
+        _policyGranted = granted;
+        _batteryUnrestricted = battery;
+      });
       if (reschedule && granted) {
         await prayer.onAppResumed();
       }
@@ -317,6 +325,13 @@ class _SettingsScreenState extends State<SettingsScreen>
                   );
                 },
               ),
+            if (_batteryUnrestricted != true)
+              ListTile(
+                leading: const Icon(Icons.battery_saver_outlined),
+                title: Text(l10n.batteryOptimizationTitle),
+                subtitle: Text(l10n.batteryOptimizationMissing),
+                onTap: () => unawaited(_ensureBatteryUnrestricted(prayer)),
+              ),
           ],
           const SizedBox(height: 24),
         ],
@@ -357,10 +372,52 @@ class _SettingsScreenState extends State<SettingsScreen>
       await prayer.muteService.openExactAlarmSettings();
     }
 
+    // Needed so the mute-keeper foreground notification can show (Android 13+).
+    if (Platform.isAndroid) {
+      await Permission.notification.request();
+    }
+
+    // OEM battery savers often delay alarms until the app is opened.
+    await _ensureBatteryUnrestricted(prayer);
+
     await settings.setAutoMuteEnabled(true);
     await prayer.onAppResumed();
     if (!mounted) return;
     setState(() => _policyGranted = true);
+  }
+
+  Future<void> _ensureBatteryUnrestricted(PrayerProvider prayer) async {
+    final l10n = AppLocalizations.of(this.context);
+    final ignoring = await prayer.muteService.isIgnoringBatteryOptimizations;
+    if (!mounted) return;
+    setState(() => _batteryUnrestricted = ignoring);
+    if (ignoring) return;
+
+    final go = await showDialog<bool>(
+      context: this.context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.batteryOptimizationTitle),
+        content: Text(l10n.batteryOptimizationBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(MaterialLocalizations.of(ctx).cancelButtonLabel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.batteryOptimizationAllow),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || go != true) return;
+    await prayer.muteService.requestIgnoreBatteryOptimizations();
+    if (!mounted) return;
+    // Give the system dialog a moment, then re-check.
+    await Future<void>.delayed(const Duration(milliseconds: 400));
+    final ok = await prayer.muteService.isIgnoringBatteryOptimizations;
+    if (!mounted) return;
+    setState(() => _batteryUnrestricted = ok);
   }
 
   Future<void> _runMuteTest(

@@ -207,6 +207,20 @@ class AppLocalizationsEn extends AppLocalizations {
       'After each mute period, Sukoon restores your previous sound mode (Normal / Vibrate / Silent).';
 
   @override
+  String get batteryOptimizationTitle => 'Allow background mute';
+
+  @override
+  String get batteryOptimizationBody =>
+      'On some phones, battery savers delay mute until you open Sukoon. Allow unrestricted battery so Do Not Disturb works on time.';
+
+  @override
+  String get batteryOptimizationAllow => 'Allow unrestricted battery';
+
+  @override
+  String get batteryOptimizationMissing =>
+      'Turn off battery optimization for reliable Auto-Mute';
+
+  @override
   String get permissionDenied => 'Permission denied';
 
   @override
@@ -314,4 +328,48 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get currentLocation => 'Current location';
+
+  @override
+  String get quran => 'Quran';
+
+  @override
+  String verseCount(int count) {
+    return '$count verses';
+  }
+
+  @override
+  String get meccan => 'Meccan';
+
+  @override
+  String get medinan => 'Medinan';
+
+  @override
+  String get copied => 'Copied';
+
+  @override
+  String get copyAyah => 'Copy verse';
+
+  @override
+  String get copySurah => 'Copy surah';
+
+  @override
+  String get fontSize => 'Font size';
+
+  @override
+  String get searchSurah => 'Search surah';
+
+  @override
+  String get surahSearchEmpty => 'No surah found';
+
+  @override
+  String get sajdah => 'Sajdah';
+
+  @override
+  String get continueReading => 'Continue reading';
+
+  @override
+  String get nextSurah => 'Next surah';
+
+  @override
+  String get previousSurah => 'Previous surah';
 }

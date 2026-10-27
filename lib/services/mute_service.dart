@@ -62,6 +62,15 @@ class MuteService {
 
   Future<void> openExactAlarmSettings() => MuteNative.openExactAlarmSettings();
 
+  Future<bool> get isIgnoringBatteryOptimizations async =>
+      MuteNative.isIgnoringBatteryOptimizations();
+
+  Future<void> requestIgnoreBatteryOptimizations() =>
+      MuteNative.requestIgnoreBatteryOptimizations();
+
+  Future<void> openBatteryOptimizationSettings() =>
+      MuteNative.openBatteryOptimizationSettings();
+
   String _modeKey(MuteMode mode) =>
       mode == MuteMode.vibrate ? 'vibrate' : 'silent';
 
@@ -152,7 +161,13 @@ class MuteService {
 
     if (shouldMute && !_mutedByUs) {
       final mode = testActive ? (_testMode ?? _muteMode) : _muteMode;
-      final ok = await MuteNative.applyMuteNow(_modeKey(mode));
+      final endMs = testActive
+          ? _testUntil!.millisecondsSinceEpoch
+          : _activeWindowEnd(now)?.millisecondsSinceEpoch;
+      final ok = await MuteNative.applyMuteNow(
+        _modeKey(mode),
+        endMs: endMs,
+      );
       await _persistMuted(ok);
     } else if (!shouldMute && _mutedByUs && !testActive) {
       // Exit is normally handled by native EXIT alarm; this is a safety net
@@ -169,20 +184,31 @@ class MuteService {
     return false;
   }
 
+  DateTime? _activeWindowEnd(DateTime now) {
+    for (final w in _windows) {
+      if (!now.isBefore(w.start) && now.isBefore(w.end)) return w.end;
+    }
+    return null;
+  }
+
   Future<bool> startTest({
     required MuteMode mode,
     Duration duration = const Duration(seconds: 15),
   }) async {
     if (!Platform.isAndroid) return false;
     await _hydrateIfNeeded();
-    final ok = await MuteNative.applyMuteNow(_modeKey(mode));
+    final until = DateTime.now().add(duration);
+    final ok = await MuteNative.applyMuteNow(
+      _modeKey(mode),
+      endMs: until.millisecondsSinceEpoch,
+    );
     if (!ok) {
       debugPrint('MuteService: test apply failed');
       return false;
     }
     await _persistMuted(true);
     _testMode = mode;
-    _testUntil = DateTime.now().add(duration);
+    _testUntil = until;
     // Restore after [duration] even if UI is backgrounded.
     unawaited(
       Future<void>.delayed(duration, () async {

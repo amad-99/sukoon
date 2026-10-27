@@ -208,6 +208,20 @@ class AppLocalizationsKu extends AppLocalizations {
       'دوای هەر ماوەی بێدەنگی، سووکوون دۆخی پێشووی دەنگ دەگەڕێنێتەوە (ئاسایی / لەرزین / بێدەنگ).';
 
   @override
+  String get batteryOptimizationTitle => 'ڕێگەدان بە بێدەنگی لە پاشبنەما';
+
+  @override
+  String get batteryOptimizationBody =>
+      'لە هەندێک مۆبایل، پارێزەری باتری بێدەنگی دوا دەخات تا سووکوون دەکەیتەوە. باتری بێسنوور ڕێگەپێبدە بۆ ئەوەی «مزاحم مەبە» لە کاتی خۆیدا کار بکات.';
+
+  @override
+  String get batteryOptimizationAllow => 'ڕێگەدان بە باتری بێسنوور';
+
+  @override
+  String get batteryOptimizationMissing =>
+      'باشترکردنی باتری بکوژێنەوە بۆ بێدەنگی خۆکاری متمانەپێکراو';
+
+  @override
   String get permissionDenied => 'مۆڵەت ڕەتکرایەوە';
 
   @override
@@ -316,4 +330,48 @@ class AppLocalizationsKu extends AppLocalizations {
 
   @override
   String get currentLocation => 'شوێنی ئێستا';
+
+  @override
+  String get quran => 'قورئان';
+
+  @override
+  String verseCount(int count) {
+    return '$count ئایەت';
+  }
+
+  @override
+  String get meccan => 'مەککی';
+
+  @override
+  String get medinan => 'مەدینی';
+
+  @override
+  String get copied => 'کۆپی کرا';
+
+  @override
+  String get copyAyah => 'کۆپی ئایەت';
+
+  @override
+  String get copySurah => 'کۆپی سورەت';
+
+  @override
+  String get fontSize => 'قەبارەی فۆنت';
+
+  @override
+  String get searchSurah => 'گەڕان بۆ سورەت';
+
+  @override
+  String get surahSearchEmpty => 'هیچ سورەتێک نەدۆزرایەوە';
+
+  @override
+  String get sajdah => 'سەجدە';
+
+  @override
+  String get continueReading => 'بەردەوام بە لە خوێندنەوە';
+
+  @override
+  String get nextSurah => 'سورەتی داهاتوو';
+
+  @override
+  String get previousSurah => 'سورەتی پێشوو';
 }

@@ -71,6 +71,10 @@
     }
   },
   "muteRestoresPrevious": "دوای هەر ماوەی بێدەنگی، سووکوون دۆخی پێشووی دەنگ دەگەڕێنێتەوە (ئاسایی / لەرزین / بێدەنگ).",
+  "batteryOptimizationTitle": "ڕێگەدان بە بێدەنگی لە پاشبنەما",
+  "batteryOptimizationBody": "لە هەندێک مۆبایل، پارێزەری باتری بێدەنگی دوا دەخات تا سووکوون دەکەیتەوە. باتری بێسنوور ڕێگەپێبدە بۆ ئەوەی «مزاحم مەبە» لە کاتی خۆیدا کار بکات.",
+  "batteryOptimizationAllow": "ڕێگەدان بە باتری بێسنوور",
+  "batteryOptimizationMissing": "باشترکردنی باتری بکوژێنەوە بۆ بێدەنگی خۆکاری متمانەپێکراو",
   "permissionDenied": "مۆڵەت ڕەتکرایەوە",
   "locationPermissionNeeded": "مۆڵەتی شوێن پێویستە بۆ کاتی نوێژ و قیبلەی ورد.",
   "usingDefaultLocation": "بەکارهێنانی شوێنی بنەڕەتی (هەولێر، عێراق)",
@@ -129,5 +133,19 @@
   "cityKarbala": "کەربەلا",
   "cityDuhok": "دهۆک",
   "today": "ئەمڕۆ",
-  "currentLocation": "شوێنی ئێستا"
+  "currentLocation": "شوێنی ئێستا",
+  "quran": "قورئان",
+  "verseCount": "{count} ئایەت",
+  "meccan": "مەککی",
+  "medinan": "مەدینی",
+  "copied": "کۆپی کرا",
+  "copyAyah": "کۆپی ئایەت",
+  "copySurah": "کۆپی سورەت",
+  "fontSize": "قەبارەی فۆنت",
+  "searchSurah": "گەڕان بۆ سورەت",
+  "surahSearchEmpty": "هیچ سورەتێک نەدۆزرایەوە",
+  "sajdah": "سەجدە",
+  "continueReading": "بەردەوام بە لە خوێندنەوە",
+  "nextSurah": "سورەتی داهاتوو",
+  "previousSurah": "سورەتی پێشوو"
 }

@@ -22,6 +22,7 @@ dependencies:
   muslim_data_flutter:
     path: packages/muslim_data_flutter
   lottie: ^3.3.3
+  quran: ^1.4.1
 
 dev_dependencies:
   flutter_test:
@@ -52,7 +53,11 @@ flutter:
   uses-material-design: true
   assets:
     - assets/lottie/
+    - assets/fonts/Scheherazade-OFL.txt
   fonts:
     - family: Family
       fonts:
         - asset: assets/fonts/family.ttf
+    - family: ScheherazadeNew
+      fonts:
+        - asset: assets/fonts/ScheherazadeNew-Regular.ttf
