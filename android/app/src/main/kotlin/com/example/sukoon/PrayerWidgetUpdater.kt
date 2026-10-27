@@ -7,11 +7,11 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.os.SystemClock
 import android.view.View
 import android.widget.RemoteViews
 import java.util.Calendar
 import java.util.Locale
-import java.util.concurrent.TimeUnit
 
 /** Renders and refreshes all next-prayer widget instances. */
 object PrayerWidgetUpdater {
@@ -60,6 +60,7 @@ object PrayerWidgetUpdater {
             )
             views.setTextViewText(R.id.widget_prayer_clock, "—")
             views.setTextViewText(R.id.widget_remaining_label, "")
+            stopCountdown(views)
             views.setTextViewText(R.id.widget_remaining, "—")
         } else {
             val remainingMs = (next.timeMs - System.currentTimeMillis()).coerceAtLeast(0L)
@@ -69,7 +70,7 @@ object PrayerWidgetUpdater {
                 R.id.widget_remaining_label,
                 PrayerWidgetStore.remainingLabel(context),
             )
-            views.setTextViewText(R.id.widget_remaining, formatRemaining(remainingMs))
+            startCountdown(views, remainingMs)
         }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1) {
@@ -92,20 +93,62 @@ object PrayerWidgetUpdater {
         manager.updateAppWidget(appWidgetId, views)
     }
 
+    /** Live second-by-second countdown via system Chronometer (API 24+). */
+    private fun startCountdown(views: RemoteViews, remainingMs: Long) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            val base = SystemClock.elapsedRealtime() + remainingMs
+            views.setChronometerCountDown(R.id.widget_remaining, true)
+            // null format → Chronometer shows H:MM:SS / MM:SS automatically.
+            views.setChronometer(R.id.widget_remaining, base, null, true)
+        } else {
+            stopCountdown(views)
+            views.setTextViewText(R.id.widget_remaining, formatRemaining(remainingMs))
+        }
+    }
+
+    private fun stopCountdown(views: RemoteViews) {
+        views.setChronometer(R.id.widget_remaining, SystemClock.elapsedRealtime(), null, false)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            views.setChronometerCountDown(R.id.widget_remaining, false)
+        }
+    }
+
+    /**
+     * API 24+: refresh when the current prayer ends (countdown ticks itself).
+     * Older APIs: refresh every minute so the static remaining text stays close.
+     */
     fun scheduleTick(context: Context) {
+        val next = PrayerWidgetStore.nextPrayer(context)
+        if (next == null) {
+            cancelTick(context)
+            return
+        }
+        val now = System.currentTimeMillis()
+        val triggerAt = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            (next.timeMs + 1_000L).coerceAtLeast(now + 1_000L)
+        } else {
+            ((now / 60_000L) + 1L) * 60_000L
+        }
         val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        val nextMinute = ((System.currentTimeMillis() / 60_000L) + 1L) * 60_000L
         val pi = tickPending(context)
         try {
             when {
                 Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ->
-                    am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, nextMinute, pi)
+                    am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pi)
                 else ->
-                    am.setExact(AlarmManager.RTC_WAKEUP, nextMinute, pi)
+                    am.setExact(AlarmManager.RTC_WAKEUP, triggerAt, pi)
             }
         } catch (_: SecurityException) {
-            am.set(AlarmManager.RTC_WAKEUP, nextMinute, pi)
+            am.set(AlarmManager.RTC_WAKEUP, triggerAt, pi)
         }
+    }
+
+    private fun formatRemaining(ms: Long): String {
+        val totalSec = (ms / 1000L).coerceAtLeast(0L)
+        val hours = totalSec / 3600
+        val minutes = (totalSec % 3600) / 60
+        val seconds = totalSec % 60
+        return String.format(Locale.US, "%02d:%02d:%02d", hours, minutes, seconds)
     }
 
     fun cancelTick(context: Context) {
@@ -134,13 +177,5 @@ object PrayerWidgetUpdater {
             cal.get(Calendar.HOUR_OF_DAY),
             cal.get(Calendar.MINUTE),
         )
-    }
-
-    private fun formatRemaining(ms: Long): String {
-        val totalSec = TimeUnit.MILLISECONDS.toSeconds(ms).coerceAtLeast(0)
-        val hours = totalSec / 3600
-        val minutes = (totalSec % 3600) / 60
-        val seconds = totalSec % 60
-        return String.format(Locale.US, "%02d:%02d:%02d", hours, minutes, seconds)
     }
 }

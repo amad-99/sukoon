@@ -63,9 +63,14 @@ String revelationLabel(AppLocalizations l10n, int surahNumber) {
       : l10n.meccan;
 }
 
+/// Vocalized Arabic ayah only (no end mark — mark is drawn in the UI).
+String ayahBody(int surahNumber, int verseNumber) {
+  return quran.getVerse(surahNumber, verseNumber);
+}
+
 /// Vocalized Arabic ayah plus the end-of-ayah mark, ready to copy.
 String ayahText(int surahNumber, int verseNumber) {
-  return '${quran.getVerse(surahNumber, verseNumber)} ${quran.getVerseEndSymbol(verseNumber)}';
+  return '${ayahBody(surahNumber, verseNumber)} ${quran.getVerseEndSymbol(verseNumber)}';
 }
 
 String surahPlainText(int surahNumber) {

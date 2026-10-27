@@ -70,7 +70,6 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                   const SizedBox(height: 8),
                   Text(
                     quran.getVerse(1, 1),
-                    locale: const Locale('ar'),
                     textDirection: TextDirection.rtl,
                     textAlign: TextAlign.center,
                     style: quranTextStyle(
@@ -120,7 +119,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
           children: [
             Text(
               quran.getSurahNameArabic(surahNumber),
-              locale: const Locale('ar'),
+              textDirection: TextDirection.rtl,
               style: quranTextStyle(
                 fontSize: 24,
                 color: AppColors.onHero,
@@ -166,7 +165,6 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                     child: SelectableText.rich(
                       TextSpan(
                         text: quran.getVerse(1, 1),
-                        locale: const Locale('ar'),
                         style: quranTextStyle(
                           fontSize: _fontSize + 2,
                           color: AppColors.ink,
@@ -192,14 +190,16 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
           }
 
           final verseNumber = index;
-          final text = ayahText(surahNumber, verseNumber);
+          final body = ayahBody(surahNumber, verseNumber);
+          final copyText = ayahText(surahNumber, verseNumber);
           final sajdah = quran.isSajdahVerse(surahNumber, verseNumber);
           return _AyahBlock(
-            text: text,
+            text: body,
+            verseNumber: verseNumber,
             fontSize: _fontSize,
             sajdahLabel: sajdah ? l10n.sajdah : null,
             copyTooltip: l10n.copyAyah,
-            onCopy: () => _copy(text),
+            onCopy: () => _copy(copyText),
           );
         },
       ),
@@ -210,6 +210,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
 class _AyahBlock extends StatelessWidget {
   const _AyahBlock({
     required this.text,
+    required this.verseNumber,
     required this.fontSize,
     required this.copyTooltip,
     required this.onCopy,
@@ -217,6 +218,7 @@ class _AyahBlock extends StatelessWidget {
   });
 
   final String text;
+  final int verseNumber;
   final double fontSize;
   final String copyTooltip;
   final VoidCallback onCopy;
@@ -224,6 +226,7 @@ class _AyahBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final markSize = (fontSize * 1.15).clamp(22.0, 40.0);
     return DecoratedBox(
       decoration: BoxDecoration(
         border: Border(
@@ -244,12 +247,26 @@ class _AyahBlock extends StatelessWidget {
                   Expanded(
                     child: SelectableText.rich(
                       TextSpan(
-                        text: text,
-                        locale: const Locale('ar'),
-                        style: quranTextStyle(
-                          fontSize: fontSize,
-                          color: AppColors.ink,
-                        ),
+                        children: [
+                          TextSpan(
+                            text: text,
+                            style: quranTextStyle(
+                              fontSize: fontSize,
+                              color: AppColors.ink,
+                            ),
+                          ),
+                          const TextSpan(text: ' '),
+                          WidgetSpan(
+                            alignment: PlaceholderAlignment.middle,
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 2),
+                              child: _VerseEndMark(
+                                number: verseNumber,
+                                size: markSize,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                       textDirection: TextDirection.rtl,
                       textAlign: TextAlign.right,
@@ -282,6 +299,66 @@ class _AyahBlock extends StatelessWidget {
               ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Original ayah glyph (۝) as the frame, with the number drawn on top.
+/// ScheherazadeNew does not enclose digits in U+06DD by itself.
+class _VerseEndMark extends StatelessWidget {
+  const _VerseEndMark({required this.number, required this.size});
+
+  final int number;
+  final double size;
+
+  static const _arabicDigits = {
+    '0': '٠',
+    '1': '١',
+    '2': '٢',
+    '3': '٣',
+    '4': '٤',
+    '5': '٥',
+    '6': '٦',
+    '7': '٧',
+    '8': '٨',
+    '9': '٩',
+  };
+
+  String get _arabicNumber =>
+      number.toString().split('').map((d) => _arabicDigits[d]!).join();
+
+  @override
+  Widget build(BuildContext context) {
+    final digits = _arabicNumber;
+    final digitSize = size * (digits.length >= 3 ? 0.30 : 0.36);
+    return SizedBox(
+      width: size,
+      height: size,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Text(
+            '\u06dd',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontFamily: QuranPrefs.fontFamily,
+              fontSize: size,
+              height: 1,
+              color: AppColors.ink,
+            ),
+          ),
+          Text(
+            digits,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontFamily: QuranPrefs.fontFamily,
+              fontSize: digitSize,
+              height: 1,
+              color: AppColors.ink,
+            ),
+          ),
+        ],
       ),
     );
   }
