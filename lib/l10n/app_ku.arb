@@ -38,6 +38,8 @@
   "muteOffsetHint": "چەند خولەک پێش نوێژ بێدەنگ ببێت. 0 = لە کاتی بانگ.",
   "muteDuration": "ماوەی بێدەنگی",
   "muteDurationHint": "هەڵی بکێشە تا ٢ کاتژمێر، یان کرتە لەسەر کات بکە بۆ ماوەی دەستی (تا ٥ کاتژمێر).",
+  "saveMuteTiming": "پاشەکەوتکردنی کاتی بێدەنگی",
+  "muteTimingSaved": "کاتی بێدەنگی پاشەکەوت کرا",
   "muteCustomDuration": "ماوەی دەستی",
   "muteMinutes": "{value} خولەک",
   "@muteMinutes": {

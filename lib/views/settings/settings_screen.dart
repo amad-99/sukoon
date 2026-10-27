@@ -7,6 +7,7 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../models/app_settings.dart';
 import '../../models/prayer_times_model.dart';
 import '../../providers/prayer_provider.dart';
 import '../../providers/settings_provider.dart';
@@ -28,6 +29,9 @@ class _SettingsScreenState extends State<SettingsScreen>
     with WidgetsBindingObserver {
   bool? _policyGranted;
   bool? _batteryUnrestricted;
+  int? _draftOffsetMinutes;
+  int? _draftDurationMinutes;
+  bool _savingTiming = false;
 
   @override
   void initState() {
@@ -35,7 +39,25 @@ class _SettingsScreenState extends State<SettingsScreen>
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       unawaited(_refreshPolicy());
+      if (!mounted) return;
+      final s = context.read<SettingsProvider>().settings;
+      setState(() {
+        _draftOffsetMinutes = s.muteOffsetMinutes;
+        _draftDurationMinutes = s.muteDurationMinutes;
+      });
     });
+  }
+
+  void _syncDraftsFromSettings(AppSettings s) {
+    _draftOffsetMinutes ??= s.muteOffsetMinutes;
+    _draftDurationMinutes ??= s.muteDurationMinutes;
+  }
+
+  bool _timingDirty(AppSettings s) {
+    final offset = _draftOffsetMinutes ?? s.muteOffsetMinutes;
+    final duration = _draftDurationMinutes ?? s.muteDurationMinutes;
+    return offset != s.muteOffsetMinutes ||
+        duration != s.muteDurationMinutes;
   }
 
   @override
@@ -81,6 +103,7 @@ class _SettingsScreenState extends State<SettingsScreen>
     final settings = context.watch<SettingsProvider>();
     final prayer = context.watch<PrayerProvider>();
     final s = settings.settings;
+    _syncDraftsFromSettings(s);
 
     return Scaffold(
       appBar: AppBar(
@@ -263,38 +286,69 @@ class _SettingsScreenState extends State<SettingsScreen>
             ListTile(
               title: Text(l10n.muteOffset),
               subtitle: Text(l10n.muteOffsetHint),
-              trailing: Text(l10n.muteMinutes(s.muteOffsetMinutes)),
+              trailing: Text(
+                l10n.muteMinutes(
+                  _draftOffsetMinutes ?? s.muteOffsetMinutes,
+                ),
+              ),
             ),
             Slider(
-              value: s.muteOffsetMinutes.toDouble(),
+              value: (_draftOffsetMinutes ?? s.muteOffsetMinutes).toDouble(),
               min: 0,
               max: 60,
               divisions: 60,
-              label: l10n.muteMinutes(s.muteOffsetMinutes),
-              onChanged: (v) => settings.setMuteOffsetMinutes(v.round()),
+              label: l10n.muteMinutes(
+                _draftOffsetMinutes ?? s.muteOffsetMinutes,
+              ),
+              onChanged: (v) {
+                setState(() => _draftOffsetMinutes = v.round());
+              },
             ),
             ListTile(
               title: Text(l10n.muteDuration),
               subtitle: Text(l10n.muteDurationHint),
               trailing: Text(
-                _formatDuration(l10n, s.muteDurationMinutes),
+                _formatDuration(
+                  l10n,
+                  _draftDurationMinutes ?? s.muteDurationMinutes,
+                ),
                 style: TextStyle(
                   color: Theme.of(context).colorScheme.primary,
                   fontWeight: FontWeight.w600,
                 ),
               ),
-              onTap: () => _editCustomDuration(context, settings),
+              onTap: () => _editCustomDuration(context),
             ),
             Slider(
-              value: s.muteDurationMinutes.clamp(5, 120).toDouble(),
+              value: (_draftDurationMinutes ?? s.muteDurationMinutes)
+                  .clamp(5, 120)
+                  .toDouble(),
               min: 5,
               max: 120,
               divisions: 23,
               label: _formatDuration(
                 l10n,
-                s.muteDurationMinutes.clamp(5, 120),
+                (_draftDurationMinutes ?? s.muteDurationMinutes).clamp(5, 120),
               ),
-              onChanged: (v) => settings.setMuteDurationMinutes(v.round()),
+              onChanged: (v) {
+                setState(() => _draftDurationMinutes = v.round());
+              },
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+              child: FilledButton.icon(
+                onPressed: !_timingDirty(s) || _savingTiming
+                    ? null
+                    : () => unawaited(_saveMuteTiming(settings, prayer)),
+                icon: _savingTiming
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.save_outlined),
+                label: Text(l10n.saveMuteTiming),
+              ),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
@@ -457,16 +511,43 @@ class _SettingsScreenState extends State<SettingsScreen>
     return l10n.hoursMinutes(hours, minutes);
   }
 
-  Future<void> _editCustomDuration(
-    BuildContext context,
+  Future<void> _saveMuteTiming(
     SettingsProvider settings,
+    PrayerProvider prayer,
   ) async {
+    final l10n = AppLocalizations.of(this.context);
+    final offset = (_draftOffsetMinutes ?? settings.settings.muteOffsetMinutes)
+        .clamp(0, 60);
+    final duration =
+        (_draftDurationMinutes ?? settings.settings.muteDurationMinutes)
+            .clamp(5, 300);
+    setState(() => _savingTiming = true);
+    try {
+      await settings.setMuteOffsetMinutes(offset);
+      await settings.setMuteDurationMinutes(duration);
+      await prayer.onAppResumed();
+      if (!mounted) return;
+      setState(() {
+        _draftOffsetMinutes = offset;
+        _draftDurationMinutes = duration;
+      });
+      ScaffoldMessenger.of(this.context).showSnackBar(
+        SnackBar(content: Text(l10n.muteTimingSaved)),
+      );
+    } finally {
+      if (mounted) setState(() => _savingTiming = false);
+    }
+  }
+
+  Future<void> _editCustomDuration(BuildContext context) async {
     final l10n = AppLocalizations.of(context);
-    final current = settings.settings.muteDurationMinutes;
+    final current =
+        _draftDurationMinutes ??
+        context.read<SettingsProvider>().settings.muteDurationMinutes;
     final hoursCtrl = TextEditingController(text: '${current ~/ 60}');
     final minsCtrl = TextEditingController(text: '${current % 60}');
 
-    final saved = await showDialog<int>(
+    final picked = await showDialog<int>(
       context: context,
       builder: (ctx) {
         return AlertDialog(
@@ -523,8 +604,8 @@ class _SettingsScreenState extends State<SettingsScreen>
 
     hoursCtrl.dispose();
     minsCtrl.dispose();
-    if (saved != null) {
-      await settings.setMuteDurationMinutes(saved);
+    if (picked != null && mounted) {
+      setState(() => _draftDurationMinutes = picked);
     }
   }
 

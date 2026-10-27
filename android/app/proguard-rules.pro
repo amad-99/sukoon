@@ -25,3 +25,8 @@
 # Keep JNI / sqlite for muslim_data
 -keep class io.requery.android.** { *; }
 -keep class com.jetradarmobile.** { *; }
+
+# Home-screen prayer widget
+-keep class com.example.sukoon.PrayerWidgetProvider { *; }
+-keep class com.example.sukoon.PrayerWidgetUpdater { *; }
+-keep class com.example.sukoon.PrayerWidgetStore { *; }

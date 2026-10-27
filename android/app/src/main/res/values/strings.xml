@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_prayer_title">Sukoon</string>
+    <string name="widget_prayer_description">Shows the next prayer time and countdown</string>
+    <string name="widget_prayer_next">Next Prayer</string>
+    <string name="widget_prayer_remaining">Time Remaining</string>
+    <string name="widget_prayer_empty">Open Sukoon</string>
+</resources>

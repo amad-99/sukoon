@@ -14,9 +14,23 @@ import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
     private val channelName = "sukoon/mute_native"
+    private val widgetChannelName = "sukoon/widget_native"
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, widgetChannelName)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "updatePrayerWidget" -> {
+                        @Suppress("UNCHECKED_CAST")
+                        val args = call.arguments as? Map<*, *> ?: emptyMap<Any, Any>()
+                        PrayerWidgetStore.save(applicationContext, args)
+                        PrayerWidgetUpdater.updateAll(applicationContext)
+                        result.success(null)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, channelName)
             .setMethodCallHandler { call, result ->
                 when (call.method) {

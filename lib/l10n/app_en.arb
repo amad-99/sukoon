@@ -38,6 +38,8 @@
   "muteOffsetHint": "How early mute starts before prayer. 0 = at Adhan time.",
   "muteDuration": "Mute duration",
   "muteDurationHint": "Slide up to 2 hours, or tap the time to set a custom length (up to 5 hours).",
+  "saveMuteTiming": "Save mute timing",
+  "muteTimingSaved": "Mute timing saved",
   "muteCustomDuration": "Custom duration",
   "muteMinutes": "{value} min",
   "@muteMinutes": {

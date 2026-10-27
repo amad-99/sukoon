@@ -127,6 +127,12 @@ class AppLocalizationsKu extends AppLocalizations {
       'هەڵی بکێشە تا ٢ کاتژمێر، یان کرتە لەسەر کات بکە بۆ ماوەی دەستی (تا ٥ کاتژمێر).';
 
   @override
+  String get saveMuteTiming => 'پاشەکەوتکردنی کاتی بێدەنگی';
+
+  @override
+  String get muteTimingSaved => 'کاتی بێدەنگی پاشەکەوت کرا';
+
+  @override
   String get muteCustomDuration => 'ماوەی دەستی';
 
   @override

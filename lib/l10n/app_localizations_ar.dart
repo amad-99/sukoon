@@ -125,6 +125,12 @@ class AppLocalizationsAr extends AppLocalizations {
       'اسحب حتى ساعتين، أو اضغط على الوقت لتحديد مدة مخصصة (حتى 5 ساعات).';
 
   @override
+  String get saveMuteTiming => 'حفظ توقيت الكتم';
+
+  @override
+  String get muteTimingSaved => 'تم حفظ توقيت الكتم';
+
+  @override
   String get muteCustomDuration => 'مدة مخصصة';
 
   @override

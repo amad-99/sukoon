@@ -7,6 +7,7 @@ import '../models/prayer_times_model.dart';
 import '../services/location_service.dart';
 import '../services/mute_service.dart';
 import '../services/prayer_service.dart';
+import '../services/widget_native.dart';
 import 'settings_provider.dart';
 
 /// Owns location resolution, prayer times, countdown, and mute scheduling.
@@ -98,6 +99,7 @@ class PrayerProvider extends ChangeNotifier {
         today: today,
         tomorrow: tomorrow,
       );
+      await _syncWidget();
       await _rescheduleMute();
     } catch (e) {
       _error = e.toString();
@@ -138,6 +140,7 @@ class PrayerProvider extends ChangeNotifier {
 
   /// Call when the app returns to foreground (e.g. after DND permission screen).
   Future<void> onAppResumed() async {
+    await _syncWidget();
     await _rescheduleMute();
   }
 
@@ -145,6 +148,16 @@ class PrayerProvider extends ChangeNotifier {
   Future<bool> testMuteNow() async {
     final mode = _settings.settings.muteMode;
     return _muteService.startTest(mode: mode);
+  }
+
+  Future<void> _syncWidget() async {
+    if (_today == null || _tomorrow == null) return;
+    await WidgetNative.syncPrayerWidget(
+      languageCode: _settings.languageCode,
+      today: _today!,
+      tomorrow: _tomorrow!,
+      location: _location,
+    );
   }
 
   Future<void> _rescheduleMute() async {

@@ -126,6 +126,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'Slide up to 2 hours, or tap the time to set a custom length (up to 5 hours).';
 
   @override
+  String get saveMuteTiming => 'Save mute timing';
+
+  @override
+  String get muteTimingSaved => 'Mute timing saved';
+
+  @override
   String get muteCustomDuration => 'Custom duration';
 
   @override

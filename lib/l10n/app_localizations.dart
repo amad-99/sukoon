@@ -328,6 +328,18 @@ abstract class AppLocalizations {
   /// **'Slide up to 2 hours, or tap the time to set a custom length (up to 5 hours).'**
   String get muteDurationHint;
 
+  /// No description provided for @saveMuteTiming.
+  ///
+  /// In en, this message translates to:
+  /// **'Save mute timing'**
+  String get saveMuteTiming;
+
+  /// No description provided for @muteTimingSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute timing saved'**
+  String get muteTimingSaved;
+
   /// No description provided for @muteCustomDuration.
   ///
   /// In en, this message translates to:

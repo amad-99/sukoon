@@ -38,6 +38,8 @@
   "muteOffsetHint": "متى يبدأ الكتم قبل الصلاة. 0 = عند الأذان.",
   "muteDuration": "مدة الكتم",
   "muteDurationHint": "اسحب حتى ساعتين، أو اضغط على الوقت لتحديد مدة مخصصة (حتى 5 ساعات).",
+  "saveMuteTiming": "حفظ توقيت الكتم",
+  "muteTimingSaved": "تم حفظ توقيت الكتم",
   "muteCustomDuration": "مدة مخصصة",
   "muteMinutes": "{value} د",
   "@muteMinutes": {
