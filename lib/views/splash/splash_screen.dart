@@ -37,13 +37,16 @@ class SplashScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               SizedBox(
-                width: 220,
-                height: 220,
+                width: 200,
+                height: 200,
                 child: Lottie.asset(
                   assetPath,
                   key: ValueKey(assetPath),
                   fit: BoxFit.contain,
                   repeat: true,
+                  // Prefer a lighter decode path on cold start.
+                  frameRate: FrameRate(60),
+                  options: LottieOptions(enableMergePaths: false),
                 ),
               ),
               const SizedBox(height: 16),

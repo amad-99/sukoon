@@ -50,9 +50,11 @@ class PrayerProvider extends ChangeNotifier {
   LocationService get locationService => _locationService;
 
   Future<void> init() async {
-    await refresh();
     _ticker?.cancel();
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
+    await refresh();
+    // Fresh GPS after UI is ready — never blocks splash.
+    unawaited(_refreshGpsInBackground());
   }
 
   void _onSettingsChanged() {
@@ -83,15 +85,22 @@ class PrayerProvider extends ChangeNotifier {
       final place = await _prayerService.resolvePlaceName(resolved.location);
       _location = place;
 
+      final muslimLocation = _prayerService.toMuslimLocation(place);
       final now = DateTime.now();
-      final today = await _prayerService.getTimes(
-        location: place,
-        date: now,
-      );
-      final tomorrow = await _prayerService.getTimes(
-        location: place,
-        date: now.add(const Duration(days: 1)),
-      );
+      final results = await Future.wait([
+        _prayerService.getTimes(
+          location: place,
+          date: now,
+          muslimLocation: muslimLocation,
+        ),
+        _prayerService.getTimes(
+          location: place,
+          date: now.add(const Duration(days: 1)),
+          muslimLocation: muslimLocation,
+        ),
+      ]);
+      final today = results[0];
+      final tomorrow = results[1];
 
       _today = today;
       _tomorrow = tomorrow;
@@ -99,8 +108,7 @@ class PrayerProvider extends ChangeNotifier {
         today: today,
         tomorrow: tomorrow,
       );
-      await _syncWidget();
-      await _rescheduleMute();
+      await Future.wait([_syncWidget(), _rescheduleMute()]);
     } catch (e) {
       _error = e.toString();
       debugPrint('PrayerProvider.refresh error: $e');
@@ -108,6 +116,19 @@ class PrayerProvider extends ChangeNotifier {
       _loading = false;
       notifyListeners();
     }
+  }
+
+  Future<void> _refreshGpsInBackground() async {
+    if (!_settings.settings.useGps) return;
+    final gps = await _locationService.tryRefreshGpsQuietly();
+    if (gps == null || !gps.usedGps) return;
+    final current = _location;
+    if (current != null &&
+        (current.latitude - gps.location.latitude).abs() < 0.002 &&
+        (current.longitude - gps.location.longitude).abs() < 0.002) {
+      return;
+    }
+    await refresh();
   }
 
   Future<void> openLocationSettings() =>

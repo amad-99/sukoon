@@ -11,7 +11,7 @@
     android:paddingTop="8dp"
     android:paddingBottom="8dp">
 
-    <!-- Left: next prayer + name -->
+    <!-- Left: next prayer + name (app font) -->
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
@@ -42,9 +42,9 @@
             android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- Middle: clock time -->
+    <!-- Middle: city + prayer clock (fixed width so digits don't shove neighbors) -->
     <LinearLayout
-        android:layout_width="wrap_content"
+        android:layout_width="72dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="8dp"
         android:layout_marginEnd="8dp"
@@ -53,39 +53,41 @@
 
         <TextView
             android:id="@+id/widget_city"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:fontFamily="@font/family"
+            android:gravity="center_horizontal"
             android:maxLines="1"
-            android:maxWidth="120dp"
             android:textColor="@color/widget_on_primary_muted"
             android:textSize="10sp" />
 
         <TextView
             android:id="@+id/widget_prayer_clock"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/family"
+            android:fontFamily="monospace"
+            android:gravity="center_horizontal"
             android:text="—"
             android:textColor="@color/widget_accent"
             android:textSize="18sp"
             android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- Right: live countdown -->
+    <!-- Right: live countdown — fixed width + monospace stops second-tick layout jump -->
     <LinearLayout
-        android:layout_width="wrap_content"
+        android:layout_width="96dp"
         android:layout_height="wrap_content"
         android:gravity="end"
         android:orientation="vertical">
 
         <TextView
             android:id="@+id/widget_remaining_label"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:fontFamily="@font/family"
+            android:gravity="end"
             android:maxLines="1"
             android:text="@string/widget_prayer_remaining"
             android:textColor="@color/widget_on_primary_muted"
@@ -93,10 +95,11 @@
 
         <Chronometer
             android:id="@+id/widget_remaining"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/family"
+            android:fontFamily="monospace"
             android:format="%s"
+            android:gravity="end"
             android:text="00:00:00"
             android:textColor="@color/widget_on_primary"
             android:textSize="20sp"

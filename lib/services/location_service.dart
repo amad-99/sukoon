@@ -66,36 +66,15 @@ class LocationService {
         );
       }
 
-      // Prefer a recent last-known fix (fast, works offline).
+      // Fast path first — never block splash/home on a slow GPS fix.
       final lastKnown = await Geolocator.getLastKnownPosition();
-      if (lastKnown != null && _isFreshEnough(lastKnown)) {
-        final data = _fromPosition(lastKnown);
-        await _cacheGps(data);
-        debugPrint(
-          'LocationService: using last-known '
-          '${data.latitude}, ${data.longitude}',
-        );
-        return LocationResolveResult(location: data);
-      }
-
-      final position = await _fetchCurrentPosition();
-      if (position != null) {
-        final data = _fromPosition(position);
-        await _cacheGps(data);
-        debugPrint(
-          'LocationService: using current GPS '
-          '${data.latitude}, ${data.longitude}',
-        );
-        return LocationResolveResult(location: data);
-      }
-
-      // Stale last-known is still better than a wrong default city.
       if (lastKnown != null) {
         final data = _fromPosition(lastKnown);
         await _cacheGps(data);
         debugPrint(
-          'LocationService: using stale last-known '
-          '${data.latitude}, ${data.longitude}',
+          'LocationService: using last-known '
+          '${data.latitude}, ${data.longitude} '
+          '(fresh=${_isFreshEnough(lastKnown)})',
         );
         return LocationResolveResult(location: data);
       }
@@ -107,6 +86,18 @@ class LocationService {
           '${cached.latitude}, ${cached.longitude}',
         );
         return LocationResolveResult(location: cached);
+      }
+
+      // Cold first launch only: short attempt, then city fallback.
+      final position = await _fetchCurrentPosition();
+      if (position != null) {
+        final data = _fromPosition(position);
+        await _cacheGps(data);
+        debugPrint(
+          'LocationService: using current GPS '
+          '${data.latitude}, ${data.longitude}',
+        );
+        return LocationResolveResult(location: data);
       }
 
       return LocationResolveResult(
@@ -123,23 +114,25 @@ class LocationService {
     }
   }
 
-  Future<Position?> _fetchCurrentPosition() async {
+  Future<Position?> _fetchCurrentPosition({
+    Duration timeLimit = const Duration(seconds: 4),
+  }) async {
     try {
       if (Platform.isAndroid) {
         return await Geolocator.getCurrentPosition(
           locationSettings: AndroidSettings(
-            accuracy: LocationAccuracy.medium,
+            accuracy: LocationAccuracy.low,
             distanceFilter: 0,
             // Helps on some Transsion / OEM stacks.
             forceLocationManager: true,
-            timeLimit: const Duration(seconds: 25),
+            timeLimit: timeLimit,
           ),
         );
       }
       return await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.medium,
-          timeLimit: Duration(seconds: 25),
+        locationSettings: LocationSettings(
+          accuracy: LocationAccuracy.low,
+          timeLimit: timeLimit,
         ),
       );
     } on TimeoutException catch (e) {
@@ -147,6 +140,33 @@ class LocationService {
       return null;
     } catch (e) {
       debugPrint('LocationService: getCurrentPosition failed: $e');
+      return null;
+    }
+  }
+
+  /// Background refresh — may take longer; does not block UI startup.
+  Future<LocationResolveResult?> tryRefreshGpsQuietly() async {
+    try {
+      final serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      if (!serviceEnabled) return null;
+      final permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied ||
+          permission == LocationPermission.deniedForever) {
+        return null;
+      }
+      final position = await _fetchCurrentPosition(
+        timeLimit: const Duration(seconds: 12),
+      );
+      if (position == null) return null;
+      final data = _fromPosition(position);
+      await _cacheGps(data);
+      debugPrint(
+        'LocationService: background GPS refresh '
+        '${data.latitude}, ${data.longitude}',
+      );
+      return LocationResolveResult(location: data);
+    } catch (e) {
+      debugPrint('LocationService: background GPS refresh failed: $e');
       return null;
     }
   }

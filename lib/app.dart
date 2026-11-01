@@ -66,7 +66,8 @@ class AppBootstrap extends StatefulWidget {
 class _AppBootstrapState extends State<AppBootstrap>
     with WidgetsBindingObserver {
   bool _ready = false;
-  static const _minSplash = Duration(milliseconds: 2200);
+  /// Brief brand beat if data loads instantly; never pad when load is slow.
+  static const _minSplash = Duration(milliseconds: 700);
 
   @override
   void initState() {
@@ -98,7 +99,10 @@ class _AppBootstrapState extends State<AppBootstrap>
     final settings = context.read<SettingsProvider>();
     await settings.load();
     if (!mounted) return;
+
+    // Stay on splash until prayer times are ready for the home screen.
     await context.read<PrayerProvider>().init();
+    if (!mounted) return;
 
     final elapsed = DateTime.now().difference(started);
     if (elapsed < _minSplash) {

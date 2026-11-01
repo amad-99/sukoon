@@ -19,15 +19,17 @@ class PrayerService {
   );
 
   /// Returns today's (or [date]'s) prayer times for [location].
+  /// Pass [muslimLocation] when already resolved to avoid repeat DB lookups.
   Future<DailyPrayerTimes> getTimes({
     required LocationData location,
     DateTime? date,
+    Location? muslimLocation,
   }) async {
     final day = date ?? DateTime.now();
-    final muslimLocation = await _resolveMuslimLocation(location);
+    final place = muslimLocation ?? await _resolveMuslimLocation(location);
 
     final prayer = await _repo.getPrayerTimes(
-      location: muslimLocation,
+      location: place,
       date: day,
       attribute: _attribute,
       useFixedPrayer: true,
@@ -36,14 +38,13 @@ class PrayerService {
     if (prayer == null) {
       throw StateError(
         'muslim_data_flutter returned no prayer times for '
-        '${muslimLocation.name} (${muslimLocation.latitude}, '
-        '${muslimLocation.longitude})',
+        '${place.name} (${place.latitude}, ${place.longitude})',
       );
     }
 
     debugPrint(
       'PrayerService: muslim_data OK for ${_dayKey(day)} '
-      '(fixed=${muslimLocation.hasFixedPrayerTime})',
+      '(fixed=${place.hasFixedPrayerTime})',
     );
 
     return DailyPrayerTimes(
@@ -85,27 +86,30 @@ class PrayerService {
 
   Future<Location> _resolveMuslimLocation(LocationData data) async {
     final enriched = await resolvePlaceName(data);
+    return toMuslimLocation(enriched);
+  }
 
-    if (enriched.muslimLocationId != null) {
+  /// Builds a muslim_data [Location] from already-enriched app location data.
+  Location toMuslimLocation(LocationData data) {
+    if (data.muslimLocationId != null) {
       return Location(
-        id: enriched.muslimLocationId!,
-        name: enriched.cityName ?? enriched.cityId ?? 'City',
-        latitude: enriched.latitude,
-        longitude: enriched.longitude,
-        countryCode: enriched.countryCode ?? '',
-        countryName: enriched.countryName ?? '',
-        hasFixedPrayerTime: enriched.hasFixedPrayerTime,
+        id: data.muslimLocationId!,
+        name: data.cityName ?? data.cityId ?? 'City',
+        latitude: data.latitude,
+        longitude: data.longitude,
+        countryCode: data.countryCode ?? '',
+        countryName: data.countryName ?? '',
+        hasFixedPrayerTime: data.hasFixedPrayerTime,
       );
     }
 
-    // Pure calculation fallback (no DB row).
     return Location(
       id: 0,
-      name: enriched.cityName ?? enriched.cityId ?? 'GPS',
-      latitude: enriched.latitude,
-      longitude: enriched.longitude,
-      countryCode: enriched.countryCode ?? '',
-      countryName: enriched.countryName ?? '',
+      name: data.cityName ?? data.cityId ?? 'GPS',
+      latitude: data.latitude,
+      longitude: data.longitude,
+      countryCode: data.countryCode ?? '',
+      countryName: data.countryName ?? '',
       hasFixedPrayerTime: false,
     );
   }

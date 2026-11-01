@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.SystemClock
+import android.util.Log
 import android.view.View
 import android.widget.RemoteViews
 import java.util.Calendar
@@ -16,7 +17,9 @@ import java.util.Locale
 /** Renders and refreshes all next-prayer widget instances. */
 object PrayerWidgetUpdater {
     const val ACTION_TICK = "com.example.sukoon.WIDGET_TICK"
+    private const val TAG = "SukoonWidget"
     private const val REQUEST_TICK = 7101
+    private const val REQUEST_SHOW = 7102
 
     fun updateAll(context: Context) {
         val manager = AppWidgetManager.getInstance(context)
@@ -98,8 +101,8 @@ object PrayerWidgetUpdater {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             val base = SystemClock.elapsedRealtime() + remainingMs
             views.setChronometerCountDown(R.id.widget_remaining, true)
-            // null format → Chronometer shows H:MM:SS / MM:SS automatically.
-            views.setChronometer(R.id.widget_remaining, base, null, true)
+            // Always wrap formatElapsedTime so width stays closer to HH:MM:SS.
+            views.setChronometer(R.id.widget_remaining, base, "%s", true)
         } else {
             stopCountdown(views)
             views.setTextViewText(R.id.widget_remaining, formatRemaining(remainingMs))
@@ -114,8 +117,8 @@ object PrayerWidgetUpdater {
     }
 
     /**
-     * API 24+: refresh when the current prayer ends (countdown ticks itself).
-     * Older APIs: refresh every minute so the static remaining text stays close.
+     * Fire when the current prayer ends so name/clock flip without opening the app.
+     * Uses AlarmClock (same as mute) — setExactAndAllowWhileIdle is deferred on many OEMs.
      */
     fun scheduleTick(context: Context) {
         val next = PrayerWidgetStore.nextPrayer(context)
@@ -125,12 +128,27 @@ object PrayerWidgetUpdater {
         }
         val now = System.currentTimeMillis()
         val triggerAt = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            (next.timeMs + 1_000L).coerceAtLeast(now + 1_000L)
+            // Exact prayer moment (+ a beat so remaining is past zero).
+            (next.timeMs + 750L).coerceAtLeast(now + 1_000L)
         } else {
             ((now / 60_000L) + 1L) * 60_000L
         }
         val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val pi = tickPending(context)
+
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                am.setAlarmClock(
+                    AlarmManager.AlarmClockInfo(triggerAt, showAppPending(context)),
+                    pi,
+                )
+                Log.i(TAG, "scheduled prayer flip via AlarmClock at $triggerAt")
+                return
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "setAlarmClock failed, falling back: ${e.message}")
+        }
+
         try {
             when {
                 Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ->
@@ -138,8 +156,10 @@ object PrayerWidgetUpdater {
                 else ->
                     am.setExact(AlarmManager.RTC_WAKEUP, triggerAt, pi)
             }
+            Log.i(TAG, "scheduled prayer flip via exact alarm at $triggerAt")
         } catch (_: SecurityException) {
             am.set(AlarmManager.RTC_WAKEUP, triggerAt, pi)
+            Log.w(TAG, "scheduled prayer flip via inexact alarm at $triggerAt")
         }
     }
 
@@ -159,6 +179,17 @@ object PrayerWidgetUpdater {
     private fun tickPending(context: Context): PendingIntent {
         val intent = Intent(context, PrayerWidgetProvider::class.java).setAction(ACTION_TICK)
         return PendingIntent.getBroadcast(context, REQUEST_TICK, intent, pendingFlags())
+    }
+
+    private fun showAppPending(context: Context): PendingIntent {
+        val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)
+            ?: Intent(context, MainActivity::class.java)
+        return PendingIntent.getActivity(
+            context,
+            REQUEST_SHOW,
+            launch,
+            pendingFlags(),
+        )
     }
 
     private fun pendingFlags(): Int {
