@@ -1,12 +1,10 @@
 # sukoon
 
-A new Flutter project.
+prayer and quran application
 
 ## Getting Started
 
-This project is a starting point for a Flutter application.
-
-A few resources to get you started if this is your first Flutter project:
+this application is for prayer times for wholse world and it usesew the feature to make your phone silen and vibrate and the times of prayer so you can realy get the sukoon you wnat
 
 - [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
 - [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
