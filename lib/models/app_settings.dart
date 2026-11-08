@@ -20,6 +20,7 @@ class AppSettings {
     this.muteMode = MuteMode.silent,
     this.muteOffsetMinutes = 0, // minutes before Adhan
     this.muteDurationMinutes = 20,
+    this.fridayMuteDurationMinutes = 60,
   });
 
   final String languageCode;
@@ -37,6 +38,9 @@ class AppSettings {
   final MuteMode muteMode;
   final int muteOffsetMinutes;
   final int muteDurationMinutes;
+
+  /// Mute length for Friday noon (Jumu'ah / Dhuhr) only.
+  final int fridayMuteDurationMinutes;
 
   bool get isRtl => languageCode == 'ar' || languageCode == 'ku';
 
@@ -57,6 +61,7 @@ class AppSettings {
     MuteMode? muteMode,
     int? muteOffsetMinutes,
     int? muteDurationMinutes,
+    int? fridayMuteDurationMinutes,
   }) {
     return AppSettings(
       languageCode: languageCode ?? this.languageCode,
@@ -76,6 +81,8 @@ class AppSettings {
       muteMode: muteMode ?? this.muteMode,
       muteOffsetMinutes: muteOffsetMinutes ?? this.muteOffsetMinutes,
       muteDurationMinutes: muteDurationMinutes ?? this.muteDurationMinutes,
+      fridayMuteDurationMinutes:
+          fridayMuteDurationMinutes ?? this.fridayMuteDurationMinutes,
     );
   }
 }

@@ -8,15 +8,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/prayer_times_model.dart';
 import '../utils/constants.dart';
 import 'mute_native.dart';
-import 'prayer_service.dart';
 
 /// Schedules silent/vibrate around Adhan via native AlarmManager (works in
 /// background) and keeps a foreground sync as backup while the UI is alive.
 class MuteService {
-  MuteService({PrayerService? prayerService})
-      : _prayerService = prayerService ?? PrayerService();
-
-  final PrayerService _prayerService;
+  MuteService();
 
   bool _mutedByUs = false;
   bool _enabled = false;
@@ -81,6 +77,7 @@ class MuteService {
     required MuteMode muteMode,
     required int offsetMinutes,
     required int durationMinutes,
+    int? fridayDurationMinutes,
   }) async {
     await _hydrateIfNeeded();
     _enabled = enabled;
@@ -96,11 +93,16 @@ class MuteService {
 
     final now = DateTime.now();
     final windows = <_MuteWindow>[];
+    final fridayDuration = (fridayDurationMinutes ?? durationMinutes).clamp(5, 300);
 
     for (final day in [today, tomorrow]) {
-      for (final adhan in _prayerService.adhanTimes(day)) {
-        final start = adhan.add(Duration(minutes: offsetMinutes));
-        final end = start.add(Duration(minutes: durationMinutes));
+      for (final entry in day.asList) {
+        if (entry.key == PrayerName.sunrise) continue;
+        final isFridayDhuhr = day.date.weekday == DateTime.friday &&
+            entry.key == PrayerName.dhuhr;
+        final length = isFridayDhuhr ? fridayDuration : durationMinutes;
+        final start = entry.value.add(Duration(minutes: offsetMinutes));
+        final end = start.add(Duration(minutes: length));
         if (end.isAfter(now)) {
           windows.add(_MuteWindow(start: start, end: end));
         }

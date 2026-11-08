@@ -38,6 +38,12 @@ class MuteBootReceiver : BroadcastReceiver() {
         } catch (e: Exception) {
             Log.e(MuteAlarmReceiver.TAG, "boot reschedule failed: ${e.message}")
         }
+        // Also revive the home-screen prayer widget after reboot / time change.
+        try {
+            PrayerWidgetUpdater.updateAll(context)
+        } catch (e: Exception) {
+            Log.e(MuteAlarmReceiver.TAG, "widget refresh after boot failed: ${e.message}")
+        }
     }
 
     companion object {

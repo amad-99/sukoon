@@ -38,6 +38,9 @@ class PrayerProvider extends ChangeNotifier {
   bool _usedFallback = false;
   LocationFailure _locationFailure = LocationFailure.none;
   Timer? _ticker;
+  DateTime? _lastMuteSync;
+  bool _muteSyncInFlight = false;
+  bool _refreshInFlight = false;
 
   LocationData? get location => _location;
   DailyPrayerTimes? get today => _today;
@@ -62,6 +65,8 @@ class PrayerProvider extends ChangeNotifier {
   }
 
   Future<void> refresh() async {
+    if (_refreshInFlight) return;
+    _refreshInFlight = true;
     _loading = true;
     _error = null;
     notifyListeners();
@@ -114,6 +119,7 @@ class PrayerProvider extends ChangeNotifier {
       debugPrint('PrayerProvider.refresh error: $e');
     } finally {
       _loading = false;
+      _refreshInFlight = false;
       notifyListeners();
     }
   }
@@ -139,36 +145,62 @@ class PrayerProvider extends ChangeNotifier {
   void _tick() {
     if (_location == null || _today == null || _tomorrow == null) return;
     final previousName = _next?.name;
+    final previousRemainingSec = _next?.remaining.inSeconds;
     _next = _prayerService.nextPrayerFromSchedules(
       today: _today!,
       tomorrow: _tomorrow!,
     );
-    if (previousName == PrayerName.isha && _next?.name == PrayerName.fajr) {
-      final now = DateTime.now();
-      if (_today!.date.day != now.day ||
-          _today!.date.month != now.month ||
-          _today!.date.year != now.year) {
-        unawaited(refresh());
-        return;
-      }
+    final now = DateTime.now();
+    if (_today!.date.day != now.day ||
+        _today!.date.month != now.month ||
+        _today!.date.year != now.year) {
+      unawaited(refresh());
+      return;
     }
-    // Keep ringer in sync with prayer mute windows while the process is alive.
-    if (_settings.settings.autoMuteEnabled || _muteService.isMutedByUs) {
-      unawaited(_muteService.sync(DateTime.now()));
+    if (previousName == PrayerName.isha && _next?.name == PrayerName.fajr) {
+      // Crossed into tomorrow's Fajr while still holding yesterday's tables.
+      unawaited(refresh());
+      return;
+    }
+
+    // Mute sync used to run every second and flood the platform channel → UI freeze.
+    final needsMute =
+        _settings.settings.autoMuteEnabled || _muteService.isMutedByUs;
+    if (needsMute &&
+        !_muteSyncInFlight &&
+        (_lastMuteSync == null ||
+            now.difference(_lastMuteSync!) >= const Duration(seconds: 30))) {
+      _lastMuteSync = now;
+      unawaited(_syncMuteThrottled());
+    }
+
+    // Skip rebuilds if the visible countdown second did not change.
+    if (previousName == _next?.name &&
+        previousRemainingSec == _next?.remaining.inSeconds) {
+      return;
     }
     notifyListeners();
   }
 
   /// Call when the app returns to foreground (e.g. after DND permission screen).
   Future<void> onAppResumed() async {
-    await _syncWidget();
-    await _rescheduleMute();
+    await refresh();
   }
 
   /// Immediate mute test (verifies Do Not Disturb / policy access).
   Future<bool> testMuteNow() async {
     final mode = _settings.settings.muteMode;
     return _muteService.startTest(mode: mode);
+  }
+
+  Future<void> _syncMuteThrottled() async {
+    if (_muteSyncInFlight) return;
+    _muteSyncInFlight = true;
+    try {
+      await _muteService.sync(DateTime.now());
+    } finally {
+      _muteSyncInFlight = false;
+    }
   }
 
   Future<void> _syncWidget() async {
@@ -192,6 +224,7 @@ class PrayerProvider extends ChangeNotifier {
       // Settings store minutes *before* Adhan; mute service uses signed offset.
       offsetMinutes: -s.muteOffsetMinutes,
       durationMinutes: s.muteDurationMinutes,
+      fridayDurationMinutes: s.fridayMuteDurationMinutes,
     );
   }
 

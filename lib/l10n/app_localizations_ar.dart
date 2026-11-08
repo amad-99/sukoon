@@ -125,6 +125,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'اسحب حتى ساعتين، أو اضغط على الوقت لتحديد مدة مخصصة (حتى 5 ساعات).';
 
   @override
+  String get fridayMuteDuration => 'مدة كتم صلاة الجمعة';
+
+  @override
+  String get fridayMuteDurationHint =>
+      'كم تبقى صامتاً أو على الاهتزاز بعد صلاة الجمعة (الظهر). منفصل عن بقية الصلوات.';
+
+  @override
   String get saveMuteTiming => 'حفظ توقيت الكتم';
 
   @override

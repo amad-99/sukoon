@@ -28,6 +28,7 @@ class AppConstants {
   static const String prefMuteOffset = 'mute_offset_minutes'; // legacy signed
   static const String prefMuteBefore = 'mute_before_minutes';
   static const String prefMuteDuration = 'mute_duration_minutes';
+  static const String prefFridayMuteDuration = 'friday_mute_duration_minutes';
   static const String prefMuteActive = 'mute_active_by_us';
   static const String prefMutePreviousMode = 'mute_previous_ringer_mode';
   static const String prefMuteScheduleJson = 'mute_schedule_json';

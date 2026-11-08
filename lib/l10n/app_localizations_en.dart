@@ -126,6 +126,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Slide up to 2 hours, or tap the time to set a custom length (up to 5 hours).';
 
   @override
+  String get fridayMuteDuration => 'Friday noon mute duration';
+
+  @override
+  String get fridayMuteDurationHint =>
+      'How long to stay silent or vibrate after Friday (Jumu\'ah) noon prayer. Separate from other prayers.';
+
+  @override
   String get saveMuteTiming => 'Save mute timing';
 
   @override

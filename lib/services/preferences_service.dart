@@ -43,6 +43,8 @@ class PreferencesService {
       muteOffsetMinutes: _loadMuteBefore(p),
       muteDurationMinutes:
           (p.getInt(AppConstants.prefMuteDuration) ?? 20).clamp(5, 300),
+      fridayMuteDurationMinutes:
+          (p.getInt(AppConstants.prefFridayMuteDuration) ?? 60).clamp(5, 300),
     );
   }
 
@@ -89,5 +91,9 @@ class PreferencesService {
     await p.setInt(AppConstants.prefMuteBefore, settings.muteOffsetMinutes);
     await p.remove(AppConstants.prefMuteOffset);
     await p.setInt(AppConstants.prefMuteDuration, settings.muteDurationMinutes);
+    await p.setInt(
+      AppConstants.prefFridayMuteDuration,
+      settings.fridayMuteDurationMinutes,
+    );
   }
 }

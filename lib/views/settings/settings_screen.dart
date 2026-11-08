@@ -31,6 +31,7 @@ class _SettingsScreenState extends State<SettingsScreen>
   bool? _batteryUnrestricted;
   int? _draftOffsetMinutes;
   int? _draftDurationMinutes;
+  int? _draftFridayDurationMinutes;
   bool _savingTiming = false;
 
   @override
@@ -44,6 +45,7 @@ class _SettingsScreenState extends State<SettingsScreen>
       setState(() {
         _draftOffsetMinutes = s.muteOffsetMinutes;
         _draftDurationMinutes = s.muteDurationMinutes;
+        _draftFridayDurationMinutes = s.fridayMuteDurationMinutes;
       });
     });
   }
@@ -51,13 +53,17 @@ class _SettingsScreenState extends State<SettingsScreen>
   void _syncDraftsFromSettings(AppSettings s) {
     _draftOffsetMinutes ??= s.muteOffsetMinutes;
     _draftDurationMinutes ??= s.muteDurationMinutes;
+    _draftFridayDurationMinutes ??= s.fridayMuteDurationMinutes;
   }
 
   bool _timingDirty(AppSettings s) {
     final offset = _draftOffsetMinutes ?? s.muteOffsetMinutes;
     final duration = _draftDurationMinutes ?? s.muteDurationMinutes;
+    final friday =
+        _draftFridayDurationMinutes ?? s.fridayMuteDurationMinutes;
     return offset != s.muteOffsetMinutes ||
-        duration != s.muteDurationMinutes;
+        duration != s.muteDurationMinutes ||
+        friday != s.fridayMuteDurationMinutes;
   }
 
   @override
@@ -334,6 +340,37 @@ class _SettingsScreenState extends State<SettingsScreen>
                 setState(() => _draftDurationMinutes = v.round());
               },
             ),
+            ListTile(
+              title: Text(l10n.fridayMuteDuration),
+              subtitle: Text(l10n.fridayMuteDurationHint),
+              trailing: Text(
+                _formatDuration(
+                  l10n,
+                  _draftFridayDurationMinutes ?? s.fridayMuteDurationMinutes,
+                ),
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.primary,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              onTap: () => _editCustomFridayDuration(context),
+            ),
+            Slider(
+              value: (_draftFridayDurationMinutes ?? s.fridayMuteDurationMinutes)
+                  .clamp(5, 180)
+                  .toDouble(),
+              min: 5,
+              max: 180,
+              divisions: 35,
+              label: _formatDuration(
+                l10n,
+                (_draftFridayDurationMinutes ?? s.fridayMuteDurationMinutes)
+                    .clamp(5, 180),
+              ),
+              onChanged: (v) {
+                setState(() => _draftFridayDurationMinutes = v.round());
+              },
+            ),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
               child: FilledButton.icon(
@@ -521,21 +558,94 @@ class _SettingsScreenState extends State<SettingsScreen>
     final duration =
         (_draftDurationMinutes ?? settings.settings.muteDurationMinutes)
             .clamp(5, 300);
+    final friday = (_draftFridayDurationMinutes ??
+            settings.settings.fridayMuteDurationMinutes)
+        .clamp(5, 300);
     setState(() => _savingTiming = true);
     try {
       await settings.setMuteOffsetMinutes(offset);
       await settings.setMuteDurationMinutes(duration);
+      await settings.setFridayMuteDurationMinutes(friday);
       await prayer.onAppResumed();
       if (!mounted) return;
       setState(() {
         _draftOffsetMinutes = offset;
         _draftDurationMinutes = duration;
+        _draftFridayDurationMinutes = friday;
       });
       ScaffoldMessenger.of(this.context).showSnackBar(
         SnackBar(content: Text(l10n.muteTimingSaved)),
       );
     } finally {
       if (mounted) setState(() => _savingTiming = false);
+    }
+  }
+
+  Future<void> _editCustomFridayDuration(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
+    final current = _draftFridayDurationMinutes ??
+        context.read<SettingsProvider>().settings.fridayMuteDurationMinutes;
+    final hoursCtrl = TextEditingController(text: '${current ~/ 60}');
+    final minsCtrl = TextEditingController(text: '${current % 60}');
+
+    final picked = await showDialog<int>(
+      context: context,
+      builder: (ctx) {
+        return AlertDialog(
+          title: Text(l10n.fridayMuteDuration),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(l10n.fridayMuteDurationHint),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: hoursCtrl,
+                      keyboardType: TextInputType.number,
+                      decoration: InputDecoration(
+                        labelText: l10n.hoursLabel,
+                        border: const OutlineInputBorder(),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: TextField(
+                      controller: minsCtrl,
+                      keyboardType: TextInputType.number,
+                      decoration: InputDecoration(
+                        labelText: l10n.minutesLabel,
+                        border: const OutlineInputBorder(),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(MaterialLocalizations.of(ctx).cancelButtonLabel),
+            ),
+            FilledButton(
+              onPressed: () {
+                final hours = int.tryParse(hoursCtrl.text.trim()) ?? 0;
+                final mins = int.tryParse(minsCtrl.text.trim()) ?? 0;
+                Navigator.pop(ctx, (hours * 60 + mins).clamp(5, 300));
+              },
+              child: Text(l10n.save),
+            ),
+          ],
+        );
+      },
+    );
+    hoursCtrl.dispose();
+    minsCtrl.dispose();
+    if (picked != null && mounted) {
+      setState(() => _draftFridayDurationMinutes = picked);
     }
   }
 

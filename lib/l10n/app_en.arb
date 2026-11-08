@@ -38,6 +38,8 @@
   "muteOffsetHint": "How early mute starts before prayer. 0 = at Adhan time.",
   "muteDuration": "Mute duration",
   "muteDurationHint": "Slide up to 2 hours, or tap the time to set a custom length (up to 5 hours).",
+  "fridayMuteDuration": "Friday noon mute duration",
+  "fridayMuteDurationHint": "How long to stay silent or vibrate after Friday (Jumu'ah) noon prayer. Separate from other prayers.",
   "saveMuteTiming": "Save mute timing",
   "muteTimingSaved": "Mute timing saved",
   "muteCustomDuration": "Custom duration",

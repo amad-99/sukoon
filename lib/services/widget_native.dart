@@ -17,7 +17,7 @@ class WidgetNative {
 
   static bool get _android => Platform.isAndroid;
 
-  /// Persist today's schedule (+ tomorrow Fajr) so the widget can advance offline.
+  /// Persist today + full tomorrow so overnight Isha→Fajr works without opening the app.
   static Future<void> syncPrayerWidget({
     required String languageCode,
     required DailyPrayerTimes today,
@@ -28,15 +28,12 @@ class WidgetNative {
     try {
       final l10n = lookupAppLocalizations(Locale(languageCode));
       final entries = <Map<String, Object>>[
-        for (final e in today.asList)
-          {
-            'name': e.key.label(l10n),
-            'ms': e.value.millisecondsSinceEpoch,
-          },
-        {
-          'name': PrayerName.fajr.label(l10n),
-          'ms': tomorrow.fajr.millisecondsSinceEpoch,
-        },
+        for (final day in [today, tomorrow])
+          for (final e in day.asList)
+            {
+              'name': e.key.label(l10n),
+              'ms': e.value.millisecondsSinceEpoch,
+            },
       ];
       await _channel.invokeMethod<void>('updatePrayerWidget', {
         'nextLabel': l10n.nextPrayer,

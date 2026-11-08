@@ -328,6 +328,18 @@ abstract class AppLocalizations {
   /// **'Slide up to 2 hours, or tap the time to set a custom length (up to 5 hours).'**
   String get muteDurationHint;
 
+  /// No description provided for @fridayMuteDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Friday noon mute duration'**
+  String get fridayMuteDuration;
+
+  /// No description provided for @fridayMuteDurationHint.
+  ///
+  /// In en, this message translates to:
+  /// **'How long to stay silent or vibrate after Friday (Jumu\'ah) noon prayer. Separate from other prayers.'**
+  String get fridayMuteDurationHint;
+
   /// No description provided for @saveMuteTiming.
   ///
   /// In en, this message translates to:

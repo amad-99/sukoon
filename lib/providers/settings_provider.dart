@@ -94,4 +94,12 @@ class SettingsProvider extends ChangeNotifier {
     _settings = _settings.copyWith(muteDurationMinutes: minutes.clamp(5, 300));
     await _persist();
   }
+
+  /// Friday noon (Jumu'ah) mute length (5 min … 5 hours).
+  Future<void> setFridayMuteDurationMinutes(int minutes) async {
+    _settings = _settings.copyWith(
+      fridayMuteDurationMinutes: minutes.clamp(5, 300),
+    );
+    await _persist();
+  }
 }

@@ -20,6 +20,8 @@ object PrayerWidgetUpdater {
     private const val TAG = "SukoonWidget"
     private const val REQUEST_TICK = 7101
     private const val REQUEST_SHOW = 7102
+    /** Safety refresh so a missed prayer-flip alarm never leaves minus/blank forever. */
+    private const val SAFETY_INTERVAL_MS = 10 * 60 * 1000L
 
     fun updateAll(context: Context) {
         val manager = AppWidgetManager.getInstance(context)
@@ -64,7 +66,7 @@ object PrayerWidgetUpdater {
             views.setTextViewText(R.id.widget_prayer_clock, "—")
             views.setTextViewText(R.id.widget_remaining_label, "")
             stopCountdown(views)
-            views.setTextViewText(R.id.widget_remaining, "—")
+            views.setTextViewText(R.id.widget_remaining, "00:00:00")
         } else {
             val remainingMs = (next.timeMs - System.currentTimeMillis()).coerceAtLeast(0L)
             views.setTextViewText(R.id.widget_prayer_name, next.name)
@@ -73,7 +75,13 @@ object PrayerWidgetUpdater {
                 R.id.widget_remaining_label,
                 PrayerWidgetStore.remainingLabel(context),
             )
-            startCountdown(views, remainingMs)
+            if (remainingMs <= 0L) {
+                // Never start a chronometer that will count into negatives.
+                stopCountdown(views)
+                views.setTextViewText(R.id.widget_remaining, "00:00:00")
+            } else {
+                startCountdown(views, remainingMs)
+            }
         }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1) {
@@ -99,9 +107,8 @@ object PrayerWidgetUpdater {
     /** Live second-by-second countdown via system Chronometer (API 24+). */
     private fun startCountdown(views: RemoteViews, remainingMs: Long) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            val base = SystemClock.elapsedRealtime() + remainingMs
+            val base = SystemClock.elapsedRealtime() + remainingMs.coerceAtLeast(0L)
             views.setChronometerCountDown(R.id.widget_remaining, true)
-            // Always wrap formatElapsedTime so width stays closer to HH:MM:SS.
             views.setChronometer(R.id.widget_remaining, base, "%s", true)
         } else {
             stopCountdown(views)
@@ -117,22 +124,16 @@ object PrayerWidgetUpdater {
     }
 
     /**
-     * Fire when the current prayer ends so name/clock flip without opening the app.
-     * Uses AlarmClock (same as mute) — setExactAndAllowWhileIdle is deferred on many OEMs.
+     * Next wake = sooner of (prayer flip, 10-minute safety).
+     * AlarmClock survives Doze on OEM phones where exact alarms are deferred.
      */
     fun scheduleTick(context: Context) {
         val next = PrayerWidgetStore.nextPrayer(context)
-        if (next == null) {
-            cancelTick(context)
-            return
-        }
         val now = System.currentTimeMillis()
-        val triggerAt = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            // Exact prayer moment (+ a beat so remaining is past zero).
-            (next.timeMs + 750L).coerceAtLeast(now + 1_000L)
-        } else {
-            ((now / 60_000L) + 1L) * 60_000L
-        }
+        val prayerFlip = next?.let { (it.timeMs + 750L).coerceAtLeast(now + 1_000L) }
+        val safety = now + SAFETY_INTERVAL_MS
+        val triggerAt = listOfNotNull(prayerFlip, safety).minOrNull() ?: safety
+
         val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val pi = tickPending(context)
 
@@ -142,7 +143,7 @@ object PrayerWidgetUpdater {
                     AlarmManager.AlarmClockInfo(triggerAt, showAppPending(context)),
                     pi,
                 )
-                Log.i(TAG, "scheduled prayer flip via AlarmClock at $triggerAt")
+                Log.i(TAG, "scheduled widget wake at $triggerAt (prayer=${next?.name})")
                 return
             }
         } catch (e: Exception) {
@@ -156,10 +157,8 @@ object PrayerWidgetUpdater {
                 else ->
                     am.setExact(AlarmManager.RTC_WAKEUP, triggerAt, pi)
             }
-            Log.i(TAG, "scheduled prayer flip via exact alarm at $triggerAt")
         } catch (_: SecurityException) {
             am.set(AlarmManager.RTC_WAKEUP, triggerAt, pi)
-            Log.w(TAG, "scheduled prayer flip via inexact alarm at $triggerAt")
         }
     }
 
