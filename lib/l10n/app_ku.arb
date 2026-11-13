@@ -2,8 +2,52 @@
   "@@locale": "ku",
   "appName": "سوکوون",
   "home": "سەرەکی",
+  "adhkar": "زیکرەکان",
   "qibla": "قیبلە",
   "settings": "ڕێکخستنەکان",
+  "adhkarSubtitle": "زیکرەکانی بەیان و ئێوارە و دوای نوێژ — لەگەڵ بیرخستنەوەی ڕۆژانەی هەڵبژێردراو.",
+  "adhkarMorning": "زیکرەکانی بەیان",
+  "adhkarMorningHint": "زیکرەکان دوای بەیانی تا کاتی خۆرهەڵاتن",
+  "adhkarEvening": "زیکرەکانی ئێوارە",
+  "adhkarEveningHint": "زیکرەکان لە عەسر و ئێوارەدا",
+  "adhkarAfterPrayer": "دوای نوێژ",
+  "adhkarAfterPrayerHint": "زیکرەکان دوای هەر نوێژێک",
+  "adhkarReminders": "بیرخستنەوەکان",
+  "adhkarRemindersHint": "کاتی تایبەت و بابەتی هەر بیرخستنەوەیەک دابنێ",
+  "adhkarRemindersDescription": "بیرخستنەوەکانی خۆت دروست بکە: کاتی ورد و ئەوەی دەتەوێت بیرت بخرێتەوە هەڵبژێرە.",
+  "adhkarRemindersEnable": "چالاککردنی بیرخستنەوەی زیکر",
+  "adhkarRemindSchedule": "کاتەکانی بیرخستنەوەت",
+  "adhkarRemindScheduleHint": "هەرچەندێک دەتەوێت زیاد بکە (تا ١٢). کاتژمێر و بابەتی هەر یەکێک دابنێ.",
+  "adhkarRemindTime": "کات",
+  "adhkarRemindAbout": "بە بیرم بهێنەوە دەربارەی",
+  "adhkarRemindNote": "پەیامی تایبەت (ئارەزوومەندانە)",
+  "adhkarRemindNoteHint": "بۆ نموونە: ئایەتی کورسی بخوێنەوە، یان تێبینیی خۆت…",
+  "adhkarRemindCustom": "بیرخستنەوەی تایبەت",
+  "adhkarRemindAdd": "زیادکردنی بیرخستنەوە",
+  "adhkarRemindersSaved": "بیرخستنەوەی زیکرەکان خشتەبەندی کران",
+  "adhkarRemindersOff": "بیرخستنەوەکان کوژاوەتەوە",
+  "adhkarRemindersActive": "{count} بیرخستنەوە لە هەر ڕۆژدا",
+  "@adhkarRemindersActive": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "adhkarPermissionNeeded": "مۆڵەتی ئاگاداری پێویستە بۆ بیرخستنەوەی زیکر.",
+  "adhkarReset": "ڕیسێتی ژمێرەرەکان",
+  "adhkarTapToCount": "بۆ ژماردن پەنجە بنێ",
+  "adhkarProgress": "{done} لە {total} تەواو بوو",
+  "@adhkarProgress": {
+    "placeholders": {
+      "done": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "adhkarRepeat": "{count}×",
+  "@adhkarRepeat": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
   "prayerTimes": "کاتەکانی نوێژ",
   "nextPrayer": "نوێژی داهاتوو",
   "countdown": "کاتی ماوە",
@@ -137,19 +181,5 @@
   "cityKarbala": "کەربەلا",
   "cityDuhok": "دهۆک",
   "today": "ئەمڕۆ",
-  "currentLocation": "شوێنی ئێستا",
-  "quran": "قورئان",
-  "verseCount": "{count} ئایەت",
-  "meccan": "مەککی",
-  "medinan": "مەدینی",
-  "copied": "کۆپی کرا",
-  "copyAyah": "کۆپی ئایەت",
-  "copySurah": "کۆپی سورەت",
-  "fontSize": "قەبارەی فۆنت",
-  "searchSurah": "گەڕان بۆ سورەت",
-  "surahSearchEmpty": "هیچ سورەتێک نەدۆزرایەوە",
-  "sajdah": "سەجدە",
-  "continueReading": "بەردەوام بە لە خوێندنەوە",
-  "nextSurah": "سورەتی داهاتوو",
-  "previousSurah": "سورەتی پێشوو"
+  "currentLocation": "شوێنی ئێستا"
 }

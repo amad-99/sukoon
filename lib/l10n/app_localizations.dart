@@ -112,6 +112,12 @@ abstract class AppLocalizations {
   /// **'Home'**
   String get home;
 
+  /// No description provided for @adhkar.
+  ///
+  /// In en, this message translates to:
+  /// **'Adhkar'**
+  String get adhkar;
+
   /// No description provided for @qibla.
   ///
   /// In en, this message translates to:
@@ -123,6 +129,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Settings'**
   String get settings;
+
+  /// No description provided for @adhkarSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning, evening, and after-prayer remembrances — with optional daily reminders.'**
+  String get adhkarSubtitle;
+
+  /// No description provided for @adhkarMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning Adhkar'**
+  String get adhkarMorning;
+
+  /// No description provided for @adhkarMorningHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Adhkar after Fajr until sunrise time'**
+  String get adhkarMorningHint;
+
+  /// No description provided for @adhkarEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Evening Adhkar'**
+  String get adhkarEvening;
+
+  /// No description provided for @adhkarEveningHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Adhkar in the late afternoon and evening'**
+  String get adhkarEveningHint;
+
+  /// No description provided for @adhkarAfterPrayer.
+  ///
+  /// In en, this message translates to:
+  /// **'After Prayer'**
+  String get adhkarAfterPrayer;
+
+  /// No description provided for @adhkarAfterPrayerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Remembrances after each salah'**
+  String get adhkarAfterPrayerHint;
+
+  /// No description provided for @adhkarReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get adhkarReminders;
+
+  /// No description provided for @adhkarRemindersHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Set custom times and what each reminder is for'**
+  String get adhkarRemindersHint;
+
+  /// No description provided for @adhkarRemindersDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Create your own reminders: choose the exact time and what each one should remind you about.'**
+  String get adhkarRemindersDescription;
+
+  /// No description provided for @adhkarRemindersEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable adhkar reminders'**
+  String get adhkarRemindersEnable;
+
+  /// No description provided for @adhkarRemindSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Your reminder times'**
+  String get adhkarRemindSchedule;
+
+  /// No description provided for @adhkarRemindScheduleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add as many as you like (up to 12). Set each clock time and what it is for.'**
+  String get adhkarRemindScheduleHint;
+
+  /// No description provided for @adhkarRemindTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get adhkarRemindTime;
+
+  /// No description provided for @adhkarRemindAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me about'**
+  String get adhkarRemindAbout;
+
+  /// No description provided for @adhkarRemindNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom message (optional)'**
+  String get adhkarRemindNote;
+
+  /// No description provided for @adhkarRemindNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Read Ayat al-Kursi, or your own note…'**
+  String get adhkarRemindNoteHint;
+
+  /// No description provided for @adhkarRemindCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom reminder'**
+  String get adhkarRemindCustom;
+
+  /// No description provided for @adhkarRemindAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add reminder'**
+  String get adhkarRemindAdd;
+
+  /// No description provided for @adhkarRemindersSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Adhkar reminders scheduled'**
+  String get adhkarRemindersSaved;
+
+  /// No description provided for @adhkarRemindersOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders are off'**
+  String get adhkarRemindersOff;
+
+  /// No description provided for @adhkarRemindersActive.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} reminders scheduled each day'**
+  String adhkarRemindersActive(int count);
+
+  /// No description provided for @adhkarPermissionNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification permission is needed for adhkar reminders.'**
+  String get adhkarPermissionNeeded;
+
+  /// No description provided for @adhkarReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset counters'**
+  String get adhkarReset;
+
+  /// No description provided for @adhkarTapToCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to count'**
+  String get adhkarTapToCount;
+
+  /// No description provided for @adhkarProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} completed'**
+  String adhkarProgress(int done, int total);
+
+  /// No description provided for @adhkarRepeat.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}×'**
+  String adhkarRepeat(int count);
 
   /// No description provided for @prayerTimes.
   ///
@@ -705,90 +873,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Current location'**
   String get currentLocation;
-
-  /// No description provided for @quran.
-  ///
-  /// In en, this message translates to:
-  /// **'Quran'**
-  String get quran;
-
-  /// No description provided for @verseCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} verses'**
-  String verseCount(int count);
-
-  /// No description provided for @meccan.
-  ///
-  /// In en, this message translates to:
-  /// **'Meccan'**
-  String get meccan;
-
-  /// No description provided for @medinan.
-  ///
-  /// In en, this message translates to:
-  /// **'Medinan'**
-  String get medinan;
-
-  /// No description provided for @copied.
-  ///
-  /// In en, this message translates to:
-  /// **'Copied'**
-  String get copied;
-
-  /// No description provided for @copyAyah.
-  ///
-  /// In en, this message translates to:
-  /// **'Copy verse'**
-  String get copyAyah;
-
-  /// No description provided for @copySurah.
-  ///
-  /// In en, this message translates to:
-  /// **'Copy surah'**
-  String get copySurah;
-
-  /// No description provided for @fontSize.
-  ///
-  /// In en, this message translates to:
-  /// **'Font size'**
-  String get fontSize;
-
-  /// No description provided for @searchSurah.
-  ///
-  /// In en, this message translates to:
-  /// **'Search surah'**
-  String get searchSurah;
-
-  /// No description provided for @surahSearchEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'No surah found'**
-  String get surahSearchEmpty;
-
-  /// No description provided for @sajdah.
-  ///
-  /// In en, this message translates to:
-  /// **'Sajdah'**
-  String get sajdah;
-
-  /// No description provided for @continueReading.
-  ///
-  /// In en, this message translates to:
-  /// **'Continue reading'**
-  String get continueReading;
-
-  /// No description provided for @nextSurah.
-  ///
-  /// In en, this message translates to:
-  /// **'Next surah'**
-  String get nextSurah;
-
-  /// No description provided for @previousSurah.
-  ///
-  /// In en, this message translates to:
-  /// **'Previous surah'**
-  String get previousSurah;
 }
 
 class _AppLocalizationsDelegate

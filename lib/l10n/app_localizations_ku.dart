@@ -15,10 +15,106 @@ class AppLocalizationsKu extends AppLocalizations {
   String get home => 'سەرەکی';
 
   @override
+  String get adhkar => 'زیکرەکان';
+
+  @override
   String get qibla => 'قیبلە';
 
   @override
   String get settings => 'ڕێکخستنەکان';
+
+  @override
+  String get adhkarSubtitle =>
+      'زیکرەکانی بەیان و ئێوارە و دوای نوێژ — لەگەڵ بیرخستنەوەی ڕۆژانەی هەڵبژێردراو.';
+
+  @override
+  String get adhkarMorning => 'زیکرەکانی بەیان';
+
+  @override
+  String get adhkarMorningHint => 'زیکرەکان دوای بەیانی تا کاتی خۆرهەڵاتن';
+
+  @override
+  String get adhkarEvening => 'زیکرەکانی ئێوارە';
+
+  @override
+  String get adhkarEveningHint => 'زیکرەکان لە عەسر و ئێوارەدا';
+
+  @override
+  String get adhkarAfterPrayer => 'دوای نوێژ';
+
+  @override
+  String get adhkarAfterPrayerHint => 'زیکرەکان دوای هەر نوێژێک';
+
+  @override
+  String get adhkarReminders => 'بیرخستنەوەکان';
+
+  @override
+  String get adhkarRemindersHint =>
+      'کاتی تایبەت و بابەتی هەر بیرخستنەوەیەک دابنێ';
+
+  @override
+  String get adhkarRemindersDescription =>
+      'بیرخستنەوەکانی خۆت دروست بکە: کاتی ورد و ئەوەی دەتەوێت بیرت بخرێتەوە هەڵبژێرە.';
+
+  @override
+  String get adhkarRemindersEnable => 'چالاککردنی بیرخستنەوەی زیکر';
+
+  @override
+  String get adhkarRemindSchedule => 'کاتەکانی بیرخستنەوەت';
+
+  @override
+  String get adhkarRemindScheduleHint =>
+      'هەرچەندێک دەتەوێت زیاد بکە (تا ١٢). کاتژمێر و بابەتی هەر یەکێک دابنێ.';
+
+  @override
+  String get adhkarRemindTime => 'کات';
+
+  @override
+  String get adhkarRemindAbout => 'بە بیرم بهێنەوە دەربارەی';
+
+  @override
+  String get adhkarRemindNote => 'پەیامی تایبەت (ئارەزوومەندانە)';
+
+  @override
+  String get adhkarRemindNoteHint =>
+      'بۆ نموونە: ئایەتی کورسی بخوێنەوە، یان تێبینیی خۆت…';
+
+  @override
+  String get adhkarRemindCustom => 'بیرخستنەوەی تایبەت';
+
+  @override
+  String get adhkarRemindAdd => 'زیادکردنی بیرخستنەوە';
+
+  @override
+  String get adhkarRemindersSaved => 'بیرخستنەوەی زیکرەکان خشتەبەندی کران';
+
+  @override
+  String get adhkarRemindersOff => 'بیرخستنەوەکان کوژاوەتەوە';
+
+  @override
+  String adhkarRemindersActive(int count) {
+    return '$count بیرخستنەوە لە هەر ڕۆژدا';
+  }
+
+  @override
+  String get adhkarPermissionNeeded =>
+      'مۆڵەتی ئاگاداری پێویستە بۆ بیرخستنەوەی زیکر.';
+
+  @override
+  String get adhkarReset => 'ڕیسێتی ژمێرەرەکان';
+
+  @override
+  String get adhkarTapToCount => 'بۆ ژماردن پەنجە بنێ';
+
+  @override
+  String adhkarProgress(int done, int total) {
+    return '$done لە $total تەواو بوو';
+  }
+
+  @override
+  String adhkarRepeat(int count) {
+    return '$count×';
+  }
 
   @override
   String get prayerTimes => 'کاتەکانی نوێژ';
@@ -343,48 +439,4 @@ class AppLocalizationsKu extends AppLocalizations {
 
   @override
   String get currentLocation => 'شوێنی ئێستا';
-
-  @override
-  String get quran => 'قورئان';
-
-  @override
-  String verseCount(int count) {
-    return '$count ئایەت';
-  }
-
-  @override
-  String get meccan => 'مەککی';
-
-  @override
-  String get medinan => 'مەدینی';
-
-  @override
-  String get copied => 'کۆپی کرا';
-
-  @override
-  String get copyAyah => 'کۆپی ئایەت';
-
-  @override
-  String get copySurah => 'کۆپی سورەت';
-
-  @override
-  String get fontSize => 'قەبارەی فۆنت';
-
-  @override
-  String get searchSurah => 'گەڕان بۆ سورەت';
-
-  @override
-  String get surahSearchEmpty => 'هیچ سورەتێک نەدۆزرایەوە';
-
-  @override
-  String get sajdah => 'سەجدە';
-
-  @override
-  String get continueReading => 'بەردەوام بە لە خوێندنەوە';
-
-  @override
-  String get nextSurah => 'سورەتی داهاتوو';
-
-  @override
-  String get previousSurah => 'سورەتی پێشوو';
 }

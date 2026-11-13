@@ -1,5 +1,6 @@
 import '../theme/app_theme_id.dart';
 import '../utils/constants.dart';
+import 'adhkar_reminder.dart';
 import 'prayer_times_model.dart';
 
 /// Persisted user preferences for language, theme, location, and auto-mute.
@@ -21,6 +22,8 @@ class AppSettings {
     this.muteOffsetMinutes = 0, // minutes before Adhan
     this.muteDurationMinutes = 20,
     this.fridayMuteDurationMinutes = 60,
+    this.adhkarRemindersEnabled = false,
+    this.adhkarReminders = const [],
   });
 
   final String languageCode;
@@ -42,7 +45,16 @@ class AppSettings {
   /// Mute length for Friday noon (Jumu'ah / Dhuhr) only.
   final int fridayMuteDurationMinutes;
 
+  /// Local notifications that nudge the user to recite adhkar.
+  final bool adhkarRemindersEnabled;
+
+  /// User-defined reminder times + focus (empty → use defaults when enabling).
+  final List<AdhkarReminderSlot> adhkarReminders;
+
   bool get isRtl => languageCode == 'ar' || languageCode == 'ku';
+
+  List<AdhkarReminderSlot> get effectiveAdhkarReminders =>
+      adhkarReminders.isEmpty ? AdhkarReminderSlot.defaults() : adhkarReminders;
 
   AppSettings copyWith({
     String? languageCode,
@@ -62,6 +74,8 @@ class AppSettings {
     int? muteOffsetMinutes,
     int? muteDurationMinutes,
     int? fridayMuteDurationMinutes,
+    bool? adhkarRemindersEnabled,
+    List<AdhkarReminderSlot>? adhkarReminders,
   }) {
     return AppSettings(
       languageCode: languageCode ?? this.languageCode,
@@ -83,6 +97,9 @@ class AppSettings {
       muteDurationMinutes: muteDurationMinutes ?? this.muteDurationMinutes,
       fridayMuteDurationMinutes:
           fridayMuteDurationMinutes ?? this.fridayMuteDurationMinutes,
+      adhkarRemindersEnabled:
+          adhkarRemindersEnabled ?? this.adhkarRemindersEnabled,
+      adhkarReminders: adhkarReminders ?? this.adhkarReminders,
     );
   }
 }

@@ -2,8 +2,52 @@
   "@@locale": "en",
   "appName": "Sukoon",
   "home": "Home",
+  "adhkar": "Adhkar",
   "qibla": "Qibla",
   "settings": "Settings",
+  "adhkarSubtitle": "Morning, evening, and after-prayer remembrances — with optional daily reminders.",
+  "adhkarMorning": "Morning Adhkar",
+  "adhkarMorningHint": "Adhkar after Fajr until sunrise time",
+  "adhkarEvening": "Evening Adhkar",
+  "adhkarEveningHint": "Adhkar in the late afternoon and evening",
+  "adhkarAfterPrayer": "After Prayer",
+  "adhkarAfterPrayerHint": "Remembrances after each salah",
+  "adhkarReminders": "Reminders",
+  "adhkarRemindersHint": "Set custom times and what each reminder is for",
+  "adhkarRemindersDescription": "Create your own reminders: choose the exact time and what each one should remind you about.",
+  "adhkarRemindersEnable": "Enable adhkar reminders",
+  "adhkarRemindSchedule": "Your reminder times",
+  "adhkarRemindScheduleHint": "Add as many as you like (up to 12). Set each clock time and what it is for.",
+  "adhkarRemindTime": "Time",
+  "adhkarRemindAbout": "Remind me about",
+  "adhkarRemindNote": "Custom message (optional)",
+  "adhkarRemindNoteHint": "e.g. Read Ayat al-Kursi, or your own note…",
+  "adhkarRemindCustom": "Custom reminder",
+  "adhkarRemindAdd": "Add reminder",
+  "adhkarRemindersSaved": "Adhkar reminders scheduled",
+  "adhkarRemindersOff": "Reminders are off",
+  "adhkarRemindersActive": "{count} reminders scheduled each day",
+  "@adhkarRemindersActive": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "adhkarPermissionNeeded": "Notification permission is needed for adhkar reminders.",
+  "adhkarReset": "Reset counters",
+  "adhkarTapToCount": "Tap to count",
+  "adhkarProgress": "{done} of {total} completed",
+  "@adhkarProgress": {
+    "placeholders": {
+      "done": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "adhkarRepeat": "{count}×",
+  "@adhkarRepeat": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
   "prayerTimes": "Prayer Times",
   "nextPrayer": "Next Prayer",
   "countdown": "Time Remaining",
@@ -137,26 +181,5 @@
   "cityKarbala": "Karbala",
   "cityDuhok": "Duhok",
   "today": "Today",
-  "currentLocation": "Current location",
-  "quran": "Quran",
-  "verseCount": "{count} verses",
-  "@verseCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "meccan": "Meccan",
-  "medinan": "Medinan",
-  "copied": "Copied",
-  "copyAyah": "Copy verse",
-  "copySurah": "Copy surah",
-  "fontSize": "Font size",
-  "searchSurah": "Search surah",
-  "surahSearchEmpty": "No surah found",
-  "sajdah": "Sajdah",
-  "continueReading": "Continue reading",
-  "nextSurah": "Next surah",
-  "previousSurah": "Previous surah"
+  "currentLocation": "Current location"
 }

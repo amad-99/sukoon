@@ -67,7 +67,7 @@ class _AppBootstrapState extends State<AppBootstrap>
     with WidgetsBindingObserver {
   bool _ready = false;
   /// Brief brand beat if data loads instantly; never pad when load is slow.
-  static const _minSplash = Duration(milliseconds: 700);
+  static const _minSplash = Duration(milliseconds: 280);
 
   @override
   void initState() {

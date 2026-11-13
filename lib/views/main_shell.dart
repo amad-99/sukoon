@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
 import '../theme/app_colors.dart';
+import 'adhkar/adhkar_screen.dart';
 import 'home/home_screen.dart';
 import 'qibla/qibla_screen.dart';
-import 'quran/quran_screen.dart';
 import 'settings/settings_screen.dart';
 
-/// Bottom navigation host for Home, Qibla, Quran, and Settings.
+/// Bottom navigation host for Home, Adhkar, Qibla, and Settings.
 class MainShell extends StatefulWidget {
   const MainShell({super.key});
 
@@ -20,8 +20,8 @@ class _MainShellState extends State<MainShell> {
 
   static const _pages = [
     HomeScreen(),
+    AdhkarScreen(),
     QiblaScreen(),
-    QuranScreen(),
     SettingsScreen(),
   ];
 
@@ -45,14 +45,14 @@ class _MainShellState extends State<MainShell> {
               label: l10n.home,
             ),
             NavigationDestination(
+              icon: const Icon(Icons.auto_stories_outlined),
+              selectedIcon: const Icon(Icons.auto_stories),
+              label: l10n.adhkar,
+            ),
+            NavigationDestination(
               icon: const Icon(Icons.explore_outlined),
               selectedIcon: const Icon(Icons.explore),
               label: l10n.qibla,
-            ),
-            NavigationDestination(
-              icon: const Icon(Icons.menu_book_outlined),
-              selectedIcon: const Icon(Icons.menu_book),
-              label: l10n.quran,
             ),
             NavigationDestination(
               icon: const Icon(Icons.settings_outlined),

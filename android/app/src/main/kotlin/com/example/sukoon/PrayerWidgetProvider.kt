@@ -15,7 +15,7 @@ class PrayerWidgetProvider : AppWidgetProvider() {
         for (id in appWidgetIds) {
             PrayerWidgetUpdater.updateAppWidget(context, appWidgetManager, id)
         }
-        PrayerWidgetUpdater.scheduleTick(context)
+        PrayerWidgetUpdater.scheduleAlarms(context)
     }
 
     override fun onEnabled(context: Context) {
@@ -23,7 +23,7 @@ class PrayerWidgetProvider : AppWidgetProvider() {
     }
 
     override fun onDisabled(context: Context) {
-        PrayerWidgetUpdater.cancelTick(context)
+        PrayerWidgetUpdater.cancelAlarms(context)
     }
 
     override fun onReceive(context: Context, intent: Intent) {
@@ -36,6 +36,7 @@ class PrayerWidgetProvider : AppWidgetProvider() {
             Intent.ACTION_BOOT_COMPLETED,
             Intent.ACTION_MY_PACKAGE_REPLACED,
             Intent.ACTION_USER_PRESENT,
+            Intent.ACTION_SCREEN_ON,
             -> PrayerWidgetUpdater.updateAll(context)
         }
     }

@@ -1,5 +1,6 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../models/adhkar_reminder.dart';
 import '../models/app_settings.dart';
 import '../models/prayer_times_model.dart';
 import '../theme/app_theme_id.dart';
@@ -45,6 +46,9 @@ class PreferencesService {
           (p.getInt(AppConstants.prefMuteDuration) ?? 20).clamp(5, 300),
       fridayMuteDurationMinutes:
           (p.getInt(AppConstants.prefFridayMuteDuration) ?? 60).clamp(5, 300),
+      adhkarRemindersEnabled:
+          p.getBool(AppConstants.prefAdhkarRemindersEnabled) ?? false,
+      adhkarReminders: _loadAdhkarReminders(p),
     );
   }
 
@@ -57,6 +61,42 @@ class PreferencesService {
     if (legacy == null) return 0;
     // Legacy: negative = before, positive = after (dropped → 0).
     return legacy < 0 ? (-legacy).clamp(0, 60) : 0;
+  }
+
+  List<AdhkarReminderSlot> _loadAdhkarReminders(SharedPreferences p) {
+    final raw = p.getString(AppConstants.prefAdhkarReminderSlots);
+    if (raw != null && raw.isNotEmpty) {
+      return AdhkarReminderSlot.decodeList(raw);
+    }
+
+    // Migrate older count + category flags into timed slots once.
+    final morning = p.getBool(AppConstants.prefAdhkarRemindMorning) ?? true;
+    final evening = p.getBool(AppConstants.prefAdhkarRemindEvening) ?? true;
+    final after = p.getBool(AppConstants.prefAdhkarRemindAfterPrayer) ?? true;
+    final slots = <AdhkarReminderSlot>[
+      if (morning)
+        const AdhkarReminderSlot(
+          id: 'migrated_morning',
+          hour: 7,
+          minute: 30,
+          focus: AdhkarReminderFocus.morning,
+        ),
+      if (after)
+        const AdhkarReminderSlot(
+          id: 'migrated_after',
+          hour: 12,
+          minute: 30,
+          focus: AdhkarReminderFocus.afterPrayer,
+        ),
+      if (evening)
+        const AdhkarReminderSlot(
+          id: 'migrated_evening',
+          hour: 17,
+          minute: 30,
+          focus: AdhkarReminderFocus.evening,
+        ),
+    ];
+    return slots.isEmpty ? AdhkarReminderSlot.defaults() : slots;
   }
 
   Future<void> save(AppSettings settings) async {
@@ -94,6 +134,14 @@ class PreferencesService {
     await p.setInt(
       AppConstants.prefFridayMuteDuration,
       settings.fridayMuteDurationMinutes,
+    );
+    await p.setBool(
+      AppConstants.prefAdhkarRemindersEnabled,
+      settings.adhkarRemindersEnabled,
+    );
+    await p.setString(
+      AppConstants.prefAdhkarReminderSlots,
+      AdhkarReminderSlot.encodeList(settings.effectiveAdhkarReminders),
     );
   }
 }

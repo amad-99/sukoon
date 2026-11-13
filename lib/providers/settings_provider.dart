@@ -1,7 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
+import '../models/adhkar_reminder.dart';
 import '../models/app_settings.dart';
 import '../models/prayer_times_model.dart';
+import '../services/adhkar_notification_service.dart';
 import '../services/preferences_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme_id.dart';
@@ -9,10 +13,15 @@ import '../utils/constants.dart';
 
 /// Language, location mode, and auto-mute preferences.
 class SettingsProvider extends ChangeNotifier {
-  SettingsProvider({PreferencesService? preferences})
-      : _preferences = preferences ?? PreferencesService();
+  SettingsProvider({
+    PreferencesService? preferences,
+    AdhkarNotificationService? adhkarNotifications,
+  })  : _preferences = preferences ?? PreferencesService(),
+        _adhkarNotifications =
+            adhkarNotifications ?? AdhkarNotificationService();
 
   final PreferencesService _preferences;
+  final AdhkarNotificationService _adhkarNotifications;
   AppSettings _settings = const AppSettings();
   bool _loaded = false;
 
@@ -20,12 +29,14 @@ class SettingsProvider extends ChangeNotifier {
   bool get isLoaded => _loaded;
   bool get isRtl => _settings.isRtl;
   String get languageCode => _settings.languageCode;
+  AdhkarNotificationService get adhkarNotifications => _adhkarNotifications;
 
   Future<void> load() async {
     _settings = await _preferences.load();
     AppColors.apply(_settings.themeId);
     _loaded = true;
     notifyListeners();
+    unawaited(_syncAdhkarReminders());
   }
 
   Future<void> _persist() async {
@@ -33,10 +44,22 @@ class SettingsProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> _syncAdhkarReminders() async {
+    try {
+      await _adhkarNotifications.syncFromSettings(
+        _settings,
+        languageCode: _settings.languageCode,
+      );
+    } catch (e) {
+      debugPrint('Adhkar reminder sync failed: $e');
+    }
+  }
+
   Future<void> setLanguage(String code) async {
     if (_settings.languageCode == code) return;
     _settings = _settings.copyWith(languageCode: code);
     await _persist();
+    unawaited(_syncAdhkarReminders());
   }
 
   Future<void> setThemeId(AppThemeId id) async {
@@ -101,5 +124,43 @@ class SettingsProvider extends ChangeNotifier {
       fridayMuteDurationMinutes: minutes.clamp(5, 300),
     );
     await _persist();
+  }
+
+  Future<void> setAdhkarRemindersEnabled(bool value) async {
+    var next = _settings.copyWith(adhkarRemindersEnabled: value);
+    if (value && next.adhkarReminders.isEmpty) {
+      next = next.copyWith(adhkarReminders: AdhkarReminderSlot.defaults());
+    }
+    _settings = next;
+    await _persist();
+    await _syncAdhkarReminders();
+  }
+
+  Future<void> setAdhkarReminders(List<AdhkarReminderSlot> slots) async {
+    final sorted = [...slots]
+      ..sort((a, b) => a.totalMinutes.compareTo(b.totalMinutes));
+    final capped = sorted.take(12).toList(growable: false);
+    _settings = _settings.copyWith(
+      adhkarReminders: capped.isEmpty ? AdhkarReminderSlot.defaults() : capped,
+    );
+    await _persist();
+    await _syncAdhkarReminders();
+  }
+
+  Future<void> upsertAdhkarReminder(AdhkarReminderSlot slot) async {
+    final list = [..._settings.effectiveAdhkarReminders];
+    final index = list.indexWhere((s) => s.id == slot.id);
+    if (index >= 0) {
+      list[index] = slot;
+    } else if (list.length < 12) {
+      list.add(slot);
+    }
+    await setAdhkarReminders(list);
+  }
+
+  Future<void> removeAdhkarReminder(String id) async {
+    final list = [..._settings.effectiveAdhkarReminders]
+      ..removeWhere((s) => s.id == id);
+    await setAdhkarReminders(list);
   }
 }

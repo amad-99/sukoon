@@ -13,6 +13,9 @@ class AppTheme {
     return 'Roboto';
   }
 
+  /// Quran verses & Arabic adhkar body text (clearer letterforms).
+  static const String adhkarArabicFontFamily = 'ScheherazadeNew';
+
   static ThemeData forId(AppThemeId id, {String languageCode = 'en'}) {
     AppColors.apply(id);
     final p = AppPalette.of(id);

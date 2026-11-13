@@ -15,10 +15,103 @@ class AppLocalizationsAr extends AppLocalizations {
   String get home => 'الرئيسية';
 
   @override
+  String get adhkar => 'الأذكار';
+
+  @override
   String get qibla => 'القبلة';
 
   @override
   String get settings => 'الإعدادات';
+
+  @override
+  String get adhkarSubtitle =>
+      'أذكار الصباح والمساء وما بعد الصلاة — مع تذكيرات اختيارية يومية.';
+
+  @override
+  String get adhkarMorning => 'أذكار الصباح';
+
+  @override
+  String get adhkarMorningHint => 'الأذكار بعد الفجر حتى وقت الشروق';
+
+  @override
+  String get adhkarEvening => 'أذكار المساء';
+
+  @override
+  String get adhkarEveningHint => 'الأذكار في العصر والمساء';
+
+  @override
+  String get adhkarAfterPrayer => 'بعد الصلاة';
+
+  @override
+  String get adhkarAfterPrayerHint => 'الأذكار بعد كل صلاة';
+
+  @override
+  String get adhkarReminders => 'التذكيرات';
+
+  @override
+  String get adhkarRemindersHint => 'حدّد أوقاتاً مخصصة وموضوع كل تذكير';
+
+  @override
+  String get adhkarRemindersDescription =>
+      'أنشئ تذكيراتك بنفسك: اختر الوقت بالضبط وما الذي تريد أن يذكّرك به كل إشعار.';
+
+  @override
+  String get adhkarRemindersEnable => 'تفعيل تذكيرات الأذكار';
+
+  @override
+  String get adhkarRemindSchedule => 'أوقات تذكيراتك';
+
+  @override
+  String get adhkarRemindScheduleHint =>
+      'أضف ما تشاء (حتى ١٢). حدّد ساعة كل تذكير وموضوعه.';
+
+  @override
+  String get adhkarRemindTime => 'الوقت';
+
+  @override
+  String get adhkarRemindAbout => 'ذكّرني بـ';
+
+  @override
+  String get adhkarRemindNote => 'رسالة مخصصة (اختياري)';
+
+  @override
+  String get adhkarRemindNoteHint => 'مثلاً: اقرأ آية الكرسي، أو ملاحظتك…';
+
+  @override
+  String get adhkarRemindCustom => 'تذكير مخصص';
+
+  @override
+  String get adhkarRemindAdd => 'إضافة تذكير';
+
+  @override
+  String get adhkarRemindersSaved => 'تم جدولة تذكيرات الأذكار';
+
+  @override
+  String get adhkarRemindersOff => 'التذكيرات متوقفة';
+
+  @override
+  String adhkarRemindersActive(int count) {
+    return '$count تذكيرات مجدولة كل يوم';
+  }
+
+  @override
+  String get adhkarPermissionNeeded => 'يلزم إذن الإشعارات لتذكيرات الأذكار.';
+
+  @override
+  String get adhkarReset => 'إعادة العدادات';
+
+  @override
+  String get adhkarTapToCount => 'انقر للعدّ';
+
+  @override
+  String adhkarProgress(int done, int total) {
+    return '$done من $total مكتمل';
+  }
+
+  @override
+  String adhkarRepeat(int count) {
+    return '$count×';
+  }
 
   @override
   String get prayerTimes => 'أوقات الصلاة';
@@ -337,48 +430,4 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get currentLocation => 'الموقع الحالي';
-
-  @override
-  String get quran => 'القرآن';
-
-  @override
-  String verseCount(int count) {
-    return '$count آيات';
-  }
-
-  @override
-  String get meccan => 'مكية';
-
-  @override
-  String get medinan => 'مدنية';
-
-  @override
-  String get copied => 'تم النسخ';
-
-  @override
-  String get copyAyah => 'نسخ الآية';
-
-  @override
-  String get copySurah => 'نسخ السورة';
-
-  @override
-  String get fontSize => 'حجم الخط';
-
-  @override
-  String get searchSurah => 'ابحث عن سورة';
-
-  @override
-  String get surahSearchEmpty => 'لا توجد سورة';
-
-  @override
-  String get sajdah => 'سجدة';
-
-  @override
-  String get continueReading => 'متابعة القراءة';
-
-  @override
-  String get nextSurah => 'السورة التالية';
-
-  @override
-  String get previousSurah => 'السورة السابقة';
 }

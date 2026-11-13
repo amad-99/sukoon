@@ -22,7 +22,9 @@ dependencies:
   muslim_data_flutter:
     path: packages/muslim_data_flutter
   lottie: ^3.3.3
-  quran: ^1.4.1
+  flutter_local_notifications: ^19.5.0
+  timezone: ^0.10.1
+  flutter_timezone: ^4.1.1
 
 dev_dependencies:
   flutter_test:
@@ -53,11 +55,11 @@ flutter:
   uses-material-design: true
   assets:
     - assets/lottie/
-    - assets/fonts/Scheherazade-OFL.txt
   fonts:
     - family: Family
       fonts:
         - asset: assets/fonts/family.ttf
+    # Clear Arabic script for Quran verses & adhkar text.
     - family: ScheherazadeNew
       fonts:
         - asset: assets/fonts/ScheherazadeNew-Regular.ttf

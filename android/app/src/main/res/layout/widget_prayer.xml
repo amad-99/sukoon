@@ -11,7 +11,6 @@
     android:paddingTop="8dp"
     android:paddingBottom="8dp">
 
-    <!-- Left: next prayer + name (app font) -->
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
@@ -42,7 +41,6 @@
             android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- Middle: city + prayer clock (fixed width so digits don't shove neighbors) -->
     <LinearLayout
         android:layout_width="72dp"
         android:layout_height="wrap_content"
@@ -74,7 +72,6 @@
             android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- Right: live countdown — fixed width + monospace stops second-tick layout jump -->
     <LinearLayout
         android:layout_width="96dp"
         android:layout_height="wrap_content"
@@ -93,12 +90,12 @@
             android:textColor="@color/widget_on_primary_muted"
             android:textSize="10sp" />
 
-        <Chronometer
+        <!-- TextView (not Chronometer): remaining is recomputed on each alarm — never goes negative. -->
+        <TextView
             android:id="@+id/widget_remaining"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:fontFamily="monospace"
-            android:format="%s"
             android:gravity="end"
             android:text="00:00:00"
             android:textColor="@color/widget_on_primary"

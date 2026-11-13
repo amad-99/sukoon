@@ -34,6 +34,13 @@ class AppConstants {
   static const String prefMuteScheduleJson = 'mute_schedule_json';
   static const String prefLastGpsLat = 'last_gps_lat';
   static const String prefLastGpsLng = 'last_gps_lng';
+  static const String prefAdhkarRemindersEnabled = 'adhkar_reminders_enabled';
+  static const String prefAdhkarReminderSlots = 'adhkar_reminder_slots_json';
+  // Legacy keys (migrated once into [prefAdhkarReminderSlots]).
+  static const String prefAdhkarRemindersPerDay = 'adhkar_reminders_per_day';
+  static const String prefAdhkarRemindMorning = 'adhkar_remind_morning';
+  static const String prefAdhkarRemindEvening = 'adhkar_remind_evening';
+  static const String prefAdhkarRemindAfterPrayer = 'adhkar_remind_after_prayer';
 }
 
 /// A place the user can select for prayer-time calculation.

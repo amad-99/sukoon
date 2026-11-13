@@ -2,8 +2,52 @@
   "@@locale": "ar",
   "appName": "سُكون",
   "home": "الرئيسية",
+  "adhkar": "الأذكار",
   "qibla": "القبلة",
   "settings": "الإعدادات",
+  "adhkarSubtitle": "أذكار الصباح والمساء وما بعد الصلاة — مع تذكيرات اختيارية يومية.",
+  "adhkarMorning": "أذكار الصباح",
+  "adhkarMorningHint": "الأذكار بعد الفجر حتى وقت الشروق",
+  "adhkarEvening": "أذكار المساء",
+  "adhkarEveningHint": "الأذكار في العصر والمساء",
+  "adhkarAfterPrayer": "بعد الصلاة",
+  "adhkarAfterPrayerHint": "الأذكار بعد كل صلاة",
+  "adhkarReminders": "التذكيرات",
+  "adhkarRemindersHint": "حدّد أوقاتاً مخصصة وموضوع كل تذكير",
+  "adhkarRemindersDescription": "أنشئ تذكيراتك بنفسك: اختر الوقت بالضبط وما الذي تريد أن يذكّرك به كل إشعار.",
+  "adhkarRemindersEnable": "تفعيل تذكيرات الأذكار",
+  "adhkarRemindSchedule": "أوقات تذكيراتك",
+  "adhkarRemindScheduleHint": "أضف ما تشاء (حتى ١٢). حدّد ساعة كل تذكير وموضوعه.",
+  "adhkarRemindTime": "الوقت",
+  "adhkarRemindAbout": "ذكّرني بـ",
+  "adhkarRemindNote": "رسالة مخصصة (اختياري)",
+  "adhkarRemindNoteHint": "مثلاً: اقرأ آية الكرسي، أو ملاحظتك…",
+  "adhkarRemindCustom": "تذكير مخصص",
+  "adhkarRemindAdd": "إضافة تذكير",
+  "adhkarRemindersSaved": "تم جدولة تذكيرات الأذكار",
+  "adhkarRemindersOff": "التذكيرات متوقفة",
+  "adhkarRemindersActive": "{count} تذكيرات مجدولة كل يوم",
+  "@adhkarRemindersActive": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "adhkarPermissionNeeded": "يلزم إذن الإشعارات لتذكيرات الأذكار.",
+  "adhkarReset": "إعادة العدادات",
+  "adhkarTapToCount": "انقر للعدّ",
+  "adhkarProgress": "{done} من {total} مكتمل",
+  "@adhkarProgress": {
+    "placeholders": {
+      "done": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "adhkarRepeat": "{count}×",
+  "@adhkarRepeat": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
   "prayerTimes": "أوقات الصلاة",
   "nextPrayer": "الصلاة التالية",
   "countdown": "الوقت المتبقي",
@@ -137,19 +181,5 @@
   "cityKarbala": "كربلاء",
   "cityDuhok": "دهوك",
   "today": "اليوم",
-  "currentLocation": "الموقع الحالي",
-  "quran": "القرآن",
-  "verseCount": "{count} آيات",
-  "meccan": "مكية",
-  "medinan": "مدنية",
-  "copied": "تم النسخ",
-  "copyAyah": "نسخ الآية",
-  "copySurah": "نسخ السورة",
-  "fontSize": "حجم الخط",
-  "searchSurah": "ابحث عن سورة",
-  "surahSearchEmpty": "لا توجد سورة",
-  "sajdah": "سجدة",
-  "continueReading": "متابعة القراءة",
-  "nextSurah": "السورة التالية",
-  "previousSurah": "السورة السابقة"
+  "currentLocation": "الموقع الحالي"
 }
