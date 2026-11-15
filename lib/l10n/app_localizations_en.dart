@@ -50,40 +50,65 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adhkarRemindersHint =>
-      'Set custom times and what each reminder is for';
+      'Fixed adhkar reminders plus your own repeating ones';
 
   @override
   String get adhkarRemindersDescription =>
-      'Create your own reminders: choose the exact time and what each one should remind you about.';
+      'Turn morning, evening, and after-prayer reminders on or off. Add custom reminders that can repeat every 30 minutes or every hour.';
 
   @override
   String get adhkarRemindersEnable => 'Enable adhkar reminders';
 
   @override
-  String get adhkarRemindSchedule => 'Your reminder times';
+  String get adhkarFixedReminders => 'Morning, evening & after prayer';
 
   @override
-  String get adhkarRemindScheduleHint =>
-      'Add as many as you like (up to 12). Set each clock time and what it is for.';
+  String get adhkarFixedRemindersHint =>
+      'These stay in the list. Switch each one on or off, and set its time.';
+
+  @override
+  String get adhkarCustomReminders => 'Custom reminders';
+
+  @override
+  String get adhkarCustomRemindersHint =>
+      'Create your own. Choose once a day, every 30 minutes, every hour, or every 2 hours.';
 
   @override
   String get adhkarRemindTime => 'Time';
 
   @override
-  String get adhkarRemindAbout => 'Remind me about';
+  String get adhkarRemindStartTime => 'From';
 
   @override
-  String get adhkarRemindNote => 'Custom message (optional)';
+  String get adhkarRemindEndTime => 'Until';
+
+  @override
+  String get adhkarRemindInterval => 'Repeat';
+
+  @override
+  String get adhkarIntervalOnceDaily => 'Once a day';
+
+  @override
+  String get adhkarIntervalEvery30 => 'Every 30 minutes';
+
+  @override
+  String get adhkarIntervalEveryHour => 'Every hour';
+
+  @override
+  String get adhkarIntervalEvery2Hours => 'Every 2 hours';
+
+  @override
+  String get adhkarRemindNote => 'What to remind me';
 
   @override
   String get adhkarRemindNoteHint =>
-      'e.g. Read Ayat al-Kursi, or your own note…';
+      'e.g. Say SubhanAllah, read Ayat al-Kursi…';
 
   @override
   String get adhkarRemindCustom => 'Custom reminder';
 
   @override
-  String get adhkarRemindAdd => 'Add reminder';
+  String get adhkarRemindAdd => 'Add custom reminder';
 
   @override
   String get adhkarRemindersSaved => 'Adhkar reminders scheduled';
@@ -437,4 +462,37 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get currentLocation => 'Current location';
+
+  @override
+  String get widgetDailyTitle => 'Today\'s prayer times';
+
+  @override
+  String get countryIraq => 'Iraq';
+
+  @override
+  String get countrySaudiArabia => 'Saudi Arabia';
+
+  @override
+  String get countryTurkey => 'Turkey';
+
+  @override
+  String get countryIran => 'Iran';
+
+  @override
+  String get countrySyria => 'Syria';
+
+  @override
+  String get countryJordan => 'Jordan';
+
+  @override
+  String get countryEgypt => 'Egypt';
+
+  @override
+  String get countryUae => 'UAE';
+
+  @override
+  String get countryKuwait => 'Kuwait';
+
+  @override
+  String get countryQatar => 'Qatar';
 }

@@ -5,4 +5,7 @@
     <string name="widget_prayer_next">Next Prayer</string>
     <string name="widget_prayer_remaining">Time Remaining</string>
     <string name="widget_prayer_empty">Open Sukoon</string>
+    <string name="widget_daily_title">Today\'s prayer times</string>
+    <string name="widget_daily_label">Sukoon · Daily</string>
+    <string name="widget_daily_description">Shows all prayer times for today</string>
 </resources>

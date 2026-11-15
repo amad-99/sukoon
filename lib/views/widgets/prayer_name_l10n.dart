@@ -62,6 +62,81 @@ String selectedCityLabel(AppLocalizations l10n, {required String cityName, requi
   return cityDisplayName(l10n, cityId);
 }
 
+String countryDisplayName(
+  AppLocalizations l10n, {
+  String? countryCode,
+  String? countryName,
+}) {
+  switch ((countryCode ?? '').toUpperCase()) {
+    case 'IQ':
+      return l10n.countryIraq;
+    case 'SA':
+      return l10n.countrySaudiArabia;
+    case 'TR':
+      return l10n.countryTurkey;
+    case 'IR':
+      return l10n.countryIran;
+    case 'SY':
+      return l10n.countrySyria;
+    case 'JO':
+      return l10n.countryJordan;
+    case 'EG':
+      return l10n.countryEgypt;
+    case 'AE':
+      return l10n.countryUae;
+    case 'KW':
+      return l10n.countryKuwait;
+    case 'QA':
+      return l10n.countryQatar;
+    default:
+      final name = countryName?.trim() ?? '';
+      if (name.toLowerCase() == 'iraq') return l10n.countryIraq;
+      return name;
+  }
+}
+
+/// Localized "City, Country" for widgets and banners.
+String localizedPlaceLabel(
+  AppLocalizations l10n, {
+  String? cityId,
+  String? cityName,
+  String? countryCode,
+  String? countryName,
+}) {
+  final id = (cityId ?? '').trim();
+  final name = (cityName ?? '').trim();
+
+  String city;
+  final byId = popularCities.where((c) => c.id == id);
+  if (byId.isNotEmpty) {
+    city = cityDisplayName(l10n, byId.first.id);
+  } else {
+    final byName = popularCities.where(
+      (c) => c.name.toLowerCase() == name.toLowerCase(),
+    );
+    if (byName.isNotEmpty) {
+      city = cityDisplayName(l10n, byName.first.id);
+    } else if (name.isNotEmpty) {
+      city = selectedCityLabel(l10n, cityName: name, cityId: id);
+    } else if (id.isNotEmpty && !id.startsWith('muslim_')) {
+      city = cityDisplayName(l10n, id);
+    } else {
+      city = '';
+    }
+  }
+
+  final country = countryDisplayName(
+    l10n,
+    countryCode: countryCode,
+    countryName: countryName,
+  );
+
+  if (city.isEmpty) return country;
+  if (country.isEmpty || country == city) return city;
+  final sep = l10n.localeName.startsWith('en') ? ', ' : '، ';
+  return '$city$sep$country';
+}
+
 @Deprecated('Use cityDisplayName / selectedCityLabel')
 String cityLabel(AppLocalizations l10n, String cityId) =>
     cityDisplayName(l10n, cityId);

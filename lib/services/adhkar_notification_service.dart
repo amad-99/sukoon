@@ -6,17 +6,21 @@ import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
-import '../models/adhkar_reminder.dart';
 import '../models/app_settings.dart';
 
-/// Schedules daily local reminders so the user remembers their adhkar.
+/// Schedules daily / repeating local reminders for adhkar.
 class AdhkarNotificationService {
   AdhkarNotificationService();
 
   static const _channelId = 'adhkar_reminders';
   static const _channelName = 'Adhkar reminders';
-  static const _idBase = 4200;
-  static const _maxSlots = 12;
+
+  /// Fixed reminders: morning / evening / after prayer.
+  static const _fixedIdBase = 4200;
+
+  /// Expanded custom times (repeating intervals use many IDs).
+  static const _customIdBase = 4300;
+  static const _maxCustomNotificationIds = 120;
 
   final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();
@@ -93,15 +97,21 @@ class AdhkarNotificationService {
 
     if (!settings.adhkarRemindersEnabled) return;
 
-    final slots = settings.effectiveAdhkarReminders.take(_maxSlots).toList();
-    for (var i = 0; i < slots.length; i++) {
-      final slot = slots[i];
-      final message = _messageFor(languageCode, slot);
+    final config = settings.adhkarReminderConfig;
+    var nextId = _customIdBase;
+
+    Future<void> scheduleOne({
+      required int id,
+      required int hour,
+      required int minute,
+      required String title,
+      required String body,
+    }) async {
       await _plugin.zonedSchedule(
-        _idBase + i,
-        message.title,
-        message.body,
-        _nextInstance(slot.hour, slot.minute),
+        id,
+        title,
+        body,
+        _nextInstance(hour, minute),
         NotificationDetails(
           android: AndroidNotificationDetails(
             _channelId,
@@ -110,7 +120,7 @@ class AdhkarNotificationService {
                 'Reminders to recite morning, evening, and post-prayer adhkar',
             importance: Importance.defaultImportance,
             priority: Priority.defaultPriority,
-            styleInformation: BigTextStyleInformation(message.body),
+            styleInformation: BigTextStyleInformation(body),
           ),
           iOS: const DarwinNotificationDetails(),
         ),
@@ -118,11 +128,61 @@ class AdhkarNotificationService {
         matchDateTimeComponents: DateTimeComponents.time,
       );
     }
+
+    if (config.morning.enabled) {
+      final msg = _fixedCopy(languageCode, 'morning');
+      await scheduleOne(
+        id: _fixedIdBase,
+        hour: config.morning.hour,
+        minute: config.morning.minute,
+        title: msg.title,
+        body: msg.body,
+      );
+    }
+    if (config.evening.enabled) {
+      final msg = _fixedCopy(languageCode, 'evening');
+      await scheduleOne(
+        id: _fixedIdBase + 1,
+        hour: config.evening.hour,
+        minute: config.evening.minute,
+        title: msg.title,
+        body: msg.body,
+      );
+    }
+    if (config.afterPrayer.enabled) {
+      final msg = _fixedCopy(languageCode, 'afterPrayer');
+      await scheduleOne(
+        id: _fixedIdBase + 2,
+        hour: config.afterPrayer.hour,
+        minute: config.afterPrayer.minute,
+        title: msg.title,
+        body: msg.body,
+      );
+    }
+
+    for (final custom in config.custom) {
+      if (!custom.enabled) continue;
+      final msg = _customCopy(languageCode, custom.note);
+      final times = custom.expandDailyTimes();
+      for (final t in times) {
+        if (nextId >= _customIdBase + _maxCustomNotificationIds) break;
+        await scheduleOne(
+          id: nextId++,
+          hour: t.hour,
+          minute: t.minute,
+          title: msg.title,
+          body: msg.body,
+        );
+      }
+    }
   }
 
   Future<void> _cancelAll() async {
-    for (var i = 0; i < _maxSlots; i++) {
-      await _plugin.cancel(_idBase + i);
+    for (var i = 0; i < 3; i++) {
+      await _plugin.cancel(_fixedIdBase + i);
+    }
+    for (var i = 0; i < _maxCustomNotificationIds; i++) {
+      await _plugin.cancel(_customIdBase + i);
     }
   }
 
@@ -142,22 +202,24 @@ class AdhkarNotificationService {
     return scheduled;
   }
 
-  ({String title, String body}) _messageFor(
-    String lang,
-    AdhkarReminderSlot slot,
-  ) {
-    final note = slot.customNote.trim();
-    final base = _copy(lang, slot.focus);
-    if (note.isEmpty) return base;
-    if (slot.focus == AdhkarReminderFocus.custom) {
-      return (title: base.title, body: note);
-    }
-    return (title: base.title, body: '$note\n${base.body}');
+  ({String title, String body}) _customCopy(String lang, String note) {
+    final trimmed = note.trim();
+    final title = switch (lang) {
+      'ar' => 'تذكير مخصص',
+      'ku' => 'بیرخستنەوەی تایبەت',
+      _ => 'Custom reminder',
+    };
+    if (trimmed.isNotEmpty) return (title: title, body: trimmed);
+    return switch (lang) {
+      'ar' => (title: title, body: 'حان وقت ذكرك.'),
+      'ku' => (title: title, body: 'کاتی زیکرەکەتە.'),
+      _ => (title: title, body: 'Time for your remembrance.'),
+    };
   }
 
-  ({String title, String body}) _copy(String lang, AdhkarReminderFocus focus) {
-    switch (focus) {
-      case AdhkarReminderFocus.morning:
+  ({String title, String body}) _fixedCopy(String lang, String kind) {
+    switch (kind) {
+      case 'morning':
         return switch (lang) {
           'ar' => (
               title: 'أذكار الصباح',
@@ -173,7 +235,7 @@ class AdhkarNotificationService {
                   'Time for your morning adhkar — remember Allah and find calm.',
             ),
         };
-      case AdhkarReminderFocus.evening:
+      case 'evening':
         return switch (lang) {
           'ar' => (
               title: 'أذكار المساء',
@@ -188,7 +250,7 @@ class AdhkarNotificationService {
               body: 'Time for your evening adhkar — keep your daily wird.',
             ),
         };
-      case AdhkarReminderFocus.afterPrayer:
+      default:
         return switch (lang) {
           'ar' => (
               title: 'أذكار بعد الصلاة',
@@ -202,12 +264,6 @@ class AdhkarNotificationService {
               title: 'After-prayer Adhkar',
               body: 'After your prayer — recite the post-salah adhkar.',
             ),
-        };
-      case AdhkarReminderFocus.custom:
-        return switch (lang) {
-          'ar' => (title: 'تذكير الأذكار', body: 'حان وقت ذكرك.'),
-          'ku' => (title: 'بیرخستنەوەی زیکر', body: 'کاتی زیکرەکەتە.'),
-          _ => (title: 'Adhkar reminder', body: 'Time for your remembrance.'),
         };
     }
   }

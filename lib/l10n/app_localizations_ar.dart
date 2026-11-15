@@ -49,39 +49,65 @@ class AppLocalizationsAr extends AppLocalizations {
   String get adhkarReminders => 'التذكيرات';
 
   @override
-  String get adhkarRemindersHint => 'حدّد أوقاتاً مخصصة وموضوع كل تذكير';
+  String get adhkarRemindersHint =>
+      'تذكيرات ثابتة للأذكار مع تذكيراتك المتكررة';
 
   @override
   String get adhkarRemindersDescription =>
-      'أنشئ تذكيراتك بنفسك: اختر الوقت بالضبط وما الذي تريد أن يذكّرك به كل إشعار.';
+      'شغّل أو أوقف تذكيرات الصباح والمساء وبعد الصلاة. وأضف تذكيرات مخصصة تتكرر كل ٣٠ دقيقة أو كل ساعة.';
 
   @override
   String get adhkarRemindersEnable => 'تفعيل تذكيرات الأذكار';
 
   @override
-  String get adhkarRemindSchedule => 'أوقات تذكيراتك';
+  String get adhkarFixedReminders => 'الصباح والمساء وبعد الصلاة';
 
   @override
-  String get adhkarRemindScheduleHint =>
-      'أضف ما تشاء (حتى ١٢). حدّد ساعة كل تذكير وموضوعه.';
+  String get adhkarFixedRemindersHint =>
+      'هذه تبقى في القائمة. شغّل أو أوقف كل واحدةً وحدد وقته.';
+
+  @override
+  String get adhkarCustomReminders => 'تذكيرات مخصصة';
+
+  @override
+  String get adhkarCustomRemindersHint =>
+      'أنشئ تذكيرك. مرة يومياً، كل ٣٠ دقيقة، كل ساعة، أو كل ساعتين.';
 
   @override
   String get adhkarRemindTime => 'الوقت';
 
   @override
-  String get adhkarRemindAbout => 'ذكّرني بـ';
+  String get adhkarRemindStartTime => 'من';
 
   @override
-  String get adhkarRemindNote => 'رسالة مخصصة (اختياري)';
+  String get adhkarRemindEndTime => 'إلى';
 
   @override
-  String get adhkarRemindNoteHint => 'مثلاً: اقرأ آية الكرسي، أو ملاحظتك…';
+  String get adhkarRemindInterval => 'التكرار';
+
+  @override
+  String get adhkarIntervalOnceDaily => 'مرة في اليوم';
+
+  @override
+  String get adhkarIntervalEvery30 => 'كل ٣٠ دقيقة';
+
+  @override
+  String get adhkarIntervalEveryHour => 'كل ساعة';
+
+  @override
+  String get adhkarIntervalEvery2Hours => 'كل ساعتين';
+
+  @override
+  String get adhkarRemindNote => 'بماذا أُذكَّر';
+
+  @override
+  String get adhkarRemindNoteHint => 'مثلاً: سبحان الله، اقرأ آية الكرسي…';
 
   @override
   String get adhkarRemindCustom => 'تذكير مخصص';
 
   @override
-  String get adhkarRemindAdd => 'إضافة تذكير';
+  String get adhkarRemindAdd => 'إضافة تذكير مخصص';
 
   @override
   String get adhkarRemindersSaved => 'تم جدولة تذكيرات الأذكار';
@@ -430,4 +456,37 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get currentLocation => 'الموقع الحالي';
+
+  @override
+  String get widgetDailyTitle => 'أوقات صلاة اليوم';
+
+  @override
+  String get countryIraq => 'العراق';
+
+  @override
+  String get countrySaudiArabia => 'السعودية';
+
+  @override
+  String get countryTurkey => 'تركيا';
+
+  @override
+  String get countryIran => 'إيران';
+
+  @override
+  String get countrySyria => 'سوريا';
+
+  @override
+  String get countryJordan => 'الأردن';
+
+  @override
+  String get countryEgypt => 'مصر';
+
+  @override
+  String get countryUae => 'الإمارات';
+
+  @override
+  String get countryKuwait => 'الكويت';
+
+  @override
+  String get countryQatar => 'قطر';
 }

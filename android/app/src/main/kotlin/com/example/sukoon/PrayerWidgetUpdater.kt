@@ -7,6 +7,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.os.SystemClock
 import android.util.Log
 import android.view.View
 import android.widget.RemoteViews
@@ -29,12 +30,15 @@ object PrayerWidgetUpdater {
         )
         if (ids.isEmpty()) {
             cancelAlarms(context)
+            // Still refresh daily widget if present.
+            DailyPrayerWidgetUpdater.updateAll(context)
             return
         }
         for (id in ids) {
             updateAppWidget(context, manager, id)
         }
         scheduleAlarms(context)
+        DailyPrayerWidgetUpdater.updateAll(context)
     }
 
     fun updateAppWidget(
@@ -42,64 +46,83 @@ object PrayerWidgetUpdater {
         manager: AppWidgetManager,
         appWidgetId: Int,
     ) {
-        val views = RemoteViews(context.packageName, R.layout.widget_prayer)
-        val next = PrayerWidgetStore.nextPrayer(context)
-        val city = PrayerWidgetStore.city(context)
-        val rtl = PrayerWidgetStore.isRtl(context)
+        try {
+            val views = RemoteViews(context.packageName, R.layout.widget_prayer)
+            val next = PrayerWidgetStore.nextPrayer(context)
+            val city = PrayerWidgetStore.city(context)
+            val rtl = PrayerWidgetStore.isRtl(context)
 
-        views.setTextViewText(R.id.widget_next_label, PrayerWidgetStore.nextLabel(context))
-        views.setTextViewText(
-            R.id.widget_city,
-            city.ifBlank { context.getString(R.string.widget_prayer_title) },
-        )
-        views.setViewVisibility(
-            R.id.widget_city,
-            if (city.isBlank()) View.GONE else View.VISIBLE,
-        )
+            applyLayoutDirection(views, R.id.widget_root, rtl)
 
-        if (next == null) {
+            views.setTextViewText(R.id.widget_next_label, PrayerWidgetStore.nextLabel(context))
             views.setTextViewText(
-                R.id.widget_prayer_name,
-                context.getString(R.string.widget_prayer_empty),
+                R.id.widget_city,
+                city.ifBlank { context.getString(R.string.widget_prayer_title) },
             )
-            views.setTextViewText(R.id.widget_prayer_clock, "—")
-            views.setTextViewText(R.id.widget_remaining_label, "")
-            views.setTextViewText(R.id.widget_remaining, "00:00:00")
-        } else {
-            val remainingMs = (next.timeMs - System.currentTimeMillis()).coerceAtLeast(0L)
-            views.setTextViewText(R.id.widget_prayer_name, next.name)
-            views.setTextViewText(R.id.widget_prayer_clock, formatClock(next.timeMs))
-            views.setTextViewText(
-                R.id.widget_remaining_label,
-                PrayerWidgetStore.remainingLabel(context),
+            views.setViewVisibility(
+                R.id.widget_city,
+                if (city.isBlank()) View.GONE else View.VISIBLE,
             )
-            views.setTextViewText(R.id.widget_remaining, formatRemaining(remainingMs))
-        }
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1) {
-            views.setInt(
-                R.id.widget_root,
-                "setLayoutDirection",
-                if (rtl) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR,
-            )
-        }
+            if (next == null) {
+                views.setTextViewText(
+                    R.id.widget_prayer_name,
+                    context.getString(R.string.widget_prayer_empty),
+                )
+                views.setTextViewText(R.id.widget_prayer_clock, "—")
+                views.setTextViewText(R.id.widget_remaining_label, "")
+                // Stop countdown.
+                views.setChronometer(
+                    R.id.widget_remaining,
+                    SystemClock.elapsedRealtime(),
+                    null,
+                    false,
+                )
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                    views.setChronometerCountDown(R.id.widget_remaining, false)
+                }
+                views.setTextViewText(R.id.widget_remaining, "00:00:00")
+            } else {
+                val remainingMs =
+                    (next.timeMs - System.currentTimeMillis()).coerceAtLeast(0L)
+                views.setTextViewText(R.id.widget_prayer_name, next.name)
+                views.setTextViewText(R.id.widget_prayer_clock, formatClock(next.timeMs))
+                views.setTextViewText(
+                    R.id.widget_remaining_label,
+                    PrayerWidgetStore.remainingLabel(context),
+                )
+                // Live seconds without per-second widget pushes (those break many launchers).
+                // Chronometer base MUST be elapsedRealtime, not wall-clock epoch ms.
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                    val base = SystemClock.elapsedRealtime() + remainingMs
+                    views.setChronometerCountDown(R.id.widget_remaining, true)
+                    views.setChronometer(R.id.widget_remaining, base, null, true)
+                } else {
+                    views.setTextViewText(
+                        R.id.widget_remaining,
+                        formatRemaining(remainingMs),
+                    )
+                }
+            }
 
-        val openApp = PendingIntent.getActivity(
-            context,
-            appWidgetId,
-            Intent(context, MainActivity::class.java).apply {
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-            },
-            pendingFlags(),
-        )
-        views.setOnClickPendingIntent(R.id.widget_root, openApp)
-        manager.updateAppWidget(appWidgetId, views)
+            val openApp = PendingIntent.getActivity(
+                context,
+                appWidgetId,
+                Intent(context, MainActivity::class.java).apply {
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                },
+                pendingFlags(),
+            )
+            views.setOnClickPendingIntent(R.id.widget_root, openApp)
+            manager.updateAppWidget(appWidgetId, views)
+        } catch (e: Exception) {
+            Log.e(TAG, "updateAppWidget failed: ${e.message}", e)
+        }
     }
 
     /**
-     * Two alarms:
-     * 1) Minute/near-prayer refresh — keeps countdown accurate without Chronometer negatives.
-     * 2) Exact prayer-flip — advances name as soon as Adhan time passes (Fajr → Sunrise, etc.).
+     * Light refresh cadence only — Chronometer handles live seconds on-screen.
+     * Pushing RemoteViews every 1s causes "Problem loading widget" on many launchers.
      */
     fun scheduleAlarms(context: Context) {
         val next = PrayerWidgetStore.nextPrayer(context)
@@ -111,12 +134,30 @@ object PrayerWidgetUpdater {
             next.timeMs - now <= 5 * MINUTE_MS -> 30_000L
             else -> MINUTE_MS
         }
-        setWake(context, am, now + refreshIn, tickPending(context), "refresh")
+        setQuietExact(am, now + refreshIn, tickPending(context), "refresh")
 
         if (next != null) {
-            // Fire just after the prayer moment so nextPrayer() advances.
             val flipAt = (next.timeMs + 1_000L).coerceAtLeast(now + 2_000L)
             setWake(context, am, flipAt, flipPending(context), "flip:${next.name}")
+        }
+    }
+
+    private fun setQuietExact(
+        am: AlarmManager,
+        triggerAt: Long,
+        pi: PendingIntent,
+        label: String,
+    ) {
+        try {
+            when {
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ->
+                    am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pi)
+                else ->
+                    am.setExact(AlarmManager.RTC_WAKEUP, triggerAt, pi)
+            }
+            Log.d(TAG, "scheduled quiet $label at $triggerAt")
+        } catch (_: SecurityException) {
+            am.set(AlarmManager.RTC_WAKEUP, triggerAt, pi)
         }
     }
 
@@ -139,16 +180,7 @@ object PrayerWidgetUpdater {
         } catch (e: Exception) {
             Log.w(TAG, "setAlarmClock $label failed: ${e.message}")
         }
-        try {
-            when {
-                Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ->
-                    am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pi)
-                else ->
-                    am.setExact(AlarmManager.RTC_WAKEUP, triggerAt, pi)
-            }
-        } catch (_: SecurityException) {
-            am.set(AlarmManager.RTC_WAKEUP, triggerAt, pi)
-        }
+        setQuietExact(am, triggerAt, pi, label)
     }
 
     fun cancelAlarms(context: Context) {
@@ -157,10 +189,8 @@ object PrayerWidgetUpdater {
         am.cancel(flipPending(context))
     }
 
-    /** @deprecated use [cancelAlarms] */
     fun cancelTick(context: Context) = cancelAlarms(context)
 
-    /** @deprecated use [scheduleAlarms] */
     fun scheduleTick(context: Context) = scheduleAlarms(context)
 
     private fun formatRemaining(ms: Long): String {
@@ -208,5 +238,16 @@ object PrayerWidgetUpdater {
             cal.get(Calendar.HOUR_OF_DAY),
             cal.get(Calendar.MINUTE),
         )
+    }
+
+    /** Match app language direction (LTR English / RTL Kurdish & Arabic). */
+    internal fun applyLayoutDirection(views: RemoteViews, rootId: Int, rtl: Boolean) {
+        val direction =
+            if (rtl) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
+        try {
+            views.setInt(rootId, "setLayoutDirection", direction)
+        } catch (e: Exception) {
+            Log.w(TAG, "layoutDirection not applied: ${e.message}")
+        }
     }
 }

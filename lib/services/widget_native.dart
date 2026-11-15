@@ -35,10 +35,18 @@ class WidgetNative {
               'ms': e.value.millisecondsSinceEpoch,
             },
       ];
+      final city = localizedPlaceLabel(
+        l10n,
+        cityId: location?.cityId,
+        cityName: location?.cityName,
+        countryCode: location?.countryCode,
+        countryName: location?.countryName,
+      );
       await _channel.invokeMethod<void>('updatePrayerWidget', {
         'nextLabel': l10n.nextPrayer,
         'remainingLabel': l10n.countdown,
-        'city': location?.displayName ?? '',
+        'dailyTitle': l10n.widgetDailyTitle,
+        'city': city,
         'rtl': languageCode == 'ar' || languageCode == 'ku',
         'schedule': entries,
       });

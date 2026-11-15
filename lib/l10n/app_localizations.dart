@@ -181,13 +181,13 @@ abstract class AppLocalizations {
   /// No description provided for @adhkarRemindersHint.
   ///
   /// In en, this message translates to:
-  /// **'Set custom times and what each reminder is for'**
+  /// **'Fixed adhkar reminders plus your own repeating ones'**
   String get adhkarRemindersHint;
 
   /// No description provided for @adhkarRemindersDescription.
   ///
   /// In en, this message translates to:
-  /// **'Create your own reminders: choose the exact time and what each one should remind you about.'**
+  /// **'Turn morning, evening, and after-prayer reminders on or off. Add custom reminders that can repeat every 30 minutes or every hour.'**
   String get adhkarRemindersDescription;
 
   /// No description provided for @adhkarRemindersEnable.
@@ -196,17 +196,29 @@ abstract class AppLocalizations {
   /// **'Enable adhkar reminders'**
   String get adhkarRemindersEnable;
 
-  /// No description provided for @adhkarRemindSchedule.
+  /// No description provided for @adhkarFixedReminders.
   ///
   /// In en, this message translates to:
-  /// **'Your reminder times'**
-  String get adhkarRemindSchedule;
+  /// **'Morning, evening & after prayer'**
+  String get adhkarFixedReminders;
 
-  /// No description provided for @adhkarRemindScheduleHint.
+  /// No description provided for @adhkarFixedRemindersHint.
   ///
   /// In en, this message translates to:
-  /// **'Add as many as you like (up to 12). Set each clock time and what it is for.'**
-  String get adhkarRemindScheduleHint;
+  /// **'These stay in the list. Switch each one on or off, and set its time.'**
+  String get adhkarFixedRemindersHint;
+
+  /// No description provided for @adhkarCustomReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom reminders'**
+  String get adhkarCustomReminders;
+
+  /// No description provided for @adhkarCustomRemindersHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Create your own. Choose once a day, every 30 minutes, every hour, or every 2 hours.'**
+  String get adhkarCustomRemindersHint;
 
   /// No description provided for @adhkarRemindTime.
   ///
@@ -214,22 +226,58 @@ abstract class AppLocalizations {
   /// **'Time'**
   String get adhkarRemindTime;
 
-  /// No description provided for @adhkarRemindAbout.
+  /// No description provided for @adhkarRemindStartTime.
   ///
   /// In en, this message translates to:
-  /// **'Remind me about'**
-  String get adhkarRemindAbout;
+  /// **'From'**
+  String get adhkarRemindStartTime;
+
+  /// No description provided for @adhkarRemindEndTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Until'**
+  String get adhkarRemindEndTime;
+
+  /// No description provided for @adhkarRemindInterval.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat'**
+  String get adhkarRemindInterval;
+
+  /// No description provided for @adhkarIntervalOnceDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Once a day'**
+  String get adhkarIntervalOnceDaily;
+
+  /// No description provided for @adhkarIntervalEvery30.
+  ///
+  /// In en, this message translates to:
+  /// **'Every 30 minutes'**
+  String get adhkarIntervalEvery30;
+
+  /// No description provided for @adhkarIntervalEveryHour.
+  ///
+  /// In en, this message translates to:
+  /// **'Every hour'**
+  String get adhkarIntervalEveryHour;
+
+  /// No description provided for @adhkarIntervalEvery2Hours.
+  ///
+  /// In en, this message translates to:
+  /// **'Every 2 hours'**
+  String get adhkarIntervalEvery2Hours;
 
   /// No description provided for @adhkarRemindNote.
   ///
   /// In en, this message translates to:
-  /// **'Custom message (optional)'**
+  /// **'What to remind me'**
   String get adhkarRemindNote;
 
   /// No description provided for @adhkarRemindNoteHint.
   ///
   /// In en, this message translates to:
-  /// **'e.g. Read Ayat al-Kursi, or your own note…'**
+  /// **'e.g. Say SubhanAllah, read Ayat al-Kursi…'**
   String get adhkarRemindNoteHint;
 
   /// No description provided for @adhkarRemindCustom.
@@ -241,7 +289,7 @@ abstract class AppLocalizations {
   /// No description provided for @adhkarRemindAdd.
   ///
   /// In en, this message translates to:
-  /// **'Add reminder'**
+  /// **'Add custom reminder'**
   String get adhkarRemindAdd;
 
   /// No description provided for @adhkarRemindersSaved.
@@ -873,6 +921,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Current location'**
   String get currentLocation;
+
+  /// No description provided for @widgetDailyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s prayer times'**
+  String get widgetDailyTitle;
+
+  /// No description provided for @countryIraq.
+  ///
+  /// In en, this message translates to:
+  /// **'Iraq'**
+  String get countryIraq;
+
+  /// No description provided for @countrySaudiArabia.
+  ///
+  /// In en, this message translates to:
+  /// **'Saudi Arabia'**
+  String get countrySaudiArabia;
+
+  /// No description provided for @countryTurkey.
+  ///
+  /// In en, this message translates to:
+  /// **'Turkey'**
+  String get countryTurkey;
+
+  /// No description provided for @countryIran.
+  ///
+  /// In en, this message translates to:
+  /// **'Iran'**
+  String get countryIran;
+
+  /// No description provided for @countrySyria.
+  ///
+  /// In en, this message translates to:
+  /// **'Syria'**
+  String get countrySyria;
+
+  /// No description provided for @countryJordan.
+  ///
+  /// In en, this message translates to:
+  /// **'Jordan'**
+  String get countryJordan;
+
+  /// No description provided for @countryEgypt.
+  ///
+  /// In en, this message translates to:
+  /// **'Egypt'**
+  String get countryEgypt;
+
+  /// No description provided for @countryUae.
+  ///
+  /// In en, this message translates to:
+  /// **'UAE'**
+  String get countryUae;
+
+  /// No description provided for @countryKuwait.
+  ///
+  /// In en, this message translates to:
+  /// **'Kuwait'**
+  String get countryKuwait;
+
+  /// No description provided for @countryQatar.
+  ///
+  /// In en, this message translates to:
+  /// **'Qatar'**
+  String get countryQatar;
 }
 
 class _AppLocalizationsDelegate

@@ -23,7 +23,7 @@ class AppSettings {
     this.muteDurationMinutes = 20,
     this.fridayMuteDurationMinutes = 60,
     this.adhkarRemindersEnabled = false,
-    this.adhkarReminders = const [],
+    this.adhkarReminderConfig = const AdhkarReminderConfig(),
   });
 
   final String languageCode;
@@ -45,16 +45,13 @@ class AppSettings {
   /// Mute length for Friday noon (Jumu'ah / Dhuhr) only.
   final int fridayMuteDurationMinutes;
 
-  /// Local notifications that nudge the user to recite adhkar.
+  /// Master switch for adhkar notifications.
   final bool adhkarRemindersEnabled;
 
-  /// User-defined reminder times + focus (empty → use defaults when enabling).
-  final List<AdhkarReminderSlot> adhkarReminders;
+  /// Fixed morning/evening/after + custom repeating reminders.
+  final AdhkarReminderConfig adhkarReminderConfig;
 
   bool get isRtl => languageCode == 'ar' || languageCode == 'ku';
-
-  List<AdhkarReminderSlot> get effectiveAdhkarReminders =>
-      adhkarReminders.isEmpty ? AdhkarReminderSlot.defaults() : adhkarReminders;
 
   AppSettings copyWith({
     String? languageCode,
@@ -75,7 +72,7 @@ class AppSettings {
     int? muteDurationMinutes,
     int? fridayMuteDurationMinutes,
     bool? adhkarRemindersEnabled,
-    List<AdhkarReminderSlot>? adhkarReminders,
+    AdhkarReminderConfig? adhkarReminderConfig,
   }) {
     return AppSettings(
       languageCode: languageCode ?? this.languageCode,
@@ -99,7 +96,7 @@ class AppSettings {
           fridayMuteDurationMinutes ?? this.fridayMuteDurationMinutes,
       adhkarRemindersEnabled:
           adhkarRemindersEnabled ?? this.adhkarRemindersEnabled,
-      adhkarReminders: adhkarReminders ?? this.adhkarReminders,
+      adhkarReminderConfig: adhkarReminderConfig ?? this.adhkarReminderConfig,
     );
   }
 }

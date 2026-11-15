@@ -76,7 +76,7 @@ class AdhkarScreen extends StatelessWidget {
                 padding: const EdgeInsets.only(top: 12),
                 child: Text(
                   l10n.adhkarRemindersActive(
-                    settings.settings.effectiveAdhkarReminders.length,
+                    settings.settings.adhkarReminderConfig.activeCount,
                   ),
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: AppColors.primary,

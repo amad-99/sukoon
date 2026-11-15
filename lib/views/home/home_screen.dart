@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -236,42 +238,89 @@ class _HeroBackground extends StatelessWidget {
   }
 }
 
-class _CountdownCard extends StatelessWidget {
+class _CountdownCard extends StatefulWidget {
   const _CountdownCard({required this.next, required this.l10n});
 
   final NextPrayerInfo next;
   final AppLocalizations l10n;
 
   @override
+  State<_CountdownCard> createState() => _CountdownCardState();
+}
+
+class _CountdownCardState extends State<_CountdownCard> {
+  Timer? _tick;
+  late Duration _remaining;
+
+  @override
+  void initState() {
+    super.initState();
+    _remaining = _computeRemaining();
+    _tick = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) return;
+      setState(() => _remaining = _computeRemaining());
+    });
+  }
+
+  @override
+  void didUpdateWidget(covariant _CountdownCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.next.time != widget.next.time ||
+        oldWidget.next.name != widget.next.name) {
+      _remaining = _computeRemaining();
+    }
+  }
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    super.dispose();
+  }
+
+  Duration _computeRemaining() {
+    final rem = widget.next.time.difference(DateTime.now());
+    return rem.isNegative ? Duration.zero : rem;
+  }
+
+  double _liveProgress() {
+    final totalMs =
+        widget.next.time.difference(widget.next.previousTime).inMilliseconds;
+    if (totalMs <= 0) return 1;
+    final remMs = _remaining.inMilliseconds;
+    final done = 1.0 - (remMs / totalMs);
+    if (done.isNaN) return 0;
+    return done.clamp(0.0, 1.0);
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final remaining = next.remaining.isNegative
-        ? Duration.zero
-        : next.remaining;
-    final hours = remaining.inHours;
-    final minutes = remaining.inMinutes.remainder(60);
-    final seconds = remaining.inSeconds.remainder(60);
+    final hours = _remaining.inHours;
+    final minutes = _remaining.inMinutes.remainder(60);
+    final seconds = _remaining.inSeconds.remainder(60);
+    final l10n = widget.l10n;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          '${l10n.nextPrayer}: ${next.name.label(l10n)}',
+          '${l10n.nextPrayer}: ${widget.next.name.label(l10n)}',
           style: TextStyle(
             color: AppColors.onHero.withValues(alpha: 0.85),
-            fontSize: 14,
+            fontSize: 13,
             fontWeight: FontWeight.w500,
           ),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: 2),
         Text(
           '${hours.toString().padLeft(2, '0')}:'
           '${minutes.toString().padLeft(2, '0')}:'
           '${seconds.toString().padLeft(2, '0')}',
           style: TextStyle(
             color: AppColors.heroCountdown,
-            fontSize: 34,
+            fontSize: 28,
             fontWeight: FontWeight.w700,
-            letterSpacing: 2,
+            letterSpacing: 1.5,
+            height: 1.05,
             fontFeatures: const [FontFeature.tabularFigures()],
           ),
         ),
@@ -279,12 +328,12 @@ class _CountdownCard extends StatelessWidget {
           l10n.countdown,
           style: TextStyle(
             color: AppColors.onHero.withValues(alpha: 0.65),
-            fontSize: 12,
+            fontSize: 11,
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 8),
         PrayerCountdownProgress(
-          progress: next.progress,
+          progress: _liveProgress(),
           labelUnderIcon: l10n.appName,
         ),
       ],

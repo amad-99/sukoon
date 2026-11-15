@@ -127,40 +127,66 @@ class SettingsProvider extends ChangeNotifier {
   }
 
   Future<void> setAdhkarRemindersEnabled(bool value) async {
-    var next = _settings.copyWith(adhkarRemindersEnabled: value);
-    if (value && next.adhkarReminders.isEmpty) {
-      next = next.copyWith(adhkarReminders: AdhkarReminderSlot.defaults());
-    }
-    _settings = next;
+    _settings = _settings.copyWith(adhkarRemindersEnabled: value);
     await _persist();
     await _syncAdhkarReminders();
   }
 
-  Future<void> setAdhkarReminders(List<AdhkarReminderSlot> slots) async {
-    final sorted = [...slots]
-      ..sort((a, b) => a.totalMinutes.compareTo(b.totalMinutes));
-    final capped = sorted.take(12).toList(growable: false);
-    _settings = _settings.copyWith(
-      adhkarReminders: capped.isEmpty ? AdhkarReminderSlot.defaults() : capped,
+  Future<void> setAdhkarReminderConfig(
+    AdhkarReminderConfig config, {
+    bool rescheduleNotifications = true,
+    bool notify = true,
+  }) async {
+    _settings = _settings.copyWith(adhkarReminderConfig: config);
+    await _preferences.save(_settings);
+    if (notify) notifyListeners();
+    if (rescheduleNotifications) {
+      await _syncAdhkarReminders();
+    }
+  }
+
+  Future<void> updateFixedMorning(FixedAdhkarReminder value) async {
+    await setAdhkarReminderConfig(
+      _settings.adhkarReminderConfig.copyWith(morning: value),
     );
-    await _persist();
-    await _syncAdhkarReminders();
   }
 
-  Future<void> upsertAdhkarReminder(AdhkarReminderSlot slot) async {
-    final list = [..._settings.effectiveAdhkarReminders];
-    final index = list.indexWhere((s) => s.id == slot.id);
+  Future<void> updateFixedEvening(FixedAdhkarReminder value) async {
+    await setAdhkarReminderConfig(
+      _settings.adhkarReminderConfig.copyWith(evening: value),
+    );
+  }
+
+  Future<void> updateFixedAfterPrayer(FixedAdhkarReminder value) async {
+    await setAdhkarReminderConfig(
+      _settings.adhkarReminderConfig.copyWith(afterPrayer: value),
+    );
+  }
+
+  Future<void> upsertCustomAdhkarReminder(
+    CustomAdhkarReminder reminder, {
+    bool rescheduleNotifications = true,
+    bool notify = true,
+  }) async {
+    final list = [..._settings.adhkarReminderConfig.custom];
+    final index = list.indexWhere((c) => c.id == reminder.id);
     if (index >= 0) {
-      list[index] = slot;
-    } else if (list.length < 12) {
-      list.add(slot);
+      list[index] = reminder;
+    } else if (list.length < AdhkarReminderConfig.maxCustom) {
+      list.add(reminder);
     }
-    await setAdhkarReminders(list);
+    await setAdhkarReminderConfig(
+      _settings.adhkarReminderConfig.copyWith(custom: list),
+      rescheduleNotifications: rescheduleNotifications,
+      notify: notify,
+    );
   }
 
-  Future<void> removeAdhkarReminder(String id) async {
-    final list = [..._settings.effectiveAdhkarReminders]
-      ..removeWhere((s) => s.id == id);
-    await setAdhkarReminders(list);
+  Future<void> removeCustomAdhkarReminder(String id) async {
+    final list = [..._settings.adhkarReminderConfig.custom]
+      ..removeWhere((c) => c.id == id);
+    await setAdhkarReminderConfig(
+      _settings.adhkarReminderConfig.copyWith(custom: list),
+    );
   }
 }

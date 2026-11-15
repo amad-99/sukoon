@@ -50,40 +50,64 @@ class AppLocalizationsKu extends AppLocalizations {
 
   @override
   String get adhkarRemindersHint =>
-      'کاتی تایبەت و بابەتی هەر بیرخستنەوەیەک دابنێ';
+      'بیرخستنەوەی جێگیر بۆ زیکرەکان و بیرخستنەوەی دووبارەبووەی خۆت';
 
   @override
   String get adhkarRemindersDescription =>
-      'بیرخستنەوەکانی خۆت دروست بکە: کاتی ورد و ئەوەی دەتەوێت بیرت بخرێتەوە هەڵبژێرە.';
+      'بیرخستنەوەی بەیان و ئێوارە و دوای نوێژ هەڵبکە یان بیکوژێنەوە. بیرخستنەوەی تایبەت زیاد بکە کە هەر ٣٠ خولەک یان هەر کاتژمێر دووبارە ببێتەوە.';
 
   @override
   String get adhkarRemindersEnable => 'چالاککردنی بیرخستنەوەی زیکر';
 
   @override
-  String get adhkarRemindSchedule => 'کاتەکانی بیرخستنەوەت';
+  String get adhkarFixedReminders => 'بەیان و ئێوارە و دوای نوێژ';
 
   @override
-  String get adhkarRemindScheduleHint =>
-      'هەرچەندێک دەتەوێت زیاد بکە (تا ١٢). کاتژمێر و بابەتی هەر یەکێک دابنێ.';
+  String get adhkarFixedRemindersHint =>
+      'ئەمانە لە لیستەکە دەمێننەوە. هەر یەکێک هەڵبکە یان بیکوژێنەوە و کاتەکەی دابنێ.';
+
+  @override
+  String get adhkarCustomReminders => 'بیرخستنەوەی تایبەت';
+
+  @override
+  String get adhkarCustomRemindersHint =>
+      'هی خۆت دروست بکە. جارێک لە ڕۆژدا، هەر ٣٠ خولەک، هەر کاتژمێر، یان هەر ٢ کاتژمێر.';
 
   @override
   String get adhkarRemindTime => 'کات';
 
   @override
-  String get adhkarRemindAbout => 'بە بیرم بهێنەوە دەربارەی';
+  String get adhkarRemindStartTime => 'لە';
 
   @override
-  String get adhkarRemindNote => 'پەیامی تایبەت (ئارەزوومەندانە)';
+  String get adhkarRemindEndTime => 'تا';
 
   @override
-  String get adhkarRemindNoteHint =>
-      'بۆ نموونە: ئایەتی کورسی بخوێنەوە، یان تێبینیی خۆت…';
+  String get adhkarRemindInterval => 'دووبارەبوونەوە';
+
+  @override
+  String get adhkarIntervalOnceDaily => 'جارێک لە ڕۆژدا';
+
+  @override
+  String get adhkarIntervalEvery30 => 'هەر ٣٠ خولەک';
+
+  @override
+  String get adhkarIntervalEveryHour => 'هەر کاتژمێر';
+
+  @override
+  String get adhkarIntervalEvery2Hours => 'هەر ٢ کاتژمێر';
+
+  @override
+  String get adhkarRemindNote => 'بە چی بیرم بهێنەوە';
+
+  @override
+  String get adhkarRemindNoteHint => 'بۆ نموونە: سبحان الله، ئایەتی کورسی…';
 
   @override
   String get adhkarRemindCustom => 'بیرخستنەوەی تایبەت';
 
   @override
-  String get adhkarRemindAdd => 'زیادکردنی بیرخستنەوە';
+  String get adhkarRemindAdd => 'زیادکردنی بیرخستنەوەی تایبەت';
 
   @override
   String get adhkarRemindersSaved => 'بیرخستنەوەی زیکرەکان خشتەبەندی کران';
@@ -439,4 +463,37 @@ class AppLocalizationsKu extends AppLocalizations {
 
   @override
   String get currentLocation => 'شوێنی ئێستا';
+
+  @override
+  String get widgetDailyTitle => 'کاتەکانی نوێژی ئەمڕۆ';
+
+  @override
+  String get countryIraq => 'عێراق';
+
+  @override
+  String get countrySaudiArabia => 'عەرەبستانی سعودی';
+
+  @override
+  String get countryTurkey => 'تورکیا';
+
+  @override
+  String get countryIran => 'ئێران';
+
+  @override
+  String get countrySyria => 'سوریا';
+
+  @override
+  String get countryJordan => 'ئوردن';
+
+  @override
+  String get countryEgypt => 'میسر';
+
+  @override
+  String get countryUae => 'ئیمارات';
+
+  @override
+  String get countryKuwait => 'کوەیت';
+
+  @override
+  String get countryQatar => 'قەتەر';
 }

@@ -26,6 +26,7 @@ class MainActivity : FlutterActivity() {
                         val args = call.arguments as? Map<*, *> ?: emptyMap<Any, Any>()
                         PrayerWidgetStore.save(applicationContext, args)
                         PrayerWidgetUpdater.updateAll(applicationContext)
+                        DailyPrayerWidgetUpdater.updateAll(applicationContext)
                         result.success(null)
                     }
                     else -> result.notImplemented()
