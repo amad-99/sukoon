@@ -26,34 +26,32 @@ class PrayerCountdownProgress extends StatelessWidget {
     final hasLabel = labelUnderIcon != null && labelUnderIcon!.isNotEmpty;
 
     return SizedBox(
-      height: hasLabel ? 64 : 36,
+      height: hasLabel ? 48 : 28,
       child: LayoutBuilder(
         builder: (context, constraints) {
           return Stack(
             clipBehavior: Clip.none,
             children: [
-              // Track — vertically centered in the upper band (icon zone).
               Positioned(
-                top: 14,
+                top: 10,
                 left: 0,
                 right: 0,
                 child: Container(
-                  height: 7,
+                  height: 5,
                   decoration: BoxDecoration(
                     color: AppColors.onHero.withValues(alpha: 0.22),
                     borderRadius: BorderRadius.circular(999),
                   ),
                 ),
               ),
-              // Fill
               Positioned(
-                top: 14,
+                top: 10,
                 left: isRtl ? null : 0,
                 right: isRtl ? 0 : null,
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 400),
                   curve: Curves.easeOutCubic,
-                  height: 7,
+                  height: 5,
                   width: constraints.maxWidth * p,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(999),
@@ -66,14 +64,13 @@ class PrayerCountdownProgress extends StatelessWidget {
                     boxShadow: [
                       BoxShadow(
                         color: AppColors.heroCountdown.withValues(alpha: 0.35),
-                        blurRadius: 8,
+                        blurRadius: 5,
                         offset: const Offset(0, 1),
                       ),
                     ],
                   ),
                 ),
               ),
-              // Icon + optional label, locked to the tip of the fill.
               Align(
                 alignment: Alignment(edgeX, -1),
                 child: Column(
@@ -81,14 +78,14 @@ class PrayerCountdownProgress extends StatelessWidget {
                   children: [
                     const _AnimatedPrayIcon(),
                     if (hasLabel) ...[
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 4),
                       Text(
                         labelUnderIcon!,
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           color: AppColors.onHero.withValues(alpha: 0.95),
                           fontWeight: FontWeight.w600,
-                          fontSize: 12,
+                          fontSize: 10,
                           height: 1.1,
                         ),
                       ),
@@ -146,16 +143,15 @@ class _AnimatedPrayIconState extends State<_AnimatedPrayIcon>
         return Transform.translate(
           offset: Offset(0, _bob.value),
           child: Container(
-            width: 34,
-            height: 34,
+            width: 26,
+            height: 26,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: AppColors.onHero.withValues(alpha: 0.95),
               boxShadow: [
                 BoxShadow(
                   color: AppColors.heroCountdown.withValues(alpha: _glow.value),
-                  blurRadius: 10,
-                  spreadRadius: 1,
+                  blurRadius: 6,
                 ),
               ],
             ),
@@ -186,10 +182,8 @@ class _PraySilhouettePainter extends CustomPainter {
     final cx = size.width / 2;
     final cy = size.height / 2 + 1;
 
-    // Head
     canvas.drawCircle(Offset(cx - 1, cy - 7.5), 3.2, paint);
 
-    // Bowed torso / arms (arc)
     final body = Path()
       ..moveTo(cx - 5, cy - 3)
       ..quadraticBezierTo(cx - 8, cy + 2, cx - 2, cy + 7)
@@ -198,7 +192,6 @@ class _PraySilhouettePainter extends CustomPainter {
       ..close();
     canvas.drawPath(body, paint);
 
-    // Soft prayer mat line
     final mat = Paint()
       ..color = color.withValues(alpha: 0.55)
       ..strokeWidth = 1.6
@@ -210,7 +203,6 @@ class _PraySilhouettePainter extends CustomPainter {
       mat,
     );
 
-    // Tiny sparkle (presence)
     final sparkle = Paint()
       ..color = color.withValues(alpha: 0.7)
       ..style = PaintingStyle.fill;

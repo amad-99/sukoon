@@ -200,5 +200,53 @@
   "countryEgypt": "Egypt",
   "countryUae": "UAE",
   "countryKuwait": "Kuwait",
-  "countryQatar": "Qatar"
+  "countryQatar": "Qatar",
+  "weekdayMonday": "Monday",
+  "weekdayTuesday": "Tuesday",
+  "weekdayWednesday": "Wednesday",
+  "weekdayThursday": "Thursday",
+  "weekdayFriday": "Friday",
+  "weekdaySaturday": "Saturday",
+  "weekdaySunday": "Sunday",
+  "monthJanuary": "January",
+  "monthFebruary": "February",
+  "monthMarch": "March",
+  "monthApril": "April",
+  "monthMay": "May",
+  "monthJune": "June",
+  "monthJuly": "July",
+  "monthAugust": "August",
+  "monthSeptember": "September",
+  "monthOctober": "October",
+  "monthNovember": "November",
+  "monthDecember": "December",
+  "hijriMuharram": "Muharram",
+  "hijriSafar": "Safar",
+  "hijriRabiAwwal": "Rabiʻ al-Awwal",
+  "hijriRabiThani": "Rabiʻ al-Thani",
+  "hijriJumadaAwwal": "Jumada al-Awwal",
+  "hijriJumadaThani": "Jumada al-Thani",
+  "hijriRajab": "Rajab",
+  "hijriShaban": "Shaʻban",
+  "hijriRamadan": "Ramadan",
+  "hijriShawwal": "Shawwal",
+  "hijriDhulQadah": "Dhu al-Qiʻdah",
+  "hijriDhulHijjah": "Dhu al-Hijjah",
+  "gregorianDateLine": "{weekday}, {day} {month} {year}",
+  "@gregorianDateLine": {
+    "placeholders": {
+      "weekday": { "type": "String" },
+      "day": { "type": "int" },
+      "month": { "type": "String" },
+      "year": { "type": "int" }
+    }
+  },
+  "hijriDateLine": "{day} {month} {year} AH",
+  "@hijriDateLine": {
+    "placeholders": {
+      "day": { "type": "int" },
+      "month": { "type": "String" },
+      "year": { "type": "int" }
+    }
+  }
 }

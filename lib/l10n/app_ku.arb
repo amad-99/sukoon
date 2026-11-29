@@ -200,5 +200,53 @@
   "countryEgypt": "میسر",
   "countryUae": "ئیمارات",
   "countryKuwait": "کوەیت",
-  "countryQatar": "قەتەر"
+  "countryQatar": "قەتەر",
+  "weekdayMonday": "دووشەممە",
+  "weekdayTuesday": "سێشەممە",
+  "weekdayWednesday": "چوارشەممە",
+  "weekdayThursday": "پێنجشەممە",
+  "weekdayFriday": "هەینی",
+  "weekdaySaturday": "شەممە",
+  "weekdaySunday": "یەکشەممە",
+  "monthJanuary": "یانایەر",
+  "monthFebruary": "شوبات",
+  "monthMarch": "ئازار",
+  "monthApril": "نیسان",
+  "monthMay": "ئایار",
+  "monthJune": "حوزەیران",
+  "monthJuly": "تەممووز",
+  "monthAugust": "ئاب",
+  "monthSeptember": "ئەیلوول",
+  "monthOctober": "تشرینی یەکەم",
+  "monthNovember": "تشرینی دووەم",
+  "monthDecember": "کانونی یەکەم",
+  "hijriMuharram": "موحەڕەم",
+  "hijriSafar": "سەفەر",
+  "hijriRabiAwwal": "ڕەبیعی یەکەم",
+  "hijriRabiThani": "ڕەبیعی دووەم",
+  "hijriJumadaAwwal": "جەمادەی یەکەم",
+  "hijriJumadaThani": "جەمادەی دووەم",
+  "hijriRajab": "ڕەجەب",
+  "hijriShaban": "شەعبان",
+  "hijriRamadan": "ڕەمەزان",
+  "hijriShawwal": "شەووال",
+  "hijriDhulQadah": "زولقەعدە",
+  "hijriDhulHijjah": "زولحەججە",
+  "gregorianDateLine": "{weekday}، {day} {month} {year}",
+  "@gregorianDateLine": {
+    "placeholders": {
+      "weekday": { "type": "String" },
+      "day": { "type": "int" },
+      "month": { "type": "String" },
+      "year": { "type": "int" }
+    }
+  },
+  "hijriDateLine": "{day} {month} {year} ک.م",
+  "@hijriDateLine": {
+    "placeholders": {
+      "day": { "type": "int" },
+      "month": { "type": "String" },
+      "year": { "type": "int" }
+    }
+  }
 }

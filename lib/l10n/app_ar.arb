@@ -200,5 +200,53 @@
   "countryEgypt": "مصر",
   "countryUae": "الإمارات",
   "countryKuwait": "الكويت",
-  "countryQatar": "قطر"
+  "countryQatar": "قطر",
+  "weekdayMonday": "الإثنين",
+  "weekdayTuesday": "الثلاثاء",
+  "weekdayWednesday": "الأربعاء",
+  "weekdayThursday": "الخميس",
+  "weekdayFriday": "الجمعة",
+  "weekdaySaturday": "السبت",
+  "weekdaySunday": "الأحد",
+  "monthJanuary": "يناير",
+  "monthFebruary": "فبراير",
+  "monthMarch": "مارس",
+  "monthApril": "أبريل",
+  "monthMay": "مايو",
+  "monthJune": "يونيو",
+  "monthJuly": "يوليو",
+  "monthAugust": "أغسطس",
+  "monthSeptember": "سبتمبر",
+  "monthOctober": "أكتوبر",
+  "monthNovember": "نوفمبر",
+  "monthDecember": "ديسمبر",
+  "hijriMuharram": "محرم",
+  "hijriSafar": "صفر",
+  "hijriRabiAwwal": "ربيع الأول",
+  "hijriRabiThani": "ربيع الآخر",
+  "hijriJumadaAwwal": "جمادى الأولى",
+  "hijriJumadaThani": "جمادى الآخرة",
+  "hijriRajab": "رجب",
+  "hijriShaban": "شعبان",
+  "hijriRamadan": "رمضان",
+  "hijriShawwal": "شوال",
+  "hijriDhulQadah": "ذو القعدة",
+  "hijriDhulHijjah": "ذو الحجة",
+  "gregorianDateLine": "{weekday}، {day} {month} {year}",
+  "@gregorianDateLine": {
+    "placeholders": {
+      "weekday": { "type": "String" },
+      "day": { "type": "int" },
+      "month": { "type": "String" },
+      "year": { "type": "int" }
+    }
+  },
+  "hijriDateLine": "{day} {month} {year} هـ",
+  "@hijriDateLine": {
+    "placeholders": {
+      "day": { "type": "int" },
+      "month": { "type": "String" },
+      "year": { "type": "int" }
+    }
+  }
 }

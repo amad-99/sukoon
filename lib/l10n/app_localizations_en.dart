@@ -495,4 +495,107 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get countryQatar => 'Qatar';
+
+  @override
+  String get weekdayMonday => 'Monday';
+
+  @override
+  String get weekdayTuesday => 'Tuesday';
+
+  @override
+  String get weekdayWednesday => 'Wednesday';
+
+  @override
+  String get weekdayThursday => 'Thursday';
+
+  @override
+  String get weekdayFriday => 'Friday';
+
+  @override
+  String get weekdaySaturday => 'Saturday';
+
+  @override
+  String get weekdaySunday => 'Sunday';
+
+  @override
+  String get monthJanuary => 'January';
+
+  @override
+  String get monthFebruary => 'February';
+
+  @override
+  String get monthMarch => 'March';
+
+  @override
+  String get monthApril => 'April';
+
+  @override
+  String get monthMay => 'May';
+
+  @override
+  String get monthJune => 'June';
+
+  @override
+  String get monthJuly => 'July';
+
+  @override
+  String get monthAugust => 'August';
+
+  @override
+  String get monthSeptember => 'September';
+
+  @override
+  String get monthOctober => 'October';
+
+  @override
+  String get monthNovember => 'November';
+
+  @override
+  String get monthDecember => 'December';
+
+  @override
+  String get hijriMuharram => 'Muharram';
+
+  @override
+  String get hijriSafar => 'Safar';
+
+  @override
+  String get hijriRabiAwwal => 'Rabiʻ al-Awwal';
+
+  @override
+  String get hijriRabiThani => 'Rabiʻ al-Thani';
+
+  @override
+  String get hijriJumadaAwwal => 'Jumada al-Awwal';
+
+  @override
+  String get hijriJumadaThani => 'Jumada al-Thani';
+
+  @override
+  String get hijriRajab => 'Rajab';
+
+  @override
+  String get hijriShaban => 'Shaʻban';
+
+  @override
+  String get hijriRamadan => 'Ramadan';
+
+  @override
+  String get hijriShawwal => 'Shawwal';
+
+  @override
+  String get hijriDhulQadah => 'Dhu al-Qiʻdah';
+
+  @override
+  String get hijriDhulHijjah => 'Dhu al-Hijjah';
+
+  @override
+  String gregorianDateLine(String weekday, int day, String month, int year) {
+    return '$weekday, $day $month $year';
+  }
+
+  @override
+  String hijriDateLine(int day, String month, int year) {
+    return '$day $month $year AH';
+  }
 }

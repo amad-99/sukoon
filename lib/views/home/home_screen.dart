@@ -10,6 +10,7 @@ import '../../providers/settings_provider.dart';
 import '../../services/location_service.dart';
 import '../../theme/app_colors.dart';
 import '../widgets/animated_prayer_icon.dart';
+import '../widgets/date_l10n.dart';
 import '../widgets/prayer_countdown_progress.dart';
 import '../widgets/prayer_name_l10n.dart';
 
@@ -20,86 +21,74 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final prayer = context.watch<PrayerProvider>();
+    final settings = context.watch<SettingsProvider>().settings;
 
     return Scaffold(
-      body: CustomScrollView(
-        slivers: [
-          SliverAppBar(
-            expandedHeight: 252,
-            pinned: true,
-            centerTitle: true,
-            backgroundColor: AppColors.primary,
-            foregroundColor: AppColors.onHero,
-            // Collapsed bar only — expanded name is under the moving pray icon.
-            title: Text(
-              l10n.appName,
-              style: TextStyle(
-                color: AppColors.onHero,
-                fontWeight: FontWeight.w600,
-                fontSize: 14,
+      body: Column(
+        children: [
+          Expanded(
+            child: _CompactHero(
+              locationButton: _LocationButton(
+                prayer: prayer,
+                cityName: settings.cityName,
+                cityId: settings.cityId,
+                l10n: l10n,
               ),
-            ),
-            flexibleSpace: FlexibleSpaceBar(
-              background: _HeroBackground(
-                child: prayer.next == null
-                    ? const SizedBox.shrink()
-                    : _CountdownCard(next: prayer.next!, l10n: l10n),
-              ),
+              child: prayer.next == null
+                  ? const SizedBox.shrink()
+                  : _CountdownCard(next: prayer.next!, l10n: l10n),
             ),
           ),
-          SliverToBoxAdapter(
-            child: _LocationStatusBanner(
-              prayer: prayer,
-              cityName: context.watch<SettingsProvider>().settings.cityName,
-              cityId: context.watch<SettingsProvider>().settings.cityId,
-              l10n: l10n,
+          _PrayerBody(prayer: prayer, l10n: l10n),
+        ],
+      ),
+    );
+  }
+}
+
+class _PrayerBody extends StatelessWidget {
+  const _PrayerBody({required this.prayer, required this.l10n});
+
+  final PrayerProvider prayer;
+  final AppLocalizations l10n;
+
+  @override
+  Widget build(BuildContext context) {
+    if (prayer.loading && prayer.today == null) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (prayer.error != null && prayer.today == null) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(l10n.errorGeneric),
+            const SizedBox(height: 12),
+            FilledButton(
+              onPressed: () => prayer.refresh(),
+              child: Text(l10n.retry),
             ),
-          ),
-          if (prayer.loading && prayer.today == null)
-            const SliverFillRemaining(
-              child: Center(child: CircularProgressIndicator()),
-            )
-          else if (prayer.error != null && prayer.today == null)
-            SliverFillRemaining(
-              child: Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(l10n.errorGeneric),
-                    const SizedBox(height: 12),
-                    FilledButton(
-                      onPressed: () => prayer.refresh(),
-                      child: Text(l10n.retry),
-                    ),
-                  ],
-                ),
-              ),
-            )
-          else if (prayer.today != null)
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
-              sliver: SliverList(
-                delegate: SliverChildBuilderDelegate((context, index) {
-                  if (index == 0) {
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: Text(
-                        l10n.prayerTimes,
-                        style: Theme.of(context).textTheme.titleLarge,
-                      ),
-                    );
-                  }
-                  final entry = prayer.today!.asList[index - 1];
-                  final isNext =
-                      prayer.next?.name == entry.key &&
-                      prayer.next!.time.day == entry.value.day;
-                  return _PrayerTile(
-                    prayer: entry.key,
-                    name: entry.key.label(l10n),
-                    time: formatPrayerClock(context, entry.value),
-                    isNext: isNext,
-                  );
-                }, childCount: 1 + prayer.today!.asList.length),
+          ],
+        ),
+      );
+    }
+    if (prayer.today == null) return const SizedBox.shrink();
+
+    final entries = prayer.today!.asList;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final entry in entries)
+            SizedBox(
+              height: 50,
+              child: _PrayerTile(
+                prayer: entry.key,
+                name: entry.key.label(l10n),
+                time: formatPrayerClock(context, entry.value),
+                isNext: prayer.next?.name == entry.key &&
+                    prayer.next!.time.day == entry.value.day,
               ),
             ),
         ],
@@ -108,8 +97,8 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
-class _LocationStatusBanner extends StatelessWidget {
-  const _LocationStatusBanner({
+class _LocationButton extends StatelessWidget {
+  const _LocationButton({
     required this.prayer,
     required this.cityName,
     required this.cityId,
@@ -121,35 +110,26 @@ class _LocationStatusBanner extends StatelessWidget {
   final String cityId;
   final AppLocalizations l10n;
 
-  String _message() {
-    if (prayer.usedFallback) {
-      switch (prayer.locationFailure) {
-        case LocationFailure.serviceDisabled:
-          return l10n.locationServiceDisabled;
-        case LocationFailure.permissionDenied:
-          return l10n.locationPermissionDenied;
-        case LocationFailure.permissionDeniedForever:
-          return l10n.locationPermissionDeniedForever;
-        case LocationFailure.timeout:
-          return l10n.locationTimeout;
-        case LocationFailure.unavailable:
-          return l10n.locationUnavailable;
-        case LocationFailure.none:
-          return l10n.usingDefaultLocation;
-      }
-    }
+  String _label() {
+    final needsSettings =
+        prayer.locationFailure == LocationFailure.serviceDisabled ||
+        prayer.locationFailure == LocationFailure.permissionDeniedForever;
+    if (needsSettings) return l10n.enableLocation;
+    if (prayer.loading) return l10n.loading;
 
     final loc = prayer.location;
-    if (loc == null) return l10n.loading;
-    if (loc.isGps) {
-      return l10n.usingGpsLocation(loc.displayName);
+    if (loc != null) {
+      if (loc.isGps) {
+        final place = loc.displayName;
+        if (place.isNotEmpty) return place;
+      } else {
+        return selectedCityLabel(l10n, cityName: cityName, cityId: cityId);
+      }
     }
-    return l10n.usingCityLocation(
-      selectedCityLabel(l10n, cityName: cityName, cityId: cityId),
-    );
+    return l10n.syncLocation;
   }
 
-  Future<void> _onAction(BuildContext context) async {
+  Future<void> _onTap() async {
     switch (prayer.locationFailure) {
       case LocationFailure.serviceDisabled:
         await prayer.openLocationSettings();
@@ -169,69 +149,78 @@ class _LocationStatusBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final warn = prayer.usedFallback;
-    final needsSettings =
-        prayer.locationFailure == LocationFailure.serviceDisabled ||
-        prayer.locationFailure == LocationFailure.permissionDeniedForever;
-    final actionLabel = needsSettings ? l10n.enableLocation : l10n.syncLocation;
-
-    return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        gradient: warn ? null : AppColors.cardHighlightGradient,
-        color: warn ? AppColors.secondary : null,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.primary.withValues(alpha: 0.35)),
-      ),
-      child: Row(
-        children: [
-          Icon(
-            warn ? Icons.location_off_outlined : Icons.my_location,
-            size: 20,
-            color: AppColors.ink,
+    return Material(
+      color: AppColors.onHero.withValues(alpha: 0.14),
+      borderRadius: BorderRadius.circular(20),
+      child: InkWell(
+        onTap: prayer.loading ? null : _onTap,
+        borderRadius: BorderRadius.circular(20),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (prayer.loading)
+                SizedBox(
+                  width: 12,
+                  height: 12,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 1.8,
+                    color: AppColors.onHero,
+                  ),
+                )
+              else
+                Icon(
+                  warn ? Icons.location_off_outlined : Icons.my_location,
+                  size: 13,
+                  color: AppColors.onHero,
+                ),
+              const SizedBox(width: 5),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 120),
+                child: Text(
+                  _label(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: AppColors.onHero.withValues(alpha: 0.95),
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
           ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              _message(),
-              style: TextStyle(fontSize: 13, color: AppColors.ink),
-            ),
-          ),
-          if (prayer.loading)
-            const SizedBox(
-              width: 18,
-              height: 18,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            )
-          else
-            TextButton(
-              onPressed: () => _onAction(context),
-              child: Text(actionLabel),
-            ),
-        ],
+        ),
       ),
     );
   }
 }
 
-class _HeroBackground extends StatelessWidget {
-  const _HeroBackground({required this.child});
+class _CompactHero extends StatelessWidget {
+  const _CompactHero({
+    required this.child,
+    required this.locationButton,
+  });
 
   final Widget child;
+  final Widget locationButton;
 
   @override
   Widget build(BuildContext context) {
+    final top = MediaQuery.paddingOf(context).top;
     return DecoratedBox(
       decoration: BoxDecoration(gradient: AppColors.heroGradient),
-      child: SafeArea(
-        bottom: false,
-        child: Align(
-          alignment: Alignment.bottomCenter,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 40),
-            child: child,
-          ),
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(16, top + 6, 16, 16),
+        child: Column(
+          children: [
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: locationButton,
+            ),
+            Expanded(child: Center(child: child)),
+          ],
         ),
       ),
     );
@@ -299,6 +288,7 @@ class _CountdownCardState extends State<_CountdownCard> {
     final seconds = _remaining.inSeconds.remainder(60);
     final l10n = widget.l10n;
 
+    final now = DateTime.now();
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -306,35 +296,45 @@ class _CountdownCardState extends State<_CountdownCard> {
           '${l10n.nextPrayer}: ${widget.next.name.label(l10n)}',
           style: TextStyle(
             color: AppColors.onHero.withValues(alpha: 0.85),
-            fontSize: 13,
+            fontSize: 14,
             fontWeight: FontWeight.w500,
           ),
         ),
-        const SizedBox(height: 2),
+        const SizedBox(height: 4),
         Text(
           '${hours.toString().padLeft(2, '0')}:'
           '${minutes.toString().padLeft(2, '0')}:'
           '${seconds.toString().padLeft(2, '0')}',
           style: TextStyle(
             color: AppColors.heroCountdown,
-            fontSize: 28,
+            fontSize: 34,
             fontWeight: FontWeight.w700,
             letterSpacing: 1.5,
             height: 1.05,
             fontFeatures: const [FontFeature.tabularFigures()],
           ),
         ),
+        const SizedBox(height: 10),
+        PrayerCountdownProgress(progress: _liveProgress()),
+        const SizedBox(height: 12),
         Text(
-          l10n.countdown,
+          formatGregorianDate(l10n, now),
+          textAlign: TextAlign.center,
           style: TextStyle(
-            color: AppColors.onHero.withValues(alpha: 0.65),
-            fontSize: 11,
+            color: AppColors.onHero.withValues(alpha: 0.9),
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
           ),
         ),
-        const SizedBox(height: 8),
-        PrayerCountdownProgress(
-          progress: _liveProgress(),
-          labelUnderIcon: l10n.appName,
+        const SizedBox(height: 2),
+        Text(
+          formatHijriDate(l10n, now),
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            color: AppColors.onHero.withValues(alpha: 0.72),
+            fontSize: 12,
+            fontWeight: FontWeight.w500,
+          ),
         ),
       ],
     );
@@ -360,12 +360,12 @@ class _PrayerTile extends StatelessWidget {
     final iconColor = isNext ? AppColors.primary : scheme.primary;
     return AnimatedContainer(
       duration: const Duration(milliseconds: 250),
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      margin: const EdgeInsets.only(bottom: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
         gradient: isNext ? AppColors.cardHighlightGradient : null,
         color: isNext ? null : Colors.white.withValues(alpha: 0.92),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(10),
         border: Border.all(
           color: isNext
               ? AppColors.primary
@@ -378,14 +378,17 @@ class _PrayerTile extends StatelessWidget {
           AnimatedPrayerIcon(
             prayer: prayer,
             color: iconColor,
+            size: 18,
             emphasized: isNext,
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: 8),
           Expanded(
             child: Text(
               name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: 16,
+                fontSize: 13,
                 fontWeight: isNext ? FontWeight.w700 : FontWeight.w500,
               ),
             ),
@@ -393,7 +396,7 @@ class _PrayerTile extends StatelessWidget {
           Text(
             time,
             style: TextStyle(
-              fontSize: 16,
+              fontSize: 13,
               fontWeight: FontWeight.w600,
               color: isNext ? scheme.primary : scheme.onSurface,
               fontFeatures: const [FontFeature.tabularFigures()],
