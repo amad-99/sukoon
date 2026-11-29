@@ -57,4 +57,6 @@ flutter {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+    // Offline prayer-time math so home widgets refill without opening Flutter.
+    implementation("com.batoulapps.adhan:adhan:1.2.1")
 }

@@ -20,25 +20,40 @@ object PrayerWidgetUpdater {
     private const val TAG = "SukoonWidget"
     private const val REQUEST_TICK = 7101
     private const val REQUEST_FLIP = 7103
+    private const val REQUEST_MIDNIGHT = 7104
     private const val REQUEST_SHOW = 7102
     private const val MINUTE_MS = 60_000L
 
     fun updateAll(context: Context) {
+        // Top up from lat/lng on-device so widgets outlive the Flutter-pushed horizon.
+        PrayerScheduleExtender.ensureFresh(context)
+
         val manager = AppWidgetManager.getInstance(context)
         val ids = manager.getAppWidgetIds(
             ComponentName(context, PrayerWidgetProvider::class.java),
         )
-        if (ids.isEmpty()) {
-            cancelAlarms(context)
-            // Still refresh daily widget if present.
-            DailyPrayerWidgetUpdater.updateAll(context)
-            return
-        }
         for (id in ids) {
             updateAppWidget(context, manager, id)
         }
-        scheduleAlarms(context)
         DailyPrayerWidgetUpdater.updateAll(context)
+        // Keep flip/midnight alarms as long as *any* Sukoon widget is on the home screen.
+        if (anyWidgetPresent(context)) {
+            scheduleAlarms(context)
+        } else {
+            cancelAlarms(context)
+        }
+    }
+
+    fun anyWidgetPresent(context: Context): Boolean {
+        val manager = AppWidgetManager.getInstance(context)
+        val nextIds = manager.getAppWidgetIds(
+            ComponentName(context, PrayerWidgetProvider::class.java),
+        )
+        if (nextIds.isNotEmpty()) return true
+        val dailyIds = manager.getAppWidgetIds(
+            ComponentName(context, DailyPrayerWidgetProvider::class.java),
+        )
+        return dailyIds.isNotEmpty()
     }
 
     fun updateAppWidget(
@@ -121,8 +136,10 @@ object PrayerWidgetUpdater {
     }
 
     /**
-     * Light refresh cadence only — Chronometer handles live seconds on-screen.
-     * Pushing RemoteViews every 1s causes "Problem loading widget" on many launchers.
+     * Keep widgets alive without the app:
+     * - flip at next Adhan (advance name / countdown)
+     * - refresh at local midnight (new day's row on daily widget)
+     * - light periodic refresh (Doze-safe, not every second)
      */
     fun scheduleAlarms(context: Context) {
         val next = PrayerWidgetStore.nextPrayer(context)
@@ -130,9 +147,9 @@ object PrayerWidgetUpdater {
         val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
 
         val refreshIn = when {
-            next == null -> 15 * MINUTE_MS
+            next == null -> 30 * MINUTE_MS
             next.timeMs - now <= 5 * MINUTE_MS -> 30_000L
-            else -> MINUTE_MS
+            else -> 15 * MINUTE_MS
         }
         setQuietExact(am, now + refreshIn, tickPending(context), "refresh")
 
@@ -140,6 +157,21 @@ object PrayerWidgetUpdater {
             val flipAt = (next.timeMs + 1_000L).coerceAtLeast(now + 2_000L)
             setWake(context, am, flipAt, flipPending(context), "flip:${next.name}")
         }
+
+        // Always roll the daily list / next prayer when the calendar day changes.
+        setWake(context, am, nextMidnightMs(now), midnightPending(context), "midnight")
+    }
+
+    private fun nextMidnightMs(nowMs: Long): Long {
+        val cal = Calendar.getInstance().apply {
+            timeInMillis = nowMs
+            add(Calendar.DAY_OF_YEAR, 1)
+            set(Calendar.HOUR_OF_DAY, 0)
+            set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 5)
+            set(Calendar.MILLISECOND, 0)
+        }
+        return cal.timeInMillis
     }
 
     private fun setQuietExact(
@@ -187,6 +219,7 @@ object PrayerWidgetUpdater {
         val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         am.cancel(tickPending(context))
         am.cancel(flipPending(context))
+        am.cancel(midnightPending(context))
     }
 
     fun cancelTick(context: Context) = cancelAlarms(context)
@@ -209,6 +242,11 @@ object PrayerWidgetUpdater {
     private fun flipPending(context: Context): PendingIntent {
         val intent = Intent(context, PrayerWidgetProvider::class.java).setAction(ACTION_TICK)
         return PendingIntent.getBroadcast(context, REQUEST_FLIP, intent, pendingFlags())
+    }
+
+    private fun midnightPending(context: Context): PendingIntent {
+        val intent = Intent(context, PrayerWidgetProvider::class.java).setAction(ACTION_TICK)
+        return PendingIntent.getBroadcast(context, REQUEST_MIDNIGHT, intent, pendingFlags())
     }
 
     private fun showAppPending(context: Context): PendingIntent {

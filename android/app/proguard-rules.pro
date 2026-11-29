@@ -30,3 +30,10 @@
 -keep class com.example.sukoon.PrayerWidgetProvider { *; }
 -keep class com.example.sukoon.PrayerWidgetUpdater { *; }
 -keep class com.example.sukoon.PrayerWidgetStore { *; }
+-keep class com.example.sukoon.PrayerScheduleExtender { *; }
+-keep class com.example.sukoon.DailyPrayerWidgetProvider { *; }
+-keep class com.example.sukoon.DailyPrayerWidgetUpdater { *; }
+
+# Native Adhan calculator (widget self-refill)
+-keep class com.batoulapps.adhan.** { *; }
+-dontwarn com.batoulapps.adhan.**

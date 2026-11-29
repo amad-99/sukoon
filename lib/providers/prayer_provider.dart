@@ -204,13 +204,44 @@ class PrayerProvider extends ChangeNotifier {
   }
 
   Future<void> _syncWidget() async {
-    if (_today == null || _tomorrow == null) return;
-    await WidgetNative.syncPrayerWidget(
-      languageCode: _settings.languageCode,
-      today: _today!,
-      tomorrow: _tomorrow!,
-      location: _location,
-    );
+    final place = _location;
+    final today = _today;
+    if (place == null || today == null) return;
+
+    // Widgets only store what we push. Today+tomorrow goes stale after ~1 night
+    // past Isha; push a 14-day horizon so they keep working without reopening.
+    try {
+      final muslimLocation = _prayerService.toMuslimLocation(place);
+      final start = DateTime(today.date.year, today.date.month, today.date.day);
+      final futures = <Future<DailyPrayerTimes>>[
+        Future.value(today),
+      ];
+      for (var i = 1; i < WidgetNative.scheduleHorizonDays; i++) {
+        futures.add(
+          _prayerService.getTimes(
+            location: place,
+            date: start.add(Duration(days: i)),
+            muslimLocation: muslimLocation,
+          ),
+        );
+      }
+      final days = await Future.wait(futures);
+      await WidgetNative.syncPrayerWidget(
+        languageCode: _settings.languageCode,
+        days: days,
+        location: place,
+      );
+    } catch (e) {
+      debugPrint('PrayerProvider._syncWidget failed: $e');
+      // Fall back to whatever we already have in memory.
+      if (_tomorrow != null) {
+        await WidgetNative.syncPrayerWidget(
+          languageCode: _settings.languageCode,
+          days: [today, _tomorrow!],
+          location: place,
+        );
+      }
+    }
   }
 
   Future<void> _rescheduleMute() async {

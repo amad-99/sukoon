@@ -23,7 +23,10 @@ class PrayerWidgetProvider : AppWidgetProvider() {
     }
 
     override fun onDisabled(context: Context) {
-        PrayerWidgetUpdater.cancelAlarms(context)
+        // Daily widget may still be on the home screen — only cancel when both are gone.
+        if (!PrayerWidgetUpdater.anyWidgetPresent(context)) {
+            PrayerWidgetUpdater.cancelAlarms(context)
+        }
     }
 
     override fun onReceive(context: Context, intent: Intent) {

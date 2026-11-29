@@ -13,6 +13,9 @@ object PrayerWidgetStore {
     const val KEY_CITY = "city"
     const val KEY_RTL = "rtl"
     const val KEY_SCHEDULE_JSON = "schedule_json"
+    const val KEY_LAT = "lat"
+    const val KEY_LNG = "lng"
+    const val KEY_NAMES_JSON = "names_json"
 
     fun save(context: Context, args: Map<*, *>) {
         @Suppress("UNCHECKED_CAST")
@@ -23,7 +26,21 @@ object PrayerWidgetStore {
             val ms = (entry["ms"] as? Number)?.toLong() ?: continue
             arr.put(JSONObject().put("name", name).put("ms", ms))
         }
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+
+        val names = args["names"] as? Map<*, *>
+        val namesJson = JSONObject()
+        if (names != null) {
+            for ((k, v) in names) {
+                val key = k as? String ?: continue
+                val label = v as? String ?: continue
+                namesJson.put(key, label)
+            }
+        }
+
+        val lat = (args["lat"] as? Number)?.toDouble()
+        val lng = (args["lng"] as? Number)?.toDouble()
+
+        val editor = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .edit()
             .putString(KEY_NEXT_LABEL, args["nextLabel"] as? String ?: "Next Prayer")
             .putString(
@@ -37,7 +54,65 @@ object PrayerWidgetStore {
             .putString(KEY_CITY, args["city"] as? String ?: "")
             .putBoolean(KEY_RTL, args["rtl"] as? Boolean ?: false)
             .putString(KEY_SCHEDULE_JSON, arr.toString())
-            .apply()
+            .putString(KEY_NAMES_JSON, namesJson.toString())
+
+        if (lat != null && lng != null) {
+            editor.putLong(KEY_LAT, java.lang.Double.doubleToRawLongBits(lat))
+            editor.putLong(KEY_LNG, java.lang.Double.doubleToRawLongBits(lng))
+        }
+
+        // Commit so flip/midnight alarms see the full horizon immediately.
+        editor.commit()
+    }
+
+    fun replaceSchedule(context: Context, arr: JSONArray) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit()
+            .putString(KEY_SCHEDULE_JSON, arr.toString())
+            .commit()
+    }
+
+    fun coordinates(context: Context): Pair<Double, Double>? {
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        if (!prefs.contains(KEY_LAT) || !prefs.contains(KEY_LNG)) return null
+        val lat = java.lang.Double.longBitsToDouble(prefs.getLong(KEY_LAT, 0L))
+        val lng = java.lang.Double.longBitsToDouble(prefs.getLong(KEY_LNG, 0L))
+        if (lat == 0.0 && lng == 0.0) return null
+        return lat to lng
+    }
+
+    fun prayerLabels(context: Context): Map<String, String> {
+        val raw = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getString(KEY_NAMES_JSON, null)
+            ?: return emptyMap()
+        return try {
+            val o = JSONObject(raw)
+            val out = LinkedHashMap<String, String>(6)
+            val keys = listOf("fajr", "sunrise", "dhuhr", "asr", "maghrib", "isha")
+            for (k in keys) {
+                if (o.has(k)) out[k] = o.getString(k)
+            }
+            out
+        } catch (_: Exception) {
+            emptyMap()
+        }
+    }
+
+    fun lastScheduleMs(context: Context): Long {
+        val raw = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getString(KEY_SCHEDULE_JSON, null)
+            ?: return 0L
+        return try {
+            val arr = JSONArray(raw)
+            var max = 0L
+            for (i in 0 until arr.length()) {
+                val ms = arr.getJSONObject(i).getLong("ms")
+                if (ms > max) max = ms
+            }
+            max
+        } catch (_: Exception) {
+            0L
+        }
     }
 
     data class NextPrayer(
