@@ -32,8 +32,8 @@ class AdhkarNotificationService {
 
     tz_data.initializeTimeZones();
     try {
-      final name = await FlutterTimezone.getLocalTimezone();
-      tz.setLocalLocation(tz.getLocation(name));
+      final info = await FlutterTimezone.getLocalTimezone();
+      tz.setLocalLocation(tz.getLocation(info.identifier));
     } catch (e) {
       debugPrint('AdhkarNotificationService timezone fallback: $e');
       tz.setLocalLocation(tz.getLocation('UTC'));

@@ -13,7 +13,9 @@ dependencies:
     sdk: flutter
 
   provider: ^6.1.5
-  shared_preferences: ^2.5.3
+  shared_preferences: ^2.5.6
+  # Pin Android impl that already migrated off the Kotlin Gradle Plugin.
+  shared_preferences_android: ^2.5.5
   intl: any
   geolocator: ^14.0.2
   permission_handler: ^12.0.1
@@ -24,7 +26,7 @@ dependencies:
   lottie: ^3.3.3
   flutter_local_notifications: ^19.5.0
   timezone: ^0.10.1
-  flutter_timezone: ^4.1.1
+  flutter_timezone: ^5.1.1
   hijri: ^3.0.1
 
 dev_dependencies:
