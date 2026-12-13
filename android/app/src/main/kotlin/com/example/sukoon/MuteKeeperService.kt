@@ -210,10 +210,17 @@ class MuteKeeperService : Service() {
                 putExtra(EXTRA_MODE, mode)
                 putExtra(EXTRA_END_MS, endAtMs)
             }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                context.startForegroundService(i)
-            } else {
-                context.startService(i)
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    context.startForegroundService(i)
+                } else {
+                    context.startService(i)
+                }
+            } catch (e: Exception) {
+                // Background FGS starts are blocked outside alarm/boot contexts on
+                // Android 12+; still apply mute once so the window isn't missed.
+                Log.w(TAG, "keeper start blocked, applying once: ${e.message}")
+                MuteAlarmReceiver.applyAndRemember(context, mode)
             }
         }
 

@@ -24,7 +24,9 @@ object PrayerWidgetStore {
         for (entry in schedule) {
             val name = entry["name"] as? String ?: continue
             val ms = (entry["ms"] as? Number)?.toLong() ?: continue
-            arr.put(JSONObject().put("name", name).put("ms", ms))
+            val o = JSONObject().put("name", name).put("ms", ms)
+            (entry["key"] as? String)?.let { o.put("key", it) }
+            arr.put(o)
         }
 
         val names = args["names"] as? Map<*, *>
@@ -65,11 +67,44 @@ object PrayerWidgetStore {
         editor.commit()
     }
 
-    fun replaceSchedule(context: Context, arr: JSONArray) {
+    fun replaceSchedule(context: Context, entries: List<Entry>) {
+        val arr = JSONArray()
+        for (e in entries) {
+            arr.put(JSONObject().put("key", e.key).put("name", e.name).put("ms", e.ms))
+        }
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .edit()
             .putString(KEY_SCHEDULE_JSON, arr.toString())
             .commit()
+    }
+
+    /** One stored prayer/marker; [key] is fajr|sunrise|dhuhr|asr|maghrib|isha. */
+    data class Entry(
+        val key: String,
+        val name: String,
+        val ms: Long,
+    )
+
+    val PRAYER_KEYS = listOf("fajr", "sunrise", "dhuhr", "asr", "maghrib", "isha")
+
+    /** Full stored schedule sorted by time. Older payloads lack "key" but are 6-per-day. */
+    fun entries(context: Context): List<Entry> {
+        val raw = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getString(KEY_SCHEDULE_JSON, null)
+            ?: return emptyList()
+        return try {
+            val arr = JSONArray(raw)
+            val out = ArrayList<Entry>(arr.length())
+            for (i in 0 until arr.length()) {
+                val o = arr.getJSONObject(i)
+                val key = o.optString("key").ifBlank { PRAYER_KEYS[i % 6] }
+                out.add(Entry(key, o.getString("name"), o.getLong("ms")))
+            }
+            out.sortBy { it.ms }
+            out
+        } catch (_: Exception) {
+            emptyList()
+        }
     }
 
     fun coordinates(context: Context): Pair<Double, Double>? {
@@ -88,8 +123,7 @@ object PrayerWidgetStore {
         return try {
             val o = JSONObject(raw)
             val out = LinkedHashMap<String, String>(6)
-            val keys = listOf("fajr", "sunrise", "dhuhr", "asr", "maghrib", "isha")
-            for (k in keys) {
+            for (k in PRAYER_KEYS) {
                 if (o.has(k)) out[k] = o.getString(k)
             }
             out

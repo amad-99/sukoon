@@ -123,7 +123,16 @@ class MuteService {
         .toList();
 
     await _persistScheduleJson(payload);
-    await MuteNative.scheduleWindows(payload);
+    await MuteNative.scheduleWindows(
+      payload,
+      config: {
+        'enabled': true,
+        'mode': _modeKey(muteMode),
+        'offsetMinutes': offsetMinutes,
+        'durationMinutes': durationMinutes,
+        'fridayDurationMinutes': fridayDuration,
+      },
+    );
 
     debugPrint(
       'MuteService: scheduled ${windows.length} native window(s); '

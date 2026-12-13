@@ -12,17 +12,15 @@ class DailyPrayerWidgetProvider : AppWidgetProvider() {
         appWidgetManager: AppWidgetManager,
         appWidgetIds: IntArray,
     ) {
-        for (id in appWidgetIds) {
-            DailyPrayerWidgetUpdater.updateAppWidget(context, appWidgetManager, id)
-        }
         // Midnight / flip alarms live in PrayerWidgetUpdater; keep them armed
         // even when only the daily widget is installed.
-        PrayerWidgetUpdater.scheduleAlarms(context)
+        PrayerWidgetUpdater.updateAll(context)
+        PrayerKeepAliveWorker.ensureScheduled(context)
     }
 
     override fun onEnabled(context: Context) {
-        DailyPrayerWidgetUpdater.updateAll(context)
-        PrayerWidgetUpdater.scheduleAlarms(context)
+        PrayerWidgetUpdater.updateAll(context)
+        PrayerKeepAliveWorker.ensureScheduled(context)
     }
 
     override fun onDisabled(context: Context) {
@@ -41,12 +39,7 @@ class DailyPrayerWidgetProvider : AppWidgetProvider() {
             Intent.ACTION_BOOT_COMPLETED,
             Intent.ACTION_MY_PACKAGE_REPLACED,
             Intent.ACTION_USER_PRESENT,
-            -> {
-                DailyPrayerWidgetUpdater.updateAll(context)
-                if (PrayerWidgetUpdater.anyWidgetPresent(context)) {
-                    PrayerWidgetUpdater.scheduleAlarms(context)
-                }
-            }
+            -> PrayerWidgetUpdater.updateAll(context)
         }
     }
 }

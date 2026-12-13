@@ -18,6 +18,7 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        PrayerKeepAliveWorker.ensureScheduled(applicationContext)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, widgetChannelName)
             .setMethodCallHandler { call, result ->
                 when (call.method) {
@@ -26,7 +27,6 @@ class MainActivity : FlutterActivity() {
                         val args = call.arguments as? Map<*, *> ?: emptyMap<Any, Any>()
                         PrayerWidgetStore.save(applicationContext, args)
                         PrayerWidgetUpdater.updateAll(applicationContext)
-                        DailyPrayerWidgetUpdater.updateAll(applicationContext)
                         result.success(null)
                     }
                     else -> result.notImplemented()
@@ -36,13 +36,23 @@ class MainActivity : FlutterActivity() {
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "scheduleMuteWindows" -> {
+                        val args = call.arguments as? Map<*, *>
                         @Suppress("UNCHECKED_CAST")
                         val windows =
-                            call.arguments as? List<Map<String, Any>> ?: emptyList()
-                        MuteScheduler.schedule(applicationContext, windows)
+                            args?.get("windows") as? List<Map<String, Any>> ?: emptyList()
+                        val config = args?.get("config") as? Map<*, *>
+                        if (config != null) {
+                            MutePlanner.saveConfig(applicationContext, config)
+                        }
+                        val planned = config != null &&
+                            MutePlanner.rearm(applicationContext, force = true, fallback = windows)
+                        if (!planned) {
+                            MuteScheduler.schedule(applicationContext, windows)
+                        }
                         result.success(null)
                     }
                     "cancelMuteWindows" -> {
+                        MutePlanner.disable(applicationContext)
                         MuteScheduler.cancelAll(applicationContext)
                         result.success(null)
                     }

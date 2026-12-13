@@ -79,12 +79,18 @@ class MuteNative {
     }
   }
 
+  /// [config] lets Android keep planning windows from its stored prayer
+  /// schedule after [windows] run out (app not opened for days).
   static Future<void> scheduleWindows(
-    List<Map<String, dynamic>> windows,
-  ) async {
+    List<Map<String, dynamic>> windows, {
+    required Map<String, Object> config,
+  }) async {
     if (!_android) return;
     try {
-      await _channel.invokeMethod<void>('scheduleMuteWindows', windows);
+      await _channel.invokeMethod<void>('scheduleMuteWindows', {
+        'windows': windows,
+        'config': config,
+      });
     } catch (e) {
       debugPrint('MuteNative.scheduleWindows: $e');
     }

@@ -16,7 +16,7 @@ class WidgetNative {
   static const _channel = MethodChannel('sukoon/widget_native');
 
   /// Seed horizon from Flutter; Android refills forever from saved lat/lng.
-  static const scheduleHorizonDays = 14;
+  static const scheduleHorizonDays = 30;
 
   static bool get _android => Platform.isAndroid;
 
@@ -34,6 +34,7 @@ class WidgetNative {
         for (final day in days)
           for (final e in day.asList)
             {
+              'key': e.key.name,
               'name': e.key.label(l10n),
               'ms': e.value.millisecondsSinceEpoch,
             },

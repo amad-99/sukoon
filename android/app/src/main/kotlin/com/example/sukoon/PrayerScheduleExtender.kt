@@ -7,39 +7,52 @@ import com.batoulapps.adhan.Coordinates
 import com.batoulapps.adhan.Madhab
 import com.batoulapps.adhan.PrayerTimes
 import com.batoulapps.adhan.data.DateComponents
-import org.json.JSONArray
-import org.json.JSONObject
 import java.util.Calendar
 import java.util.TimeZone
 
 /**
  * When the Flutter-pushed schedule runs out, recalculate prayer times on-device
- * from the last known coordinates so widgets never need the app opened again.
+ * from the last known coordinates so widgets and auto-mute never need the app opened again.
  */
 object PrayerScheduleExtender {
     private const val TAG = "SukoonWidget"
     /** Keep at least this many days ahead on disk. */
     private const val MIN_REMAINING_DAYS = 7
-    /** How far to refill when top-up is needed. */
+    /** How far ahead (from today) to fill when top-up is needed. */
     private const val REFILL_DAYS = 30
 
     /**
-     * If the stored schedule ends sooner than [MIN_REMAINING_DAYS], replace the
-     * future portion with freshly calculated times (MWL + Hanafi Asr).
+     * If the stored schedule ends sooner than [MIN_REMAINING_DAYS], append freshly
+     * calculated days (MWL + Hanafi Asr) after the last stored day. Days already pushed
+     * by the app are kept as-is (they may come from fixed city timetables).
      */
     fun ensureFresh(context: Context, nowMs: Long = System.currentTimeMillis()): Boolean {
         val coords = PrayerWidgetStore.coordinates(context) ?: return false
         val labels = PrayerWidgetStore.prayerLabels(context)
         if (labels.size < 6) return false
 
-        val lastMs = PrayerWidgetStore.lastScheduleMs(context)
+        val existing = PrayerWidgetStore.entries(context)
+        val lastMs = existing.lastOrNull()?.ms ?: 0L
         val minHorizon = nowMs + MIN_REMAINING_DAYS * 24L * 60L * 60L * 1000L
         if (lastMs >= minHorizon) return false
 
         return try {
-            val arr = buildSchedule(coords.first, coords.second, labels, nowMs, REFILL_DAYS)
-            PrayerWidgetStore.replaceSchedule(context, arr)
-            Log.i(TAG, "native refill: ${arr.length() / 6} day(s) for ${coords.first},${coords.second}")
+            val tz = TimeZone.getDefault()
+            val today = startOfDay(tz, nowMs)
+            val keepFrom = (today.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, -1) }
+            val kept = existing.filter { it.ms >= keepFrom.timeInMillis }
+
+            val firstDay = if (lastMs > 0L) {
+                startOfDay(tz, lastMs).apply { add(Calendar.DAY_OF_YEAR, 1) }
+            } else {
+                today.clone() as Calendar
+            }
+            if (firstDay.before(today)) firstDay.timeInMillis = today.timeInMillis
+            val endDay = (today.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, REFILL_DAYS) }
+
+            val added = buildDays(coords.first, coords.second, labels, firstDay, endDay)
+            PrayerWidgetStore.replaceSchedule(context, kept + added)
+            Log.i(TAG, "native refill: +${added.size / 6} day(s) for ${coords.first},${coords.second}")
             true
         } catch (e: Exception) {
             Log.e(TAG, "native refill failed: ${e.message}", e)
@@ -47,44 +60,48 @@ object PrayerScheduleExtender {
         }
     }
 
-    private fun buildSchedule(
-        lat: Double,
-        lng: Double,
-        labels: Map<String, String>,
-        nowMs: Long,
-        days: Int,
-    ): JSONArray {
-        val coordinates = Coordinates(lat, lng)
-        val params = CalculationMethod.MUSLIM_WORLD_LEAGUE.parameters.apply {
-            madhab = Madhab.HANAFI
-        }
-        val tz = TimeZone.getDefault()
-        val dayCal = Calendar.getInstance(tz).apply {
-            timeInMillis = nowMs
+    private fun startOfDay(tz: TimeZone, ms: Long): Calendar =
+        Calendar.getInstance(tz).apply {
+            timeInMillis = ms
             set(Calendar.HOUR_OF_DAY, 0)
             set(Calendar.MINUTE, 0)
             set(Calendar.SECOND, 0)
             set(Calendar.MILLISECOND, 0)
         }
-        val arr = JSONArray()
-        for (i in 0 until days) {
-            val y = dayCal.get(Calendar.YEAR)
-            val m = dayCal.get(Calendar.MONTH) + 1
-            val d = dayCal.get(Calendar.DAY_OF_MONTH)
-            val date = DateComponents(y, m, d)
+
+    private fun buildDays(
+        lat: Double,
+        lng: Double,
+        labels: Map<String, String>,
+        firstDay: Calendar,
+        endDay: Calendar,
+    ): List<PrayerWidgetStore.Entry> {
+        val coordinates = Coordinates(lat, lng)
+        val params = CalculationMethod.MUSLIM_WORLD_LEAGUE.parameters.apply {
+            madhab = Madhab.HANAFI
+        }
+        val dayCal = firstDay.clone() as Calendar
+        val out = ArrayList<PrayerWidgetStore.Entry>()
+        while (dayCal.before(endDay)) {
+            val date = DateComponents(
+                dayCal.get(Calendar.YEAR),
+                dayCal.get(Calendar.MONTH) + 1,
+                dayCal.get(Calendar.DAY_OF_MONTH),
+            )
             val times = PrayerTimes(coordinates, date, params)
-            put(arr, labels["fajr"] ?: "Fajr", times.fajr.time)
-            put(arr, labels["sunrise"] ?: "Sunrise", times.sunrise.time)
-            put(arr, labels["dhuhr"] ?: "Dhuhr", times.dhuhr.time)
-            put(arr, labels["asr"] ?: "Asr", times.asr.time)
-            put(arr, labels["maghrib"] ?: "Maghrib", times.maghrib.time)
-            put(arr, labels["isha"] ?: "Isha", times.isha.time)
+            val byKey = mapOf(
+                "fajr" to times.fajr.time,
+                "sunrise" to times.sunrise.time,
+                "dhuhr" to times.dhuhr.time,
+                "asr" to times.asr.time,
+                "maghrib" to times.maghrib.time,
+                "isha" to times.isha.time,
+            )
+            for (key in PrayerWidgetStore.PRAYER_KEYS) {
+                out.add(PrayerWidgetStore.Entry(key, labels[key] ?: key, byKey.getValue(key)))
+            }
             dayCal.add(Calendar.DAY_OF_YEAR, 1)
         }
-        return arr
-    }
-
-    private fun put(arr: JSONArray, name: String, epochMs: Long) {
-        arr.put(JSONObject().put("name", name).put("ms", epochMs))
+        return out
     }
 }

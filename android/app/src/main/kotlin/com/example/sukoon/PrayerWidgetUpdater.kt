@@ -42,6 +42,8 @@ object PrayerWidgetUpdater {
         } else {
             cancelAlarms(context)
         }
+        // Any wake-up is a chance to repair mute alarms an OEM may have dropped.
+        MutePlanner.rearm(context)
     }
 
     fun anyWidgetPresent(context: Context): Boolean {

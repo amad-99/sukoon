@@ -12,7 +12,7 @@ import org.json.JSONObject
 /** Schedules ENTER/EXIT mute alarms. Prefers AlarmClock (most reliable under Doze/OEM). */
 object MuteScheduler {
     private const val TAG = "SukoonMute"
-    private const val MAX_WINDOWS = 24
+    const val MAX_WINDOWS = 24
 
     fun cancelAll(context: Context, restoreMute: Boolean = true) {
         val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager

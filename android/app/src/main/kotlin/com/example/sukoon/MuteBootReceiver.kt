@@ -18,6 +18,19 @@ class MuteBootReceiver : BroadcastReceiver() {
             action == Intent.ACTION_TIME_CHANGED ||
             action == Intent.ACTION_TIMEZONE_CHANGED
         if (!ok) return
+        PrayerKeepAliveWorker.ensureScheduled(context)
+        rearmMute(context)
+        // Also revive home-screen prayer widgets after reboot / time change.
+        try {
+            PrayerWidgetUpdater.updateAll(context)
+        } catch (e: Exception) {
+            Log.e(MuteAlarmReceiver.TAG, "widget refresh after boot failed: ${e.message}")
+        }
+    }
+
+    private fun rearmMute(context: Context) {
+        if (MutePlanner.rearm(context, force = true)) return
+        // Schedules saved before the planner existed: replay the stored windows.
         val prefs = context.getSharedPreferences(MuteAlarmReceiver.PREFS, Context.MODE_PRIVATE)
         val raw = prefs.getString(KEY_SCHEDULE_JSON, null) ?: return
         try {
@@ -37,13 +50,6 @@ class MuteBootReceiver : BroadcastReceiver() {
             Log.i(MuteAlarmReceiver.TAG, "re-armed ${windows.size} windows after boot")
         } catch (e: Exception) {
             Log.e(MuteAlarmReceiver.TAG, "boot reschedule failed: ${e.message}")
-        }
-        // Also revive home-screen prayer widgets after reboot / time change.
-        try {
-            PrayerWidgetUpdater.updateAll(context)
-            DailyPrayerWidgetUpdater.updateAll(context)
-        } catch (e: Exception) {
-            Log.e(MuteAlarmReceiver.TAG, "widget refresh after boot failed: ${e.message}")
         }
     }
 

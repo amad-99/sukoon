@@ -65,6 +65,8 @@ class MuteAlarmReceiver : BroadcastReceiver() {
                         restore(audio, notifications, prefs)
                     }
                     Log.i(TAG, "EXIT restored")
+                    // Roll the horizon forward so the chain never runs dry.
+                    MutePlanner.rearm(context, force = true)
                 }
             }
         } catch (e: Exception) {
@@ -88,6 +90,30 @@ class MuteAlarmReceiver : BroadcastReceiver() {
         const val KEY_MUTED = "muted_by_us"
         const val KEY_PREV_RINGER = "prev_ringer"
         const val KEY_PREV_FILTER = "prev_filter"
+
+        /** Save the user's ringer/DND state (once) and apply [mode]. */
+        fun applyAndRemember(context: Context, mode: String): Boolean {
+            val audio = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+            val notifications =
+                context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            if (!prefs.getBoolean(KEY_MUTED, false)) {
+                prefs.edit()
+                    .putInt(KEY_PREV_RINGER, audio.ringerMode)
+                    .putInt(
+                        KEY_PREV_FILTER,
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                            notifications.currentInterruptionFilter
+                        } else {
+                            NotificationManager.INTERRUPTION_FILTER_ALL
+                        },
+                    )
+                    .apply()
+            }
+            val ok = applyMute(audio, notifications, mode)
+            prefs.edit().putBoolean(KEY_MUTED, ok).apply()
+            return ok
+        }
 
         fun applyMute(
             audio: AudioManager,
