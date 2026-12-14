@@ -3,6 +3,7 @@ import 'package:muslim_data_flutter/muslim_data_flutter.dart';
 
 import '../models/location_data.dart';
 import '../models/prayer_times_model.dart';
+import '../utils/metro_prayer_hubs.dart';
 
 /// Offline prayer times via [muslim_data_flutter]
 /// (fixed tables when available, otherwise calculated).
@@ -59,9 +60,36 @@ class PrayerService {
   }
 
   /// Fills [cityName] / country from nearest muslim_data place (offline).
+  ///
+  /// GPS inside Sulaymaniyah / Erbil / Baghdad metro borders snaps to that
+  /// hub so nearby towns (e.g. Tasluja) use the same prayer timetable.
   Future<LocationData> resolvePlaceName(LocationData data) async {
-    if (data.cityName != null && data.cityName!.trim().isNotEmpty) {
+    // Manual city pick keeps the user's choice; only GPS is metro-snapped.
+    if (!data.isGps &&
+        data.cityName != null &&
+        data.cityName!.trim().isNotEmpty) {
       return data;
+    }
+
+    if (data.isGps) {
+      final hub = MetroPrayerHubs.match(data.latitude, data.longitude);
+      if (hub != null) {
+        final hubLoc = await _lookupHubLocation(hub);
+        if (hubLoc != null) {
+          debugPrint(
+            'PrayerService: GPS snapped to ${hub.name} metro '
+            '(fixed=${hubLoc.hasFixedPrayerTime}) for prayer times',
+          );
+          return data.copyWith(
+            cityId: hub.cityId,
+            cityName: hubLoc.name,
+            countryCode: hubLoc.countryCode,
+            countryName: hubLoc.countryName,
+            muslimLocationId: hubLoc.id,
+            hasFixedPrayerTime: hubLoc.hasFixedPrayerTime,
+          );
+        }
+      }
     }
 
     final nearest = await _repo.reverseGeocoder(
@@ -82,6 +110,29 @@ class PrayerService {
       muslimLocationId: nearest.id,
       hasFixedPrayerTime: nearest.hasFixedPrayerTime,
     );
+  }
+
+  /// Resolve the hub city row in muslim_data (prefer fixed-timetable entry).
+  Future<Location?> _lookupHubLocation(MetroPrayerHub hub) async {
+    final byCoords = await _repo.reverseGeocoder(
+      latitude: hub.latitude,
+      longitude: hub.longitude,
+    );
+    if (byCoords != null && byCoords.hasFixedPrayerTime) return byCoords;
+
+    for (final name in hub.searchNames) {
+      final found = await _repo.geocoder(
+        countryCode: 'IQ',
+        locationName: name,
+      );
+      if (found != null) return found;
+      final matches = await _repo.searchLocations(locationName: name);
+      for (final m in matches) {
+        if (m.countryCode.toUpperCase() == 'IQ') return m;
+      }
+      if (matches.isNotEmpty) return matches.first;
+    }
+    return byCoords;
   }
 
   Future<Location> _resolveMuslimLocation(LocationData data) async {
