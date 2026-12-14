@@ -18,7 +18,6 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        PrayerKeepAliveWorker.ensureScheduled(applicationContext)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, widgetChannelName)
             .setMethodCallHandler { call, result ->
                 when (call.method) {

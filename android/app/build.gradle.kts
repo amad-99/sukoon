@@ -60,6 +60,4 @@ dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
     // Offline prayer-time math so home widgets refill without opening Flutter.
     implementation("com.batoulapps.adhan:adhan:1.2.1")
-    // Periodic safety net that re-arms widget/mute alarms if an OEM drops them.
-    implementation("androidx.work:work-runtime-ktx:2.9.1")
 }

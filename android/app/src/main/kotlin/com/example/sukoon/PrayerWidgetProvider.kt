@@ -13,12 +13,10 @@ class PrayerWidgetProvider : AppWidgetProvider() {
         appWidgetIds: IntArray,
     ) {
         PrayerWidgetUpdater.updateAll(context)
-        PrayerKeepAliveWorker.ensureScheduled(context)
     }
 
     override fun onEnabled(context: Context) {
         PrayerWidgetUpdater.updateAll(context)
-        PrayerKeepAliveWorker.ensureScheduled(context)
     }
 
     override fun onDisabled(context: Context) {

@@ -15,12 +15,10 @@ class DailyPrayerWidgetProvider : AppWidgetProvider() {
         // Midnight / flip alarms live in PrayerWidgetUpdater; keep them armed
         // even when only the daily widget is installed.
         PrayerWidgetUpdater.updateAll(context)
-        PrayerKeepAliveWorker.ensureScheduled(context)
     }
 
     override fun onEnabled(context: Context) {
         PrayerWidgetUpdater.updateAll(context)
-        PrayerKeepAliveWorker.ensureScheduled(context)
     }
 
     override fun onDisabled(context: Context) {

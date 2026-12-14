@@ -26,14 +26,15 @@
 -keep class io.requery.android.** { *; }
 -keep class com.jetradarmobile.** { *; }
 
-# Home-screen prayer widget
--keep class com.example.sukoon.PrayerWidgetProvider { *; }
--keep class com.example.sukoon.PrayerWidgetUpdater { *; }
--keep class com.example.sukoon.PrayerWidgetStore { *; }
--keep class com.example.sukoon.PrayerScheduleExtender { *; }
--keep class com.example.sukoon.DailyPrayerWidgetProvider { *; }
--keep class com.example.sukoon.DailyPrayerWidgetUpdater { *; }
+# Keep all Sukoon native classes (widgets, mute, receivers, services).
+-keep class com.example.sukoon.** { *; }
 
 # Native Adhan calculator (widget self-refill)
 -keep class com.batoulapps.adhan.** { *; }
 -dontwarn com.batoulapps.adhan.**
+
+# shared_preferences_android JNI / DataStore (release minify)
+-keep class androidx.datastore.** { *; }
+-keepclassmembers class * {
+    @androidx.annotation.Keep *;
+}

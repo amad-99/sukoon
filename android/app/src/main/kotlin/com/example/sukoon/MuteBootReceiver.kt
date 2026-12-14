@@ -18,7 +18,6 @@ class MuteBootReceiver : BroadcastReceiver() {
             action == Intent.ACTION_TIME_CHANGED ||
             action == Intent.ACTION_TIMEZONE_CHANGED
         if (!ok) return
-        PrayerKeepAliveWorker.ensureScheduled(context)
         rearmMute(context)
         // Also revive home-screen prayer widgets after reboot / time change.
         try {
