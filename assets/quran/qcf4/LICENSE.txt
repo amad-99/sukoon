@@ -1,0 +1,8 @@
+QCF4 fonts — Madinah Mushaf 1441 AH
+Calligraphy: Uthman Taha
+Publisher: King Fahd Quran Complex (مجمع الملك فهد لطباعة المصحف الشريف)
+
+These fonts are bundled only for rendering the Quran in this app.
+
+Page layout JSON is derived from the public QCF4 dataset
+(MohamadHajjRabee/quran-qcf4), matching the KFGQPC V4 1441H print layout.

@@ -34,10 +34,26 @@ class QuranSurah {
 }
 
 class MushafWord {
-  const MushafWord({required this.verseKey, required this.text});
+  const MushafWord({
+    required this.verseKey,
+    required this.text,
+    this.glyph = '',
+    this.font = '',
+    this.type = 'word',
+    this.surah = 0,
+  });
 
   final String verseKey;
   final String text;
+  final String glyph;
+  final String font;
+  final String type;
+  final int surah;
+
+  bool get isEnd => type == 'end';
+  bool get isQuarter => type == 'quarter';
+  bool get isSurahHeader => type == 'surah_header';
+  bool get isBismillah => type == 'bismillah';
 }
 
 class MushafLine {
@@ -62,8 +78,13 @@ class MushafLine {
 }
 
 class MushafPage {
-  const MushafPage({required this.number, required this.lines});
+  const MushafPage({
+    required this.number,
+    required this.lines,
+    this.font = '',
+  });
 
   final int number;
+  final String font;
   final List<MushafLine> lines;
 }

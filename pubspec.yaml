@@ -59,6 +59,7 @@ flutter:
   assets:
     - assets/lottie/
     - assets/quran/
+    - assets/quran/qcf4/
   fonts:
     - family: Family
       fonts:

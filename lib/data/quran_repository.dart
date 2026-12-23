@@ -3,8 +3,9 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 
 import '../models/quran_models.dart';
+import 'qcf4_fonts.dart';
 
-/// Offline Madani Mushaf (Uthmani, 15 lines on standard pages).
+/// Offline Madani Mushaf using the KFGQPC V4 1441H print layout.
 class QuranRepository {
   QuranRepository._();
   static final QuranRepository instance = QuranRepository._();
@@ -23,6 +24,7 @@ class QuranRepository {
     if (_pages != null) return;
     final surahRaw = await rootBundle.loadString('assets/quran/surahs.json');
     final mushafRaw = await rootBundle.loadString('assets/quran/mushaf_pages.json');
+    final layoutRaw = await rootBundle.loadString('assets/quran/qcf4_pages.json');
     final surahList = jsonDecode(surahRaw) as List<dynamic>;
     _surahs = surahList
         .map((e) => QuranSurah.fromJson(e as Map<String, dynamic>))
@@ -32,33 +34,46 @@ class QuranRepository {
     _verses = (mushaf['verses'] as Map<String, dynamic>).map(
       (k, v) => MapEntry(k, v as String),
     );
-    _pages = (mushaf['pages'] as List<dynamic>).map((raw) {
+
+    final layout = jsonDecode(layoutRaw) as Map<String, dynamic>;
+    _pages = (layout['pages'] as List<dynamic>).map((raw) {
       final map = raw as Map<String, dynamic>;
       final lines = (map['l'] as List<dynamic>).map((lineRaw) {
-        final line = lineRaw as Map<String, dynamic>;
         final words = <MushafWord>[];
-        final rawWords = line['w'] as List<dynamic>?;
-        if (rawWords != null) {
-          for (final w in rawWords) {
-            final pair = w as List<dynamic>;
-            words.add(
-              MushafWord(
-                verseKey: pair[0] as String,
-                text: pair[1] as String,
-              ),
-            );
-          }
+        for (final item in lineRaw as List<dynamic>) {
+          final word = item as Map<String, dynamic>;
+          words.add(
+            MushafWord(
+              verseKey: word['k'] as String? ?? '',
+              text: word['t'] as String? ?? '',
+              glyph: word['c'] as String? ?? '',
+              font: word['f'] as String? ?? '',
+              type: word['y'] as String? ?? 'word',
+              surah: word['s'] as int? ?? 0,
+            ),
+          );
         }
         return MushafLine(
-          type: line['t'] as String,
-          text: line['x'] as String? ?? '',
-          surah: line['s'] as int?,
-          verseRange: line['r'] as String?,
+          type: _lineType(words),
+          text: words.map((w) => w.text).join(' '),
+          surah: words.isEmpty ? null : (words.first.surah == 0 ? null : words.first.surah),
           words: words,
         );
       }).toList();
-      return MushafPage(number: map['p'] as int, lines: lines);
+      return MushafPage(
+        number: map['p'] as int,
+        font: map['f'] as String? ?? '',
+        lines: lines,
+      );
     }).toList();
+
+    await Qcf4Fonts.ensure(Qcf4Fonts.qbsml);
+  }
+
+  static String _lineType(List<MushafWord> words) {
+    if (words.length == 1 && words.first.isSurahHeader) return 'h';
+    if (words.length == 1 && words.first.isBismillah) return 'b';
+    return 'a';
   }
 
   List<QuranSurah> get surahs => _surahs ?? const [];
