@@ -22,12 +22,31 @@ object PrayerWidgetUpdater {
     private const val REQUEST_FLIP = 7103
     private const val REQUEST_MIDNIGHT = 7104
     private const val REQUEST_SHOW = 7102
+    private const val REQUEST_HEARTBEAT = 7105
+    private const val REQUEST_FLIP_BASE = 7200
+    private const val FLIP_COUNT = 12
     private const val MINUTE_MS = 60_000L
+    const val ACTION_HEARTBEAT = "com.example.sukoon.GUARD_HEARTBEAT"
 
     fun updateAll(context: Context) {
         // Top up from lat/lng on-device so widgets outlive the Flutter-pushed horizon.
         PrayerScheduleExtender.ensureFresh(context)
+        refreshViews(context)
+        // Keep flip/midnight alarms as long as *any* Sukoon widget is on the home screen.
+        if (anyWidgetPresent(context)) {
+            scheduleAlarms(context)
+        } else {
+            cancelAlarms(context)
+        }
+        // Any wake-up is a chance to repair mute alarms an OEM may have dropped.
+        MutePlanner.catchUp(context)
+        MutePlanner.rearm(context)
+        PrayerGuardService.sync(context)
+        scheduleHeartbeat(context)
+    }
 
+    /** Redraw widgets only — used by the guard tick so we don't restart ourselves. */
+    fun refreshViews(context: Context) {
         val manager = AppWidgetManager.getInstance(context)
         val ids = manager.getAppWidgetIds(
             ComponentName(context, PrayerWidgetProvider::class.java),
@@ -36,14 +55,6 @@ object PrayerWidgetUpdater {
             updateAppWidget(context, manager, id)
         }
         DailyPrayerWidgetUpdater.updateAll(context)
-        // Keep flip/midnight alarms as long as *any* Sukoon widget is on the home screen.
-        if (anyWidgetPresent(context)) {
-            scheduleAlarms(context)
-        } else {
-            cancelAlarms(context)
-        }
-        // Any wake-up is a chance to repair mute alarms an OEM may have dropped.
-        MutePlanner.rearm(context)
     }
 
     fun anyWidgetPresent(context: Context): Boolean {
@@ -108,9 +119,22 @@ object PrayerWidgetUpdater {
                     R.id.widget_remaining_label,
                     PrayerWidgetStore.remainingLabel(context),
                 )
-                // Live seconds without per-second widget pushes (those break many launchers).
-                // Chronometer base MUST be elapsedRealtime, not wall-clock epoch ms.
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                // Never start a countdown at 0 — Chronometer would keep going negative
+                // if the next refresh is delayed by the launcher / OEM.
+                if (remainingMs <= 0L) {
+                    views.setChronometer(
+                        R.id.widget_remaining,
+                        SystemClock.elapsedRealtime(),
+                        null,
+                        false,
+                    )
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                        views.setChronometerCountDown(R.id.widget_remaining, false)
+                    }
+                    views.setTextViewText(R.id.widget_remaining, "00:00:00")
+                } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                    // Live seconds without per-second widget pushes (those break many launchers).
+                    // Chronometer base MUST be elapsedRealtime, not wall-clock epoch ms.
                     val base = SystemClock.elapsedRealtime() + remainingMs
                     views.setChronometerCountDown(R.id.widget_remaining, true)
                     views.setChronometer(R.id.widget_remaining, base, null, true)
@@ -153,15 +177,42 @@ object PrayerWidgetUpdater {
             next.timeMs - now <= 5 * MINUTE_MS -> 30_000L
             else -> 15 * MINUTE_MS
         }
-        setQuietExact(am, now + refreshIn, tickPending(context), "refresh")
+        // AlarmClock survives Doze / OEM idle better than setExactAndAllowWhileIdle.
+        setWake(context, am, now + refreshIn, tickPending(context), "refresh")
 
-        if (next != null) {
-            val flipAt = (next.timeMs + 1_000L).coerceAtLeast(now + 2_000L)
-            setWake(context, am, flipAt, flipPending(context), "flip:${next.name}")
+        // Arm the next several prayer flips so one dropped alarm cannot stall
+        // the widget for days.
+        val upcoming = PrayerWidgetStore.entries(context)
+            .filter { it.ms > now }
+            .take(FLIP_COUNT)
+        for (i in 0 until FLIP_COUNT) {
+            val pi = flipPendingAt(context, i)
+            am.cancel(pi)
+            if (i < upcoming.size) {
+                val flipAt = (upcoming[i].ms + 1_000L).coerceAtLeast(now + 2_000L)
+                setWake(context, am, flipAt, pi, "flip:${upcoming[i].name}")
+            }
         }
 
         // Always roll the daily list / next prayer when the calendar day changes.
         setWake(context, am, nextMidnightMs(now), midnightPending(context), "midnight")
+        scheduleHeartbeat(context)
+    }
+
+    fun scheduleHeartbeat(context: Context) {
+        if (!PrayerGuardService.shouldRun(context)) {
+            val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+            am.cancel(heartbeatPending(context))
+            return
+        }
+        val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        setWake(
+            context,
+            am,
+            System.currentTimeMillis() + 15 * MINUTE_MS,
+            heartbeatPending(context),
+            "heartbeat",
+        )
     }
 
     private fun nextMidnightMs(nowMs: Long): Long {
@@ -221,7 +272,13 @@ object PrayerWidgetUpdater {
         val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         am.cancel(tickPending(context))
         am.cancel(flipPending(context))
+        for (i in 0 until FLIP_COUNT) {
+            am.cancel(flipPendingAt(context, i))
+        }
         am.cancel(midnightPending(context))
+        if (!MutePlanner.isEnabled(context)) {
+            am.cancel(heartbeatPending(context))
+        }
     }
 
     fun cancelTick(context: Context) = cancelAlarms(context)
@@ -244,6 +301,21 @@ object PrayerWidgetUpdater {
     private fun flipPending(context: Context): PendingIntent {
         val intent = Intent(context, PrayerWidgetProvider::class.java).setAction(ACTION_TICK)
         return PendingIntent.getBroadcast(context, REQUEST_FLIP, intent, pendingFlags())
+    }
+
+    private fun flipPendingAt(context: Context, index: Int): PendingIntent {
+        val intent = Intent(context, PrayerWidgetProvider::class.java).setAction(ACTION_TICK)
+        return PendingIntent.getBroadcast(
+            context,
+            REQUEST_FLIP_BASE + index,
+            intent,
+            pendingFlags(),
+        )
+    }
+
+    private fun heartbeatPending(context: Context): PendingIntent {
+        val intent = Intent(context, PrayerGuardReceiver::class.java).setAction(ACTION_HEARTBEAT)
+        return PendingIntent.getBroadcast(context, REQUEST_HEARTBEAT, intent, pendingFlags())
     }
 
     private fun midnightPending(context: Context): PendingIntent {

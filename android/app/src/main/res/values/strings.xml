@@ -8,4 +8,8 @@
     <string name="widget_daily_title">Today\'s prayer times</string>
     <string name="widget_daily_label">Sukoon · Daily</string>
     <string name="widget_daily_description">Shows all prayer times for today</string>
+    <string name="guard_channel_name">Prayer schedule</string>
+    <string name="guard_channel_desc">Keeps the widget and prayer mute working when the app is closed</string>
+    <string name="guard_notification_title">Sukoon</string>
+    <string name="guard_notification_text">Prayer times and mute stay active</string>
 </resources>

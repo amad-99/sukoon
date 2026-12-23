@@ -57,6 +57,52 @@ object MutePlanner {
             .commit()
     }
 
+    fun isEnabled(context: Context): Boolean {
+        val cfg = config(context) ?: return false
+        return cfg.enabled
+    }
+
+    /**
+     * If an ENTER/EXIT alarm was dropped, apply or restore mute from the
+     * stored prayer schedule so the phone still silences at Adhan.
+     */
+    fun catchUp(context: Context) {
+        try {
+            val cfg = config(context) ?: return
+            val prefs = context.getSharedPreferences(MuteAlarmReceiver.PREFS, Context.MODE_PRIVATE)
+            val muted = prefs.getBoolean(MuteAlarmReceiver.KEY_MUTED, false)
+            if (!cfg.enabled) {
+                if (muted) restoreNow(context, prefs)
+                return
+            }
+            val now = System.currentTimeMillis()
+            val active = buildWindows(context, cfg, now).firstOrNull { w ->
+                val start = (w["startMs"] as Number).toLong()
+                val end = (w["endMs"] as Number).toLong()
+                now >= start && now < end
+            }
+            if (active != null) {
+                val mode = active["mode"] as? String ?: cfg.mode
+                val end = (active["endMs"] as Number).toLong()
+                MuteAlarmReceiver.applyAndRemember(context, mode)
+                MuteKeeperService.start(context, mode, end)
+            } else if (muted) {
+                restoreNow(context, prefs)
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "catchUp failed: ${e.message}", e)
+        }
+    }
+
+    private fun restoreNow(context: Context, prefs: android.content.SharedPreferences) {
+        MuteKeeperService.stop(context)
+        if (prefs.getBoolean(MuteAlarmReceiver.KEY_MUTED, false)) {
+            val audio = context.getSystemService(Context.AUDIO_SERVICE) as android.media.AudioManager
+            val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
+            MuteAlarmReceiver.restore(audio, nm, prefs)
+        }
+    }
+
     private fun config(context: Context): Config? {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         if (!prefs.contains(KEY_ENABLED)) return null
@@ -92,7 +138,12 @@ object MutePlanner {
             val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             val lastAt = prefs.getLong(KEY_LAST_PLAN_AT, 0L)
             val unchanged = toJson(windows) == storedPlanJson(context)
-            if (!force && unchanged && now - lastAt in 0 until REARM_INTERVAL_MS) return true
+            // Always re-set alarms when forced (OEM may have dropped them).
+            // Unforced ticks skip only when the plan is identical and recent.
+            if (!force && unchanged && now - lastAt in 0 until REARM_INTERVAL_MS) {
+                MutePlanner.catchUp(context)
+                return true
+            }
 
             MuteScheduler.schedule(context, windows)
             prefs.edit().putLong(KEY_LAST_PLAN_AT, now).apply()

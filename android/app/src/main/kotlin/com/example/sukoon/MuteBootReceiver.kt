@@ -25,6 +25,7 @@ class MuteBootReceiver : BroadcastReceiver() {
         } catch (e: Exception) {
             Log.e(MuteAlarmReceiver.TAG, "widget refresh after boot failed: ${e.message}")
         }
+        PrayerGuardService.sync(context)
     }
 
     private fun rearmMute(context: Context) {

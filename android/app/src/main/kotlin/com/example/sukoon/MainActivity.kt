@@ -18,6 +18,7 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        PrayerGuardService.sync(applicationContext)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, widgetChannelName)
             .setMethodCallHandler { call, result ->
                 when (call.method) {
@@ -48,11 +49,13 @@ class MainActivity : FlutterActivity() {
                         if (!planned) {
                             MuteScheduler.schedule(applicationContext, windows)
                         }
+                        PrayerGuardService.sync(applicationContext)
                         result.success(null)
                     }
                     "cancelMuteWindows" -> {
                         MutePlanner.disable(applicationContext)
                         MuteScheduler.cancelAll(applicationContext)
+                        PrayerGuardService.sync(applicationContext)
                         result.success(null)
                     }
                     "applyMuteNow" -> {

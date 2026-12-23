@@ -25,6 +25,7 @@ class DailyPrayerWidgetProvider : AppWidgetProvider() {
         if (!PrayerWidgetUpdater.anyWidgetPresent(context)) {
             PrayerWidgetUpdater.cancelAlarms(context)
         }
+        PrayerGuardService.sync(context)
     }
 
     override fun onReceive(context: Context, intent: Intent) {
