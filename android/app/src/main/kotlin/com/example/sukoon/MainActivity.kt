@@ -16,9 +16,22 @@ class MainActivity : FlutterActivity() {
     private val channelName = "sukoon/mute_native"
     private val widgetChannelName = "sukoon/widget_native"
 
+    override fun onStart() {
+        super.onStart()
+        // The app is open, so the background guard notification is not needed.
+        AppVisibility.inForeground = true
+        PrayerGuardService.stop(applicationContext)
+    }
+
+    override fun onStop() {
+        AppVisibility.inForeground = false
+        // Keep widgets and mute alive after the user leaves the app.
+        PrayerGuardService.sync(applicationContext)
+        super.onStop()
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        PrayerGuardService.sync(applicationContext)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, widgetChannelName)
             .setMethodCallHandler { call, result ->
                 when (call.method) {

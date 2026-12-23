@@ -11,5 +11,7 @@
     <string name="guard_channel_name">Prayer schedule</string>
     <string name="guard_channel_desc">Keeps the widget and prayer mute working when the app is closed</string>
     <string name="guard_notification_title">Sukoon</string>
-    <string name="guard_notification_text">Prayer times and mute stay active</string>
+    <string name="guard_notification_text_widgets">Keeping prayer widgets up to date</string>
+    <string name="guard_notification_text_mute">Keeping prayer mute ready</string>
+    <string name="guard_notification_text_both">Keeping widgets and prayer mute ready</string>
 </resources>

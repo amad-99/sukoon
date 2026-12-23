@@ -41,7 +41,7 @@ class PrayerGuardService : Service() {
             stopSelfSafely()
             return START_NOT_STICKY
         }
-        if (!shouldRun(this)) {
+        if (!shouldRun(this) || AppVisibility.inForeground) {
             stopSelfSafely()
             return START_NOT_STICKY
         }
@@ -64,7 +64,7 @@ class PrayerGuardService : Service() {
     }
 
     private fun tickOnce() {
-        if (!shouldRun(this)) {
+        if (!shouldRun(this) || AppVisibility.inForeground) {
             stopSelfSafely()
             return
         }
@@ -93,26 +93,27 @@ class PrayerGuardService : Service() {
             packageManager.getLaunchIntentForPackage(packageName),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-        val notification: Notification =
+        val text = guardText()
+        val builder =
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 Notification.Builder(this, CHANNEL_ID)
-                    .setContentTitle(getString(R.string.guard_notification_title))
-                    .setContentText(getString(R.string.guard_notification_text))
-                    .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
-                    .setContentIntent(openApp)
-                    .setOngoing(true)
-                    .setOnlyAlertOnce(true)
-                    .build()
             } else {
                 @Suppress("DEPRECATION")
                 Notification.Builder(this)
-                    .setContentTitle(getString(R.string.guard_notification_title))
-                    .setContentText(getString(R.string.guard_notification_text))
-                    .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
-                    .setContentIntent(openApp)
-                    .setOngoing(true)
-                    .build()
             }
+        builder
+            .setContentTitle(getString(R.string.guard_notification_title))
+            .setContentText(text)
+            .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+            .setContentIntent(openApp)
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setShowWhen(false)
+            .setPriority(Notification.PRIORITY_MIN)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            builder.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_DEFERRED)
+        }
+        val notification = builder.build()
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             startForeground(
@@ -125,23 +126,36 @@ class PrayerGuardService : Service() {
         }
     }
 
+    private fun guardText(): String {
+        val widgets = PrayerWidgetUpdater.anyWidgetPresent(this)
+        val mute = MutePlanner.isEnabled(this)
+        return when {
+            widgets && mute -> getString(R.string.guard_notification_text_both)
+            mute -> getString(R.string.guard_notification_text_mute)
+            else -> getString(R.string.guard_notification_text_widgets)
+        }
+    }
+
     private fun ensureChannel() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val channel = NotificationChannel(
             CHANNEL_ID,
             getString(R.string.guard_channel_name),
-            NotificationManager.IMPORTANCE_LOW,
+            NotificationManager.IMPORTANCE_MIN,
         ).apply {
             description = getString(R.string.guard_channel_desc)
             setShowBadge(false)
+            setSound(null, null)
+            enableVibration(false)
         }
         nm.createNotificationChannel(channel)
     }
 
     companion object {
         private const val TAG = "SukoonGuard"
-        private const val CHANNEL_ID = "sukoon_prayer_guard"
+        // New id so Android picks up IMPORTANCE_MIN; old channel stays unused.
+        private const val CHANNEL_ID = "sukoon_prayer_guard_quiet"
         private const val NOTIF_ID = 71002
         private const val TICK_MS = 30_000L
         const val ACTION_START = "com.example.sukoon.GUARD_START"
@@ -153,6 +167,11 @@ class PrayerGuardService : Service() {
         }
 
         fun sync(context: Context) {
+            // While the app is open, keep the status bar clear.
+            if (AppVisibility.inForeground) {
+                stop(context)
+                return
+            }
             if (shouldRun(context)) start(context) else stop(context)
         }
 
