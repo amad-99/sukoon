@@ -7,9 +7,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../data/quran_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/quran_models.dart';
-import '../../theme/app_colors.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/constants.dart';
+
+const _paper = Color(0xFFF7F3E8);
+const _ink = Color(0xFF1A1A1A);
+const _muted = Color(0xFF6E6A62);
+const _bannerInk = Color(0xFF2C2C2C);
 
 /// Madani Mushaf reader: swipe pages, 15 lines, tap a verse to copy.
 class MushafReaderScreen extends StatefulWidget {
@@ -57,27 +61,15 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final repo = QuranRepository.instance;
-    final surah = repo.surahForPage(_page);
 
     return Scaffold(
+      backgroundColor: _paper,
       appBar: AppBar(
-        title: Text(surah?.arabic ?? l10n.quran),
-        flexibleSpace: Container(
-          decoration: BoxDecoration(gradient: AppColors.heroGradient),
-        ),
-        actions: [
-          Center(
-            child: Padding(
-              padding: const EdgeInsetsDirectional.only(end: 16),
-              child: Text(
-                l10n.quranPageJuz(_page, repo.juzForPage(_page)),
-                style: TextStyle(color: AppColors.onPrimary),
-              ),
-            ),
-          ),
-        ],
+        backgroundColor: _paper,
+        foregroundColor: _ink,
+        elevation: 0,
+        scrolledUnderElevation: 0,
       ),
       body: PageView.builder(
         controller: _controller,
@@ -89,10 +81,13 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
           _savePage(_page);
         },
         itemBuilder: (context, index) {
+          final pageNumber = index + 1;
+          final surah = repo.surahForPage(pageNumber);
           return _MushafPageView(
-            page: repo.page(index + 1),
+            page: repo.page(pageNumber),
+            surahName: surah?.arabic ?? '',
+            juz: repo.juzForPage(pageNumber),
             onCopyVerse: _copyVerse,
-            hint: l10n.quranCopyHint,
           );
         },
       ),
@@ -103,13 +98,15 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
 class _MushafPageView extends StatefulWidget {
   const _MushafPageView({
     required this.page,
+    required this.surahName,
+    required this.juz,
     required this.onCopyVerse,
-    required this.hint,
   });
 
   final MushafPage page;
+  final String surahName;
+  final int juz;
   final ValueChanged<String> onCopyVerse;
-  final String hint;
 
   @override
   State<_MushafPageView> createState() => _MushafPageViewState();
@@ -119,7 +116,6 @@ class _MushafPageViewState extends State<_MushafPageView> {
   @override
   void initState() {
     super.initState();
-    // Remeasure once the Arabic font is ready so every line keeps the same size.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) setState(() {});
     });
@@ -128,65 +124,91 @@ class _MushafPageViewState extends State<_MushafPageView> {
   @override
   Widget build(BuildContext context) {
     final page = widget.page;
-    final onCopyVerse = widget.onCopyVerse;
-    final hint = widget.hint;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(10, 10, 10, 12),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.96),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.secondary.withValues(alpha: 0.8)),
-        ),
+    final openingPage = page.lines.length < 15;
+
+    return ColoredBox(
+      color: _paper,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
-              child: Text(
-                hint,
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: AppColors.onSurfaceMuted,
+              padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
+              child: Row(
+                textDirection: TextDirection.ltr,
+                children: [
+                  Text(
+                    widget.surahName.isEmpty ? '' : 'سورة ${widget.surahName}',
+                    textDirection: TextDirection.rtl,
+                    style: const TextStyle(
+                      fontFamily: AppTheme.quranFontFamily,
+                      fontSize: 15,
+                      color: _muted,
                     ),
+                  ),
+                  const Spacer(),
+                  Text(
+                    'الجزء ${_arabicIndic(widget.juz)}',
+                    textDirection: TextDirection.rtl,
+                    style: const TextStyle(
+                      fontFamily: AppTheme.quranFontFamily,
+                      fontSize: 15,
+                      color: _muted,
+                    ),
+                  ),
+                ],
               ),
             ),
             Expanded(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(10, 0, 10, 8),
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    final fontSize = _pageFontSize(
-                      page: page,
-                      maxWidth: constraints.maxWidth,
-                      maxHeight: constraints.maxHeight,
-                    );
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final fontSize = _pageFontSize(
+                    page: page,
+                    maxWidth: constraints.maxWidth,
+                    maxHeight: constraints.maxHeight,
+                    openingPage: openingPage,
+                  );
+                  final lines = [
+                    for (var i = 0; i < page.lines.length; i++)
+                      _MushafLineView(
+                        line: page.lines[i],
+                        fontSize: fontSize,
+                        maxWidth: constraints.maxWidth,
+                        centerLine: _centerLine(page, i),
+                        onCopyVerse: widget.onCopyVerse,
+                      ),
+                  ];
+
+                  if (openingPage) {
                     return Column(
                       children: [
-                        for (final line in page.lines)
-                          Expanded(
-                            child: _MushafLineView(
-                              line: line,
-                              fontSize: fontSize,
-                              maxWidth: constraints.maxWidth,
-                              onCopyVerse: onCopyVerse,
-                            ),
-                          ),
-                        // Keep a 15-line page rhythm even when a page has fewer lines.
-                        for (var i = page.lines.length; i < 15; i++)
-                          const Expanded(child: SizedBox.shrink()),
+                        const Spacer(flex: 1),
+                        for (final line in lines)
+                          SizedBox(height: fontSize * 1.85, child: line),
+                        const Spacer(flex: 3),
                       ],
                     );
-                  },
-                ),
+                  }
+
+                  return Column(
+                    children: [
+                      for (final line in lines) Expanded(child: line),
+                      for (var i = page.lines.length; i < 15; i++)
+                        const Expanded(child: SizedBox.shrink()),
+                    ],
+                  );
+                },
               ),
             ),
             Padding(
-              padding: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.only(top: 4, bottom: 4),
               child: Text(
-                '${page.number}',
-                style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                      color: AppColors.onSurfaceMuted,
-                      fontWeight: FontWeight.w700,
-                    ),
+                _arabicIndic(page.number),
+                style: const TextStyle(
+                  fontFamily: AppTheme.quranFontFamily,
+                  fontSize: 14,
+                  color: _muted,
+                ),
               ),
             ),
           ],
@@ -196,21 +218,44 @@ class _MushafPageViewState extends State<_MushafPageView> {
   }
 }
 
-const _wordGap = 3.0;
-const _markerScale = 0.92;
-const _markerGapScale = 0.12;
+const _wordGap = 2.4;
+const _markerScale = 1.02;
+const _markerGapScale = 0.10;
 
-/// One size for the whole page, chosen so the longest line still fits.
+bool _centerLine(MushafPage page, int index) {
+  if (page.number == 1) return true;
+  final line = page.lines[index];
+  if (!line.isAyah) return true;
+  final next = index + 1 < page.lines.length ? page.lines[index + 1] : null;
+  if (next != null && next.isHeader) return true;
+  if (index == page.lines.length - 1) {
+    final lastKey = line.words.isEmpty ? null : line.words.last.verseKey;
+    if (lastKey != null) {
+      final parts = lastKey.split(':');
+      final surah = int.tryParse(parts[0]);
+      final ayah = int.tryParse(parts[1]);
+      QuranSurah? info;
+      for (final surahInfo in QuranRepository.instance.surahs) {
+        if (surahInfo.number == surah) info = surahInfo;
+      }
+      if (info != null && ayah == info.ayahCount) return true;
+    }
+  }
+  return false;
+}
+
 double _pageFontSize({
   required MushafPage page,
   required double maxWidth,
   required double maxHeight,
+  required bool openingPage,
 }) {
-  final usableWidth = math.max(0.0, maxWidth - 4);
-  final maxByHeight = (maxHeight / 15) / 1.28;
-  var hi = math.min(24.0, maxByHeight);
-  var lo = 8.0;
-  if (hi < lo) return math.max(9.0, hi);
+  final usableWidth = math.max(0.0, maxWidth - 2);
+  final slots = openingPage ? page.lines.length.clamp(1, 15) : 15;
+  final maxByHeight = (maxHeight / slots) / (openingPage ? 1.85 : 1.42);
+  var hi = math.min(openingPage ? 30.0 : 26.0, maxByHeight);
+  var lo = 10.0;
+  if (hi < lo) return math.max(11.0, hi);
 
   bool fits(double size) {
     for (final line in page.lines) {
@@ -233,54 +278,25 @@ double _pageFontSize({
 
 double _lineWidth(MushafLine line, double fontSize) {
   if (line.isHeader || line.isBasmala) {
-    final painter = TextPainter(
-      text: TextSpan(
-        text: line.text,
-        style: TextStyle(
-          fontFamily: AppTheme.adhkarArabicFontFamily,
-          fontSize: fontSize,
-          fontWeight: line.isHeader ? FontWeight.w700 : FontWeight.w400,
-          height: 1.15,
-        ),
-      ),
-      textDirection: TextDirection.rtl,
-      maxLines: 1,
-    )..layout();
-    return painter.width + (line.isHeader ? 20 : 0);
+    return _textWidth(line.text, fontSize) + (line.isHeader ? 28 : 0);
   }
 
-  final style = TextStyle(
-    fontFamily: AppTheme.adhkarArabicFontFamily,
-    fontSize: fontSize,
-    height: 1.15,
-  );
   var width = 0.0;
   for (final word in line.words) {
-    final (text, number) = _splitVerseNumber(word.text);
-    if (text.isNotEmpty) {
-      width += (TextPainter(
-        text: TextSpan(text: text, style: style),
-        textDirection: TextDirection.rtl,
-        maxLines: 1,
-      )..layout())
-          .width;
-    }
-    width += _wordGap;
-    if (number != null) {
-      if (text.isNotEmpty) width += fontSize * _markerGapScale;
-      width += fontSize * _markerScale;
-    }
+    width += _wordWidth(word.text, fontSize);
   }
   return width;
 }
 
-/// Splits a trailing ayah number off a mushaf word.
 (String, String?) _splitVerseNumber(String raw) {
   final match = RegExp(r'^(.*?)[\s\u00A0]*([٠-٩]+)$').firstMatch(raw.trim());
   if (match == null) return (raw, null);
-  final word = match.group(1)!.trim();
-  final number = match.group(2)!;
-  return (word, number);
+  return (match.group(1)!.trim(), match.group(2)!);
+}
+
+String _arabicIndic(int value) {
+  const digits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+  return value.toString().split('').map((d) => digits[int.parse(d)]).join();
 }
 
 class _MushafLineView extends StatelessWidget {
@@ -288,40 +304,20 @@ class _MushafLineView extends StatelessWidget {
     required this.line,
     required this.fontSize,
     required this.maxWidth,
+    required this.centerLine,
     required this.onCopyVerse,
   });
 
   final MushafLine line;
   final double fontSize;
   final double maxWidth;
+  final bool centerLine;
   final ValueChanged<String> onCopyVerse;
 
   @override
   Widget build(BuildContext context) {
     if (line.isHeader) {
-      return Center(
-        child: Container(
-          width: double.infinity,
-          margin: const EdgeInsets.symmetric(vertical: 2, horizontal: 8),
-          padding: const EdgeInsets.symmetric(vertical: 2),
-          decoration: BoxDecoration(
-            color: AppColors.secondary.withValues(alpha: 0.45),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Text(
-            line.text,
-            textAlign: TextAlign.center,
-            textDirection: TextDirection.rtl,
-            style: TextStyle(
-              fontFamily: AppTheme.adhkarArabicFontFamily,
-              fontSize: fontSize,
-              fontWeight: FontWeight.w700,
-              height: 1.15,
-              color: AppColors.primary,
-            ),
-          ),
-        ),
-      );
+      return _SurahBanner(title: line.text, fontSize: fontSize);
     }
 
     if (line.isBasmala) {
@@ -331,37 +327,43 @@ class _MushafLineView extends StatelessWidget {
           textAlign: TextAlign.center,
           textDirection: TextDirection.rtl,
           style: TextStyle(
-            fontFamily: AppTheme.adhkarArabicFontFamily,
+            fontFamily: AppTheme.quranFontFamily,
             fontSize: fontSize,
-            height: 1.15,
-            color: AppColors.onSurface,
+            height: 1.2,
+            color: _ink,
           ),
         ),
       );
     }
 
-    final justified = _justifyAyahLine(
-      line: line,
-      fontSize: fontSize,
-      maxWidth: maxWidth,
-    );
+    final natural = _lineWidth(line, fontSize);
+    final justified = centerLine || natural < maxWidth * 0.62
+        ? _JustifiedLine(
+            words: [for (final word in line.words) word.text],
+            fillWidth: false,
+          )
+        : _justifyAyahLine(
+            line: line,
+            fontSize: fontSize,
+            maxWidth: maxWidth,
+          );
 
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Align(
-        alignment: justified.fillWidth ? Alignment.center : Alignment.centerRight,
+        alignment: justified.fillWidth ? Alignment.center : Alignment.center,
         child: Row(
           mainAxisSize: justified.fillWidth ? MainAxisSize.max : MainAxisSize.min,
           mainAxisAlignment: justified.fillWidth
               ? MainAxisAlignment.spaceBetween
-              : MainAxisAlignment.start,
+              : MainAxisAlignment.center,
           children: [
             for (var i = 0; i < line.words.length; i++)
               GestureDetector(
                 onTap: () => onCopyVerse(line.words[i].verseKey),
                 onLongPress: () => onCopyVerse(line.words[i].verseKey),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 1.5),
+                  padding: const EdgeInsets.symmetric(horizontal: 1.2),
                   child: _AyahWord(
                     text: justified.words[i],
                     fontSize: fontSize,
@@ -375,6 +377,79 @@ class _MushafLineView extends StatelessWidget {
   }
 }
 
+class _SurahBanner extends StatelessWidget {
+  const _SurahBanner({required this.title, required this.fontSize});
+
+  final String title;
+  final double fontSize;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
+      child: CustomPaint(
+        painter: const _SurahBannerPainter(),
+        child: SizedBox(
+          width: double.infinity,
+          height: math.max(34.0, fontSize * 1.7),
+          child: Center(
+            child: Text(
+              title,
+              textAlign: TextAlign.center,
+              textDirection: TextDirection.rtl,
+              style: TextStyle(
+                fontFamily: AppTheme.quranFontFamily,
+                fontSize: fontSize * 0.92,
+                color: _bannerInk,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SurahBannerPainter extends CustomPainter {
+  const _SurahBannerPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final outer = RRect.fromRectAndRadius(
+      Offset.zero & size,
+      const Radius.circular(3),
+    );
+    final stroke = Paint()
+      ..color = _bannerInk
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.4;
+    canvas.drawRRect(outer, stroke);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(3, 3, size.width - 6, size.height - 6),
+        const Radius.circular(2),
+      ),
+      stroke..strokeWidth = 0.8,
+    );
+
+    final ornament = Paint()
+      ..color = _bannerInk
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1;
+    for (final dx in [18.0, size.width - 18.0]) {
+      canvas.drawCircle(Offset(dx, size.height / 2), 7.5, ornament);
+      canvas.drawCircle(Offset(dx, size.height / 2), 3.2, ornament);
+    }
+
+    final fill = Paint()..color = _bannerInk.withValues(alpha: 0.08);
+    canvas.drawRect(Rect.fromLTWH(0, 0, 32, size.height), fill);
+    canvas.drawRect(Rect.fromLTWH(size.width - 32, 0, 32, size.height), fill);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
 class _JustifiedLine {
   const _JustifiedLine({required this.words, required this.fillWidth});
 
@@ -382,7 +457,6 @@ class _JustifiedLine {
   final bool fillWidth;
 }
 
-/// Stretch a full mushaf line with kashida so the font size stays the same.
 _JustifiedLine _justifyAyahLine({
   required MushafLine line,
   required double fontSize,
@@ -390,9 +464,8 @@ _JustifiedLine _justifyAyahLine({
 }) {
   final words = [for (final word in line.words) word.text];
   final natural = _lineWidth(line, fontSize);
-  // Short ending lines stay at their natural width, as in a printed mushaf.
-  if (natural < maxWidth * 0.78 || natural >= maxWidth - 0.5) {
-    return _JustifiedLine(words: words, fillWidth: false);
+  if (natural >= maxWidth - 0.5) {
+    return _JustifiedLine(words: words, fillWidth: true);
   }
 
   final stretched = [...words];
@@ -407,12 +480,12 @@ _JustifiedLine _justifyAyahLine({
   var added = 0;
   var attempts = 0;
   final usedOnWord = <int, int>{};
-  const maxKashida = 40;
-  const maxPerWord = 4;
+  const maxKashida = 48;
+  const maxPerWord = 5;
   while (width < maxWidth - 1 &&
       stretchable.isNotEmpty &&
       added < maxKashida &&
-      attempts < 80) {
+      attempts < 96) {
     attempts++;
     final wordIndex = stretchable[cursor % stretchable.length];
     cursor++;
@@ -445,9 +518,7 @@ _JustifiedLine _justifyAyahLine({
 double _wordWidth(String raw, double fontSize) {
   final (text, number) = _splitVerseNumber(raw);
   var width = 0.0;
-  if (text.isNotEmpty) {
-    width += _textWidth(text, fontSize);
-  }
+  if (text.isNotEmpty) width += _textWidth(text, fontSize);
   width += _wordGap;
   if (number != null) {
     if (text.isNotEmpty) width += fontSize * _markerGapScale;
@@ -461,9 +532,9 @@ double _textWidth(String text, double fontSize) {
     text: TextSpan(
       text: text,
       style: TextStyle(
-        fontFamily: AppTheme.adhkarArabicFontFamily,
+        fontFamily: AppTheme.quranFontFamily,
         fontSize: fontSize,
-        height: 1.15,
+        height: 1.2,
       ),
     ),
     textDirection: TextDirection.rtl,
@@ -472,7 +543,6 @@ double _textWidth(String text, double fontSize) {
       .width;
 }
 
-/// Insertion points after a connecting letter, skipping vowel marks.
 List<int> _kashidaInsertIndexes(String word) {
   final indexes = <int>[];
   final units = word.codeUnits;
@@ -511,20 +581,20 @@ bool _isCombiningMark(int code) {
 
 bool _connectsToNext(int code) {
   const rightJoining = {
-    0x0621, // ء
-    0x0622, // آ
-    0x0623, // أ
-    0x0624, // ؤ
-    0x0625, // إ
-    0x0627, // ا
-    0x0629, // ة
-    0x062F, // د
-    0x0630, // ذ
-    0x0631, // ر
-    0x0632, // ز
-    0x0648, // و
-    0x0649, // ى
-    0x0671, // ٱ
+    0x0621,
+    0x0622,
+    0x0623,
+    0x0624,
+    0x0625,
+    0x0627,
+    0x0629,
+    0x062F,
+    0x0630,
+    0x0631,
+    0x0632,
+    0x0648,
+    0x0649,
+    0x0671,
     0x0672,
     0x0673,
     0x0675,
@@ -557,10 +627,10 @@ class _AyahWord extends StatelessWidget {
           Text(
             word,
             style: TextStyle(
-              fontFamily: AppTheme.adhkarArabicFontFamily,
+              fontFamily: AppTheme.quranFontFamily,
               fontSize: fontSize,
-              height: 1.15,
-              color: AppColors.onSurface,
+              height: 1.2,
+              color: _ink,
             ),
           ),
         if (number != null) ...[
@@ -580,25 +650,21 @@ class _AyahMarker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final digitSize = size * (number.length > 2 ? 0.34 : number.length > 1 ? 0.40 : 0.46);
+    final digitSize = size * (number.length > 2 ? 0.32 : number.length > 1 ? 0.38 : 0.44);
     return SizedBox(
       width: size,
       height: size,
       child: CustomPaint(
-        painter: _AyahMarkerPainter(
-          ring: AppColors.deep,
-          inner: AppColors.primary.withValues(alpha: 0.7),
-        ),
+        painter: const _AyahMarkerPainter(),
         child: Center(
           child: Text(
             number,
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontFamily: AppTheme.adhkarArabicFontFamily,
+              fontFamily: AppTheme.quranFontFamily,
               fontSize: digitSize,
               height: 1,
-              fontWeight: FontWeight.w700,
-              color: AppColors.onSurface,
+              color: _ink,
             ),
           ),
         ),
@@ -608,36 +674,29 @@ class _AyahMarker extends StatelessWidget {
 }
 
 class _AyahMarkerPainter extends CustomPainter {
-  const _AyahMarkerPainter({required this.ring, required this.inner});
-
-  final Color ring;
-  final Color inner;
+  const _AyahMarkerPainter();
 
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
     final radius = size.shortestSide / 2;
-    canvas.drawCircle(center, radius, Paint()..color = const Color(0xFFFFFDF8));
-    canvas.drawCircle(
-      center,
-      radius - 0.7,
-      Paint()
-        ..color = ring
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.25,
-    );
-    canvas.drawCircle(
-      center,
-      radius - 2.5,
-      Paint()
-        ..color = inner
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 0.8,
-    );
+    final stroke = Paint()
+      ..color = const Color(0xFF5C5C5C)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.05;
+
+    canvas.drawCircle(center, radius - 0.6, Paint()..color = _paper);
+    for (var i = 0; i < 12; i++) {
+      final angle = (i / 12) * math.pi * 2;
+      final petal = Offset(
+        center.dx + math.cos(angle) * (radius - 1.7),
+        center.dy + math.sin(angle) * (radius - 1.7),
+      );
+      canvas.drawCircle(petal, radius * 0.16, stroke);
+    }
+    canvas.drawCircle(center, radius - 2.6, stroke);
   }
 
   @override
-  bool shouldRepaint(covariant _AyahMarkerPainter oldDelegate) {
-    return ring != oldDelegate.ring || inner != oldDelegate.inner;
-  }
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
