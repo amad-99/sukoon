@@ -8,6 +8,7 @@ import '../../l10n/app_localizations.dart';
 import '../../models/quran_models.dart';
 import '../../providers/settings_provider.dart';
 import '../../theme/app_colors.dart';
+import '../../theme/app_theme.dart';
 import '../../utils/constants.dart';
 import 'mushaf_reader_screen.dart';
 
@@ -237,12 +238,21 @@ class _SearchResults extends StatelessWidget {
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(height: 4),
-                  Text(
-                    hit.subtitle,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    textDirection: TextDirection.rtl,
-                    style: TextStyle(color: AppColors.onSurfaceMuted),
+                  SizedBox(
+                    width: double.infinity,
+                    child: Text(
+                      hit.subtitle,
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.right,
+                      textDirection: TextDirection.rtl,
+                      style: TextStyle(
+                        fontFamily: AppTheme.adhkarArabicFontFamily,
+                        fontSize: 20,
+                        height: 1.7,
+                        color: AppColors.onSurfaceMuted,
+                      ),
+                    ),
                   ),
                   const SizedBox(height: 4),
                   Text(

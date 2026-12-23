@@ -16,14 +16,14 @@ import '../../theme/app_theme.dart';
 import '../../utils/constants.dart';
 
 const _paper = Color(0xFFF7F3E8);
+const _ink = Color(0xFF1A1A1A);
 
 Color _readableTheme(Color color) {
   if (color.computeLuminance() <= 0.42) return color;
   return Color.lerp(color, AppColors.ink, 0.5)!;
 }
 
-Color get _verseColor => _readableTheme(AppColors.primary);
-Color get _metaColor => _readableTheme(AppColors.deep);
+Color get _themeColor => _readableTheme(AppColors.primary);
 Color get _highlightColor => AppColors.secondary.withValues(alpha: 0.72);
 
 /// Madani Mushaf reader using the KFGQPC V4 1441H print layout.
@@ -113,7 +113,7 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
       backgroundColor: _paper,
       appBar: AppBar(
         backgroundColor: _paper,
-        foregroundColor: _verseColor,
+        foregroundColor: _themeColor,
         elevation: 0,
         scrolledUnderElevation: 0,
         actions: [
@@ -121,7 +121,7 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
             onPressed: _toggleBookmark,
             icon: Icon(
               bookmarked ? Icons.bookmark : Icons.bookmark_border,
-              color: _verseColor,
+              color: _themeColor,
             ),
           ),
         ],
@@ -247,7 +247,7 @@ class _MushafPageBody extends StatelessWidget {
                     style: TextStyle(
                       fontFamily: AppTheme.quranFontFamily,
                       fontSize: 15,
-                      color: _verseColor,
+                      color: _themeColor,
                     ),
                   ),
                   const Spacer(),
@@ -257,7 +257,7 @@ class _MushafPageBody extends StatelessWidget {
                     style: TextStyle(
                       fontFamily: AppTheme.quranFontFamily,
                       fontSize: 15,
-                      color: _metaColor,
+                      color: _themeColor,
                     ),
                   ),
                 ],
@@ -313,7 +313,7 @@ class _MushafPageBody extends StatelessWidget {
                 style: TextStyle(
                   fontFamily: AppTheme.quranFontFamily,
                   fontSize: 14,
-                  color: _metaColor,
+                  color: _themeColor,
                 ),
               ),
             ),
@@ -435,7 +435,7 @@ class _MushafLineView extends StatelessWidget {
             fontSize: fontSize * 1.05,
             height: 1,
             letterSpacing: 0,
-            color: _verseColor,
+            color: _ink,
           ),
         ),
       );
@@ -468,7 +468,7 @@ class _MushafLineView extends StatelessWidget {
                 fontSize: fontSize,
                 height: 1,
                 letterSpacing: 0,
-                color: _verseColor,
+                color: word.isEnd ? _themeColor : _ink,
               ),
             ),
           ),
@@ -520,7 +520,7 @@ class _SurahHeaderGlyph extends StatelessWidget {
           fontSize: size,
           height: 1,
           letterSpacing: 0,
-          color: _verseColor,
+          color: _themeColor,
         ),
       ),
     );
