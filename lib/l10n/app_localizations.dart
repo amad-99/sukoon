@@ -112,6 +112,48 @@ abstract class AppLocalizations {
   /// **'Home'**
   String get home;
 
+  /// No description provided for @quran.
+  ///
+  /// In en, this message translates to:
+  /// **'Quran'**
+  String get quran;
+
+  /// No description provided for @quranLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the Quran.'**
+  String get quranLoadError;
+
+  /// No description provided for @quranContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue reading · page {page}'**
+  String quranContinue(int page);
+
+  /// No description provided for @quranAyahCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} ayahs'**
+  String quranAyahCount(int count);
+
+  /// No description provided for @quranPageJuz.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page} · Juz {juz}'**
+  String quranPageJuz(int page, int juz);
+
+  /// No description provided for @quranCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied {verse}'**
+  String quranCopied(String verse);
+
+  /// No description provided for @quranCopyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap any verse to copy it'**
+  String get quranCopyHint;
+
   /// No description provided for @adhkar.
   ///
   /// In en, this message translates to:

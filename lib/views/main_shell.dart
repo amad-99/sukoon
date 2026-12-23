@@ -5,9 +5,10 @@ import '../theme/app_colors.dart';
 import 'adhkar/adhkar_screen.dart';
 import 'home/home_screen.dart';
 import 'qibla/qibla_screen.dart';
+import 'quran/quran_screen.dart';
 import 'settings/settings_screen.dart';
 
-/// Bottom navigation host for Home, Adhkar, Qibla, and Settings.
+/// Bottom navigation host for Home, Quran, Adhkar, Qibla, and Settings.
 class MainShell extends StatefulWidget {
   const MainShell({super.key});
 
@@ -20,6 +21,7 @@ class _MainShellState extends State<MainShell> {
 
   static const _pages = [
     HomeScreen(),
+    QuranScreen(),
     AdhkarScreen(),
     QiblaScreen(),
     SettingsScreen(),
@@ -43,6 +45,11 @@ class _MainShellState extends State<MainShell> {
               icon: const Icon(Icons.home_outlined),
               selectedIcon: const Icon(Icons.home),
               label: l10n.home,
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.menu_book_outlined),
+              selectedIcon: const Icon(Icons.menu_book),
+              label: l10n.quran,
             ),
             NavigationDestination(
               icon: const Icon(Icons.auto_stories_outlined),

@@ -15,6 +15,35 @@ class AppLocalizationsKu extends AppLocalizations {
   String get home => 'سەرەکی';
 
   @override
+  String get quran => 'قورئان';
+
+  @override
+  String get quranLoadError => 'نەتوانرا قورئان بار بکرێت.';
+
+  @override
+  String quranContinue(int page) {
+    return 'بەردەوامبوون · لاپەڕە $page';
+  }
+
+  @override
+  String quranAyahCount(int count) {
+    return '$count ئایەت';
+  }
+
+  @override
+  String quranPageJuz(int page, int juz) {
+    return 'لاپەڕە $page · جوزئی $juz';
+  }
+
+  @override
+  String quranCopied(String verse) {
+    return '$verse لەبەرگیرایەوە';
+  }
+
+  @override
+  String get quranCopyHint => 'دەست بنێ بە هەر ئایەتێک بۆ لەبەرگرتنەوە';
+
+  @override
   String get adhkar => 'زیکرەکان';
 
   @override

@@ -15,6 +15,35 @@ class AppLocalizationsAr extends AppLocalizations {
   String get home => 'الرئيسية';
 
   @override
+  String get quran => 'القرآن';
+
+  @override
+  String get quranLoadError => 'تعذر تحميل القرآن.';
+
+  @override
+  String quranContinue(int page) {
+    return 'متابعة القراءة · صفحة $page';
+  }
+
+  @override
+  String quranAyahCount(int count) {
+    return '$count آيات';
+  }
+
+  @override
+  String quranPageJuz(int page, int juz) {
+    return 'صفحة $page · جزء $juz';
+  }
+
+  @override
+  String quranCopied(String verse) {
+    return 'تم نسخ $verse';
+  }
+
+  @override
+  String get quranCopyHint => 'اضغط على أي آية لنسخها';
+
+  @override
   String get adhkar => 'الأذكار';
 
   @override

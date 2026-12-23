@@ -58,6 +58,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/lottie/
+    - assets/quran/
   fonts:
     - family: Family
       fonts:

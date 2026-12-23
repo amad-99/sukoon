@@ -2,6 +2,34 @@
   "@@locale": "en",
   "appName": "Sukoon",
   "home": "Home",
+  "quran": "Quran",
+  "quranLoadError": "Could not load the Quran.",
+  "quranContinue": "Continue reading · page {page}",
+  "@quranContinue": {
+    "placeholders": {
+      "page": { "type": "int" }
+    }
+  },
+  "quranAyahCount": "{count} ayahs",
+  "@quranAyahCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "quranPageJuz": "Page {page} · Juz {juz}",
+  "@quranPageJuz": {
+    "placeholders": {
+      "page": { "type": "int" },
+      "juz": { "type": "int" }
+    }
+  },
+  "quranCopied": "Copied {verse}",
+  "@quranCopied": {
+    "placeholders": {
+      "verse": { "type": "String" }
+    }
+  },
+  "quranCopyHint": "Tap any verse to copy it",
   "adhkar": "Adhkar",
   "qibla": "Qibla",
   "settings": "Settings",

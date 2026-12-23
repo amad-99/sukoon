@@ -15,6 +15,35 @@ class AppLocalizationsEn extends AppLocalizations {
   String get home => 'Home';
 
   @override
+  String get quran => 'Quran';
+
+  @override
+  String get quranLoadError => 'Could not load the Quran.';
+
+  @override
+  String quranContinue(int page) {
+    return 'Continue reading · page $page';
+  }
+
+  @override
+  String quranAyahCount(int count) {
+    return '$count ayahs';
+  }
+
+  @override
+  String quranPageJuz(int page, int juz) {
+    return 'Page $page · Juz $juz';
+  }
+
+  @override
+  String quranCopied(String verse) {
+    return 'Copied $verse';
+  }
+
+  @override
+  String get quranCopyHint => 'Tap any verse to copy it';
+
+  @override
   String get adhkar => 'Adhkar';
 
   @override
