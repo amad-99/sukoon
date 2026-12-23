@@ -44,6 +44,36 @@ class AppLocalizationsKu extends AppLocalizations {
   String get quranCopyHint => 'دەست بنێ بە هەر ئایەتێک بۆ لەبەرگرتنەوە';
 
   @override
+  String get quranSearchHint => 'گەڕان بۆ سورەت، ئایەت، یان لاپەڕە';
+
+  @override
+  String get quranSearchEmpty => 'هیچ ئایەتێک نەدۆزرایەوە.';
+
+  @override
+  String get quranBookmarks => 'نیشانەکان';
+
+  @override
+  String get quranBookmarkEmpty => 'نیشانەی بەتاڵ';
+
+  @override
+  String quranBookmarkSaved(int page) {
+    return 'نیشانە پاشەکەوت کرا · لاپەڕە $page';
+  }
+
+  @override
+  String get quranBookmarkRemoved => 'نیشانە سڕایەوە';
+
+  @override
+  String quranBookmarkReplaced(int page) {
+    return 'کۆنترین نیشانە گۆڕدرا · لاپەڕە $page';
+  }
+
+  @override
+  String quranSearchPage(int page) {
+    return 'لاپەڕە $page';
+  }
+
+  @override
   String get adhkar => 'زیکرەکان';
 
   @override

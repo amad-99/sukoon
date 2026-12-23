@@ -88,3 +88,17 @@ class MushafPage {
   final String font;
   final List<MushafLine> lines;
 }
+
+class QuranSearchHit {
+  const QuranSearchHit({
+    required this.page,
+    required this.title,
+    required this.subtitle,
+    this.verseKey,
+  });
+
+  final int page;
+  final String title;
+  final String subtitle;
+  final String? verseKey;
+}

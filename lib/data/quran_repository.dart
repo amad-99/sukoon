@@ -13,6 +13,8 @@ class QuranRepository {
   List<QuranSurah>? _surahs;
   List<MushafPage>? _pages;
   Map<String, String>? _verses;
+  Map<String, int>? _versePages;
+  Map<String, String>? _normalizedVerses;
 
   static const juzStartPages = <int>[
     1, 22, 42, 62, 82, 102, 121, 142, 162, 182,
@@ -33,6 +35,9 @@ class QuranRepository {
     final mushaf = jsonDecode(mushafRaw) as Map<String, dynamic>;
     _verses = (mushaf['verses'] as Map<String, dynamic>).map(
       (k, v) => MapEntry(k, v as String),
+    );
+    _normalizedVerses = _verses!.map(
+      (k, v) => MapEntry(k, normalizeArabic(v)),
     );
 
     final layout = jsonDecode(layoutRaw) as Map<String, dynamic>;
@@ -67,6 +72,17 @@ class QuranRepository {
       );
     }).toList();
 
+    final versePages = <String, int>{};
+    for (final page in _pages!) {
+      for (final line in page.lines) {
+        for (final word in line.words) {
+          if (word.verseKey.isEmpty) continue;
+          versePages.putIfAbsent(word.verseKey, () => page.number);
+        }
+      }
+    }
+    _versePages = versePages;
+
     await Qcf4Fonts.ensure(Qcf4Fonts.qbsml);
   }
 
@@ -82,6 +98,131 @@ class QuranRepository {
   MushafPage page(int number) => pages[number.clamp(1, 604) - 1];
 
   String? verseText(String key) => _verses?[key];
+
+  int? pageForVerse(String key) => _versePages?[key];
+
+  List<QuranSearchHit> search(String raw, {String languageCode = 'en'}) {
+    final query = raw.trim();
+    if (query.isEmpty) return const [];
+
+    final hits = <QuranSearchHit>[];
+    final seen = <String>{};
+
+    void addHit(QuranSearchHit hit) {
+      final id = '${hit.page}|${hit.verseKey ?? hit.title}';
+      if (seen.add(id)) hits.add(hit);
+    }
+
+    final pageNumber = int.tryParse(_westernDigits(query));
+    if (pageNumber != null && pageNumber >= 1 && pageNumber <= 604) {
+      final surah = surahForPage(pageNumber);
+      addHit(
+        QuranSearchHit(
+          page: pageNumber,
+          title: surah?.nameFor(languageCode) ?? '',
+          subtitle: '$pageNumber',
+        ),
+      );
+    }
+
+    final keyMatch = RegExp(r'^(\d{1,3})\s*[:：]\s*(\d{1,3})$').firstMatch(
+      _westernDigits(query),
+    );
+    if (keyMatch != null) {
+      final key = '${int.parse(keyMatch.group(1)!)}:${int.parse(keyMatch.group(2)!)}';
+      final page = pageForVerse(key);
+      final text = verseText(key);
+      if (page != null && text != null) {
+        addHit(
+          QuranSearchHit(
+            page: page,
+            title: key,
+            subtitle: text,
+            verseKey: key,
+          ),
+        );
+      }
+    }
+
+    final normalizedQuery = normalizeArabic(query).toLowerCase();
+    for (final surah in surahs) {
+      final names = [
+        surah.arabic,
+        surah.english,
+        surah.kurdish,
+        '${surah.number}',
+      ];
+      if (names.any((name) => normalizeArabic(name).toLowerCase().contains(normalizedQuery))) {
+        addHit(
+          QuranSearchHit(
+            page: surah.page,
+            title: surah.nameFor(languageCode),
+            subtitle: surah.arabic,
+          ),
+        );
+      }
+    }
+
+    if (normalizedQuery.length >= 2) {
+      for (final entry in (_normalizedVerses ?? const <String, String>{}).entries) {
+        if (!entry.value.contains(normalizedQuery) &&
+            !entry.key.contains(query)) {
+          continue;
+        }
+        final page = pageForVerse(entry.key);
+        final text = verseText(entry.key);
+        if (page == null || text == null) continue;
+        addHit(
+          QuranSearchHit(
+            page: page,
+            title: entry.key,
+            subtitle: text,
+            verseKey: entry.key,
+          ),
+        );
+        if (hits.length >= 40) break;
+      }
+    }
+
+    return hits.take(40).toList();
+  }
+
+  static String normalizeArabic(String input) {
+    final buffer = StringBuffer();
+    for (final rune in input.runes) {
+      if ((rune >= 0x064B && rune <= 0x065F) ||
+          rune == 0x0670 ||
+          (rune >= 0x06D6 && rune <= 0x06ED) ||
+          rune == 0x0640) {
+        continue;
+      }
+      var char = String.fromCharCode(rune);
+      if ('أإآٱ'.contains(char)) char = 'ا';
+      if (char == 'ة') char = 'ه';
+      if (char == 'ى') char = 'ي';
+      buffer.write(char);
+    }
+    return buffer.toString();
+  }
+
+  static String _westernDigits(String input) {
+    const eastern = '٠١٢٣٤٥٦٧٨٩';
+    const persian = '۰۱۲۳۴۵۶۷۸۹';
+    final buffer = StringBuffer();
+    for (final rune in input.runes) {
+      final char = String.fromCharCode(rune);
+      final e = eastern.indexOf(char);
+      final p = persian.indexOf(char);
+      if (e >= 0) {
+        buffer.write(e);
+      } else if (p >= 0) {
+        buffer.write(p);
+      } else {
+        buffer.write(char);
+      }
+    }
+    return buffer.toString();
+  }
 
   int juzForPage(int page) {
     var juz = 1;

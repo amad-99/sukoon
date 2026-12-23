@@ -30,6 +30,29 @@
     }
   },
   "quranCopyHint": "Tap any verse to copy it",
+  "quranSearchHint": "Search surah, verse, or page",
+  "quranSearchEmpty": "No verses found.",
+  "quranBookmarks": "Bookmarks",
+  "quranBookmarkEmpty": "Empty bookmark",
+  "quranBookmarkSaved": "Bookmark saved · page {page}",
+  "@quranBookmarkSaved": {
+    "placeholders": {
+      "page": { "type": "int" }
+    }
+  },
+  "quranBookmarkRemoved": "Bookmark removed",
+  "quranBookmarkReplaced": "Oldest bookmark replaced · page {page}",
+  "@quranBookmarkReplaced": {
+    "placeholders": {
+      "page": { "type": "int" }
+    }
+  },
+  "quranSearchPage": "Page {page}",
+  "@quranSearchPage": {
+    "placeholders": {
+      "page": { "type": "int" }
+    }
+  },
   "adhkar": "Adhkar",
   "qibla": "Qibla",
   "settings": "Settings",

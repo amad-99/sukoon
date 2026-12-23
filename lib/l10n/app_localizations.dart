@@ -154,6 +154,54 @@ abstract class AppLocalizations {
   /// **'Tap any verse to copy it'**
   String get quranCopyHint;
 
+  /// No description provided for @quranSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search surah, verse, or page'**
+  String get quranSearchHint;
+
+  /// No description provided for @quranSearchEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No verses found.'**
+  String get quranSearchEmpty;
+
+  /// No description provided for @quranBookmarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmarks'**
+  String get quranBookmarks;
+
+  /// No description provided for @quranBookmarkEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty bookmark'**
+  String get quranBookmarkEmpty;
+
+  /// No description provided for @quranBookmarkSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmark saved · page {page}'**
+  String quranBookmarkSaved(int page);
+
+  /// No description provided for @quranBookmarkRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmark removed'**
+  String get quranBookmarkRemoved;
+
+  /// No description provided for @quranBookmarkReplaced.
+  ///
+  /// In en, this message translates to:
+  /// **'Oldest bookmark replaced · page {page}'**
+  String quranBookmarkReplaced(int page);
+
+  /// No description provided for @quranSearchPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page}'**
+  String quranSearchPage(int page);
+
   /// No description provided for @adhkar.
   ///
   /// In en, this message translates to:

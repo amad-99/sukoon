@@ -2,18 +2,29 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../data/qcf4_fonts.dart';
+import '../../data/quran_bookmarks.dart';
 import '../../data/quran_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/quran_models.dart';
+import '../../providers/settings_provider.dart';
+import '../../theme/app_colors.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/constants.dart';
 
 const _paper = Color(0xFFF7F3E8);
-const _ink = Color(0xFF1A1A1A);
-const _muted = Color(0xFF6E6A62);
+
+Color _readableTheme(Color color) {
+  if (color.computeLuminance() <= 0.42) return color;
+  return Color.lerp(color, AppColors.ink, 0.5)!;
+}
+
+Color get _verseColor => _readableTheme(AppColors.primary);
+Color get _metaColor => _readableTheme(AppColors.deep);
+Color get _highlightColor => AppColors.secondary.withValues(alpha: 0.72);
 
 /// Madani Mushaf reader using the KFGQPC V4 1441H print layout.
 class MushafReaderScreen extends StatefulWidget {
@@ -28,6 +39,8 @@ class MushafReaderScreen extends StatefulWidget {
 class _MushafReaderScreenState extends State<MushafReaderScreen> {
   late final PageController _controller;
   late int _page;
+  String? _highlightedVerse;
+  List<int> _bookmarks = const [];
 
   @override
   void initState() {
@@ -36,6 +49,7 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
     _controller = PageController(initialPage: _page - 1);
     _savePage(_page);
     _preloadAround(_page);
+    _loadBookmarks();
   }
 
   @override
@@ -47,6 +61,12 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
   Future<void> _savePage(int page) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setInt(AppConstants.prefLastQuranPage, page);
+  }
+
+  Future<void> _loadBookmarks() async {
+    final pages = await QuranBookmarks.load();
+    if (!mounted) return;
+    setState(() => _bookmarks = pages);
   }
 
   void _preloadAround(int page) {
@@ -61,6 +81,7 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
     if (verseKey.isEmpty) return;
     final text = QuranRepository.instance.verseText(verseKey);
     if (text == null || text.isEmpty) return;
+    setState(() => _highlightedVerse = verseKey);
     await Clipboard.setData(ClipboardData(text: '$text [$verseKey]'));
     if (!mounted) return;
     final l10n = AppLocalizations.of(context);
@@ -69,17 +90,41 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
     );
   }
 
+  Future<void> _toggleBookmark() async {
+    final result = await QuranBookmarks.toggle(_page);
+    if (!mounted) return;
+    setState(() => _bookmarks = result.pages);
+    final l10n = AppLocalizations.of(context);
+    final message = switch (result.action) {
+      'removed' => l10n.quranBookmarkRemoved,
+      'replaced' => l10n.quranBookmarkReplaced(_page),
+      _ => l10n.quranBookmarkSaved(_page),
+    };
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+  }
+
   @override
   Widget build(BuildContext context) {
+    context.watch<SettingsProvider>();
     final repo = QuranRepository.instance;
+    final bookmarked = _bookmarks.contains(_page);
 
     return Scaffold(
       backgroundColor: _paper,
       appBar: AppBar(
         backgroundColor: _paper,
-        foregroundColor: _ink,
+        foregroundColor: _verseColor,
         elevation: 0,
         scrolledUnderElevation: 0,
+        actions: [
+          IconButton(
+            onPressed: _toggleBookmark,
+            icon: Icon(
+              bookmarked ? Icons.bookmark : Icons.bookmark_border,
+              color: _verseColor,
+            ),
+          ),
+        ],
       ),
       body: PageView.builder(
         controller: _controller,
@@ -87,7 +132,10 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
         reverse: Directionality.of(context) == TextDirection.ltr,
         itemCount: 604,
         onPageChanged: (i) {
-          setState(() => _page = i + 1);
+          setState(() {
+            _page = i + 1;
+            _highlightedVerse = null;
+          });
           _savePage(_page);
           _preloadAround(_page);
         },
@@ -98,6 +146,7 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
             page: repo.page(pageNumber),
             surahName: surah?.arabic ?? '',
             juz: repo.juzForPage(pageNumber),
+            highlightedVerse: _highlightedVerse,
             onCopyVerse: _copyVerse,
           );
         },
@@ -111,12 +160,14 @@ class _MushafPageView extends StatefulWidget {
     required this.page,
     required this.surahName,
     required this.juz,
+    required this.highlightedVerse,
     required this.onCopyVerse,
   });
 
   final MushafPage page;
   final String surahName;
   final int juz;
+  final String? highlightedVerse;
   final ValueChanged<String> onCopyVerse;
 
   @override
@@ -152,6 +203,7 @@ class _MushafPageViewState extends State<_MushafPageView> {
           page: widget.page,
           surahName: widget.surahName,
           juz: widget.juz,
+          highlightedVerse: widget.highlightedVerse,
           onCopyVerse: widget.onCopyVerse,
         );
       },
@@ -164,12 +216,14 @@ class _MushafPageBody extends StatelessWidget {
     required this.page,
     required this.surahName,
     required this.juz,
+    required this.highlightedVerse,
     required this.onCopyVerse,
   });
 
   final MushafPage page;
   final String surahName;
   final int juz;
+  final String? highlightedVerse;
   final ValueChanged<String> onCopyVerse;
 
   @override
@@ -190,20 +244,20 @@ class _MushafPageBody extends StatelessWidget {
                   Text(
                     surahName.isEmpty ? '' : 'سورة $surahName',
                     textDirection: TextDirection.rtl,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: AppTheme.quranFontFamily,
                       fontSize: 15,
-                      color: _muted,
+                      color: _verseColor,
                     ),
                   ),
                   const Spacer(),
                   Text(
                     'الجزء ${_arabicIndic(juz)}',
                     textDirection: TextDirection.rtl,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: AppTheme.quranFontFamily,
                       fontSize: 15,
-                      color: _muted,
+                      color: _metaColor,
                     ),
                   ),
                 ],
@@ -228,6 +282,7 @@ class _MushafPageBody extends StatelessWidget {
                         maxHeight: openingPage
                             ? fontSize * 1.9
                             : constraints.maxHeight / 15,
+                        highlightedVerse: highlightedVerse,
                         onCopyVerse: onCopyVerse,
                       ),
                   ];
@@ -255,10 +310,10 @@ class _MushafPageBody extends StatelessWidget {
               padding: const EdgeInsets.only(top: 4, bottom: 4),
               child: Text(
                 _arabicIndic(page.number),
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: AppTheme.quranFontFamily,
                   fontSize: 14,
-                  color: _muted,
+                  color: _metaColor,
                 ),
               ),
             ),
@@ -346,6 +401,7 @@ class _MushafLineView extends StatelessWidget {
     required this.fontSize,
     required this.maxWidth,
     required this.maxHeight,
+    required this.highlightedVerse,
     required this.onCopyVerse,
   });
 
@@ -354,6 +410,7 @@ class _MushafLineView extends StatelessWidget {
   final double fontSize;
   final double maxWidth;
   final double maxHeight;
+  final String? highlightedVerse;
   final ValueChanged<String> onCopyVerse;
 
   @override
@@ -378,7 +435,7 @@ class _MushafLineView extends StatelessWidget {
             fontSize: fontSize * 1.05,
             height: 1,
             letterSpacing: 0,
-            color: _ink,
+            color: _verseColor,
           ),
         ),
       );
@@ -397,16 +454,22 @@ class _MushafLineView extends StatelessWidget {
           behavior: HitTestBehavior.opaque,
           onTap: () => onCopyVerse(word.verseKey),
           onLongPress: () => onCopyVerse(word.verseKey),
-          child: Text(
-            word.glyph,
-            textDirection: TextDirection.rtl,
-            textScaler: TextScaler.noScaling,
-            style: TextStyle(
-              fontFamily: word.font,
-              fontSize: fontSize,
-              height: 1,
-              letterSpacing: 0,
-              color: _ink,
+          child: ColoredBox(
+            color: highlightedVerse != null &&
+                    highlightedVerse == word.verseKey
+                ? _highlightColor
+                : Colors.transparent,
+            child: Text(
+              word.glyph,
+              textDirection: TextDirection.rtl,
+              textScaler: TextScaler.noScaling,
+              style: TextStyle(
+                fontFamily: word.font,
+                fontSize: fontSize,
+                height: 1,
+                letterSpacing: 0,
+                color: _verseColor,
+              ),
             ),
           ),
         ),
@@ -457,7 +520,7 @@ class _SurahHeaderGlyph extends StatelessWidget {
           fontSize: size,
           height: 1,
           letterSpacing: 0,
-          color: _ink,
+          color: _verseColor,
         ),
       ),
     );

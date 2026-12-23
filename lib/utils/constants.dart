@@ -39,6 +39,7 @@ class AppConstants {
   // Legacy keys (migrated once into [prefAdhkarReminderSlots]).
   static const String prefAdhkarRemindersPerDay = 'adhkar_reminders_per_day';
   static const String prefLastQuranPage = 'last_quran_page';
+  static const String prefQuranBookmarks = 'quran_bookmarks';
   static const String prefAdhkarRemindMorning = 'adhkar_remind_morning';
   static const String prefAdhkarRemindEvening = 'adhkar_remind_evening';
   static const String prefAdhkarRemindAfterPrayer = 'adhkar_remind_after_prayer';

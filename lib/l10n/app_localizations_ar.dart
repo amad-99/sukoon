@@ -44,6 +44,36 @@ class AppLocalizationsAr extends AppLocalizations {
   String get quranCopyHint => 'اضغط على أي آية لنسخها';
 
   @override
+  String get quranSearchHint => 'ابحث عن سورة أو آية أو صفحة';
+
+  @override
+  String get quranSearchEmpty => 'لم يتم العثور على آيات.';
+
+  @override
+  String get quranBookmarks => 'العلامات';
+
+  @override
+  String get quranBookmarkEmpty => 'علامة فارغة';
+
+  @override
+  String quranBookmarkSaved(int page) {
+    return 'تم حفظ العلامة · صفحة $page';
+  }
+
+  @override
+  String get quranBookmarkRemoved => 'تم حذف العلامة';
+
+  @override
+  String quranBookmarkReplaced(int page) {
+    return 'تم استبدال أقدم علامة · صفحة $page';
+  }
+
+  @override
+  String quranSearchPage(int page) {
+    return 'صفحة $page';
+  }
+
+  @override
   String get adhkar => 'الأذكار';
 
   @override

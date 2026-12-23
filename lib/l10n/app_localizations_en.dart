@@ -44,6 +44,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quranCopyHint => 'Tap any verse to copy it';
 
   @override
+  String get quranSearchHint => 'Search surah, verse, or page';
+
+  @override
+  String get quranSearchEmpty => 'No verses found.';
+
+  @override
+  String get quranBookmarks => 'Bookmarks';
+
+  @override
+  String get quranBookmarkEmpty => 'Empty bookmark';
+
+  @override
+  String quranBookmarkSaved(int page) {
+    return 'Bookmark saved · page $page';
+  }
+
+  @override
+  String get quranBookmarkRemoved => 'Bookmark removed';
+
+  @override
+  String quranBookmarkReplaced(int page) {
+    return 'Oldest bookmark replaced · page $page';
+  }
+
+  @override
+  String quranSearchPage(int page) {
+    return 'Page $page';
+  }
+
+  @override
   String get adhkar => 'Adhkar';
 
   @override
