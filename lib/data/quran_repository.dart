@@ -25,15 +25,14 @@ class QuranRepository {
   Future<void> ensureLoaded() async {
     if (_pages != null) return;
     final surahRaw = await rootBundle.loadString('assets/quran/surahs.json');
-    final mushafRaw = await rootBundle.loadString('assets/quran/mushaf_pages.json');
+    final versesRaw = await rootBundle.loadString('assets/quran/verses.json');
     final layoutRaw = await rootBundle.loadString('assets/quran/qcf4_pages.json');
     final surahList = jsonDecode(surahRaw) as List<dynamic>;
     _surahs = surahList
         .map((e) => QuranSurah.fromJson(e as Map<String, dynamic>))
         .toList();
 
-    final mushaf = jsonDecode(mushafRaw) as Map<String, dynamic>;
-    _verses = (mushaf['verses'] as Map<String, dynamic>).map(
+    _verses = (jsonDecode(versesRaw) as Map<String, dynamic>).map(
       (k, v) => MapEntry(k, v as String),
     );
     _normalizedVerses = _verses!.map(
@@ -54,7 +53,7 @@ class QuranRepository {
               glyph: word['c'] as String? ?? '',
               font: word['f'] as String? ?? '',
               type: word['y'] as String? ?? 'word',
-              surah: word['s'] as int? ?? 0,
+              surah: (word['s'] as num?)?.toInt() ?? 0,
             ),
           );
         }

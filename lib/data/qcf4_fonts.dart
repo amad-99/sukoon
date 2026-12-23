@@ -1,4 +1,4 @@
-import 'package:flutter/services.dart';
+import 'woff2/woff_loader.dart';
 
 /// Loads KFGQPC QCF4 (Madani 1441H) page fonts on demand.
 class Qcf4Fonts {
@@ -11,8 +11,8 @@ class Qcf4Fonts {
   static bool isLoaded(String family) => _loaded.contains(family);
 
   static String assetFor(String family) {
-    if (family == qbsml) return 'assets/quran/qcf4/QCF4_QBSML.ttf';
-    return 'assets/quran/qcf4/${family}_W.ttf';
+    if (family == qbsml) return 'assets/quran/qcf4/QCF4_QBSML.woff2';
+    return 'assets/quran/qcf4/${family}_W.woff2';
   }
 
   static Future<void> ensure(String family) {
@@ -20,9 +20,14 @@ class Qcf4Fonts {
       return Future<void>.value();
     }
     return _pending.putIfAbsent(family, () async {
-      final loader = FontLoader(family);
-      loader.addFont(rootBundle.load(assetFor(family)));
-      await loader.load();
+      final loaded = await loadWoffFontFromAsset(
+        fontFamily: family,
+        assetPath: assetFor(family),
+      );
+      if (!loaded) {
+        _pending.remove(family);
+        throw StateError('Could not load Quran font $family');
+      }
       _loaded.add(family);
       _pending.remove(family);
     });

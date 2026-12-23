@@ -10,7 +10,7 @@ import 'package:sqlite3_flutter_libs/sqlite3_flutter_libs.dart';
 
 part 'muslim_db.g.dart';
 
-final _dbVersion = 4;
+final _dbVersion = 5;
 
 @DriftDatabase()
 class MuslimDb extends _$MuslimDb {

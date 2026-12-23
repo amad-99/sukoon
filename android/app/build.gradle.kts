@@ -31,6 +31,18 @@ android {
         }
     }
 
+    packaging {
+        jniLibs {
+            // Compress .so files in the APK so the download is smaller.
+            useLegacyPackaging = true
+            excludes += listOf(
+                "**/armeabi-v7a/**",
+                "**/x86/**",
+                "**/x86_64/**",
+            )
+        }
+    }
+
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.

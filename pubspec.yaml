@@ -28,6 +28,8 @@ dependencies:
   timezone: ^0.10.1
   flutter_timezone: ^5.1.1
   hijri: ^3.0.1
+  # Pure Dart Brotli so QCF4 WOFF2 fonts decode on Android.
+  brotli: ^1.1.0
 
 dev_dependencies:
   flutter_test:
@@ -68,7 +70,3 @@ flutter:
     - family: ScheherazadeNew
       fonts:
         - asset: assets/fonts/ScheherazadeNew-Regular.ttf
-    # Madani mushaf Uthmani script.
-    - family: UthmanicHafs
-      fonts:
-        - asset: assets/fonts/UthmanicHafs.ttf
