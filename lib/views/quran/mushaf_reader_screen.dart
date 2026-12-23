@@ -166,6 +166,7 @@ class _MushafPageViewState extends State<_MushafPageView> {
                             child: _MushafLineView(
                               line: line,
                               fontSize: fontSize,
+                              maxWidth: constraints.maxWidth,
                               onCopyVerse: onCopyVerse,
                             ),
                           ),
@@ -286,11 +287,13 @@ class _MushafLineView extends StatelessWidget {
   const _MushafLineView({
     required this.line,
     required this.fontSize,
+    required this.maxWidth,
     required this.onCopyVerse,
   });
 
   final MushafLine line;
   final double fontSize;
+  final double maxWidth;
   final ValueChanged<String> onCopyVerse;
 
   @override
@@ -337,20 +340,30 @@ class _MushafLineView extends StatelessWidget {
       );
     }
 
+    final justified = _justifyAyahLine(
+      line: line,
+      fontSize: fontSize,
+      maxWidth: maxWidth,
+    );
+
     return Directionality(
       textDirection: TextDirection.rtl,
-      child: Center(
+      child: Align(
+        alignment: justified.fillWidth ? Alignment.center : Alignment.centerRight,
         child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: justified.fillWidth ? MainAxisSize.max : MainAxisSize.min,
+          mainAxisAlignment: justified.fillWidth
+              ? MainAxisAlignment.spaceBetween
+              : MainAxisAlignment.start,
           children: [
-            for (final word in line.words)
+            for (var i = 0; i < line.words.length; i++)
               GestureDetector(
-                onTap: () => onCopyVerse(word.verseKey),
-                onLongPress: () => onCopyVerse(word.verseKey),
+                onTap: () => onCopyVerse(line.words[i].verseKey),
+                onLongPress: () => onCopyVerse(line.words[i].verseKey),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 1.5),
                   child: _AyahWord(
-                    text: word.text,
+                    text: justified.words[i],
                     fontSize: fontSize,
                   ),
                 ),
@@ -360,6 +373,171 @@ class _MushafLineView extends StatelessWidget {
       ),
     );
   }
+}
+
+class _JustifiedLine {
+  const _JustifiedLine({required this.words, required this.fillWidth});
+
+  final List<String> words;
+  final bool fillWidth;
+}
+
+/// Stretch a full mushaf line with kashida so the font size stays the same.
+_JustifiedLine _justifyAyahLine({
+  required MushafLine line,
+  required double fontSize,
+  required double maxWidth,
+}) {
+  final words = [for (final word in line.words) word.text];
+  final natural = _lineWidth(line, fontSize);
+  // Short ending lines stay at their natural width, as in a printed mushaf.
+  if (natural < maxWidth * 0.78 || natural >= maxWidth - 0.5) {
+    return _JustifiedLine(words: words, fillWidth: false);
+  }
+
+  final stretched = [...words];
+  final stretchable = <int>[];
+  for (var i = 0; i < stretched.length; i++) {
+    final (text, _) = _splitVerseNumber(stretched[i]);
+    if (_kashidaInsertIndexes(text).isNotEmpty) stretchable.add(i);
+  }
+
+  var width = natural;
+  var cursor = 0;
+  var added = 0;
+  var attempts = 0;
+  final usedOnWord = <int, int>{};
+  const maxKashida = 40;
+  const maxPerWord = 4;
+  while (width < maxWidth - 1 &&
+      stretchable.isNotEmpty &&
+      added < maxKashida &&
+      attempts < 80) {
+    attempts++;
+    final wordIndex = stretchable[cursor % stretchable.length];
+    cursor++;
+    if ((usedOnWord[wordIndex] ?? 0) >= maxPerWord) {
+      if (stretchable.every((i) => (usedOnWord[i] ?? 0) >= maxPerWord)) break;
+      continue;
+    }
+    final (text, number) = _splitVerseNumber(stretched[wordIndex]);
+    final indexes = _kashidaInsertIndexes(text);
+    if (indexes.isEmpty) continue;
+    final insertAt = indexes[(usedOnWord[wordIndex] ?? 0) % indexes.length];
+    final nextText = '${text.substring(0, insertAt)}\u0640${text.substring(insertAt)}';
+    final nextWord = number == null ? nextText : '$nextText $number';
+    final before = _wordWidth(stretched[wordIndex], fontSize);
+    final after = _wordWidth(nextWord, fontSize);
+    if (after <= before) {
+      usedOnWord[wordIndex] = maxPerWord;
+      continue;
+    }
+    if (width + (after - before) > maxWidth + 0.4) break;
+    stretched[wordIndex] = nextWord;
+    width += after - before;
+    usedOnWord[wordIndex] = (usedOnWord[wordIndex] ?? 0) + 1;
+    added++;
+  }
+
+  return _JustifiedLine(words: stretched, fillWidth: true);
+}
+
+double _wordWidth(String raw, double fontSize) {
+  final (text, number) = _splitVerseNumber(raw);
+  var width = 0.0;
+  if (text.isNotEmpty) {
+    width += _textWidth(text, fontSize);
+  }
+  width += _wordGap;
+  if (number != null) {
+    if (text.isNotEmpty) width += fontSize * _markerGapScale;
+    width += fontSize * _markerScale;
+  }
+  return width;
+}
+
+double _textWidth(String text, double fontSize) {
+  return (TextPainter(
+    text: TextSpan(
+      text: text,
+      style: TextStyle(
+        fontFamily: AppTheme.adhkarArabicFontFamily,
+        fontSize: fontSize,
+        height: 1.15,
+      ),
+    ),
+    textDirection: TextDirection.rtl,
+    maxLines: 1,
+  )..layout())
+      .width;
+}
+
+/// Insertion points after a connecting letter, skipping vowel marks.
+List<int> _kashidaInsertIndexes(String word) {
+  final indexes = <int>[];
+  final units = word.codeUnits;
+  for (var i = 0; i < units.length; i++) {
+    final current = units[i];
+    if (!_isArabicLetter(current) || !_connectsToNext(current)) continue;
+    var j = i + 1;
+    while (j < units.length && _isCombiningMark(units[j])) {
+      j++;
+    }
+    if (j >= units.length) continue;
+    final next = units[j];
+    if (_isArabicLetter(next) && _connectsToPrev(next)) {
+      indexes.add(j);
+    }
+  }
+  return indexes;
+}
+
+bool _isArabicLetter(int code) {
+  return (code >= 0x0621 && code <= 0x064A) ||
+      code == 0x0640 ||
+      (code >= 0x066E && code <= 0x06D3) ||
+      code == 0x06D5 ||
+      code == 0x06EE ||
+      code == 0x06EF ||
+      code == 0x06FF;
+}
+
+bool _isCombiningMark(int code) {
+  return (code >= 0x064B && code <= 0x065F) ||
+      code == 0x0670 ||
+      (code >= 0x06D6 && code <= 0x06ED) ||
+      (code >= 0x08D3 && code <= 0x08FF);
+}
+
+bool _connectsToNext(int code) {
+  const rightJoining = {
+    0x0621, // ء
+    0x0622, // آ
+    0x0623, // أ
+    0x0624, // ؤ
+    0x0625, // إ
+    0x0627, // ا
+    0x0629, // ة
+    0x062F, // د
+    0x0630, // ذ
+    0x0631, // ر
+    0x0632, // ز
+    0x0648, // و
+    0x0649, // ى
+    0x0671, // ٱ
+    0x0672,
+    0x0673,
+    0x0675,
+    0x0690,
+    0x06C0,
+    0x06D2,
+    0x06D3,
+  };
+  return _isArabicLetter(code) && !rightJoining.contains(code);
+}
+
+bool _connectsToPrev(int code) {
+  return _isArabicLetter(code) && code != 0x0621;
 }
 
 class _AyahWord extends StatelessWidget {
