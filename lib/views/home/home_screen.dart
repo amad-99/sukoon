@@ -237,18 +237,38 @@ class _CountdownCard extends StatefulWidget {
   State<_CountdownCard> createState() => _CountdownCardState();
 }
 
-class _CountdownCardState extends State<_CountdownCard> {
+class _CountdownCardState extends State<_CountdownCard>
+    with WidgetsBindingObserver {
   Timer? _tick;
   late Duration _remaining;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _remaining = _computeRemaining();
+    _startTicker();
+  }
+
+  void _startTicker() {
+    _tick?.cancel();
     _tick = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted) return;
       setState(() => _remaining = _computeRemaining());
     });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      if (!mounted) return;
+      setState(() => _remaining = _computeRemaining());
+      _startTicker();
+    } else if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden) {
+      _tick?.cancel();
+      _tick = null;
+    }
   }
 
   @override
@@ -262,6 +282,7 @@ class _CountdownCardState extends State<_CountdownCard> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _tick?.cancel();
     super.dispose();
   }

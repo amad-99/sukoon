@@ -55,12 +55,7 @@
         <service
             android:name=".PrayerGuardService"
             android:exported="false"
-            android:foregroundServiceType="specialUse"
-            android:stopWithTask="false">
-            <property
-                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="prayer_widget_and_mute_guard" />
-        </service>
+            android:stopWithTask="true" />
 
         <receiver
             android:name=".PrayerGuardReceiver"

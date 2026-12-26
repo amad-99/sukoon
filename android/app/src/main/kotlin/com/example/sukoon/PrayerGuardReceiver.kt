@@ -15,13 +15,14 @@ class PrayerGuardReceiver : BroadcastReceiver() {
         wakeLock.setReferenceCounted(false)
         wakeLock.acquire(20_000L)
         try {
-            PrayerGuardService.sync(context)
             PrayerScheduleExtender.ensureFresh(context)
             if (PrayerWidgetUpdater.anyWidgetPresent(context)) {
                 PrayerWidgetUpdater.updateAll(context)
+            } else {
+                MutePlanner.catchUp(context)
+                MutePlanner.rearm(context, force = true)
             }
-            MutePlanner.catchUp(context)
-            MutePlanner.rearm(context, force = true)
+            PrayerGuardService.cancelNotifications(context)
             PrayerWidgetUpdater.scheduleHeartbeat(context)
         } catch (e: Exception) {
             Log.e("SukoonGuard", "heartbeat failed: ${e.message}", e)

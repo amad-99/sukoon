@@ -34,8 +34,6 @@ class MuteKeeperService : Service() {
                 return
             }
             apply(mode)
-            // Refresh wake lock so long mute windows stay reliable.
-            acquireWakeLock()
             handler.postDelayed(this, REAPPLY_MS)
         }
     }
@@ -56,7 +54,6 @@ class MuteKeeperService : Service() {
                     return START_NOT_STICKY
                 }
                 startAsForeground()
-                acquireWakeLock()
                 apply(mode)
                 handler.removeCallbacks(reapplyRunnable)
                 handler.postDelayed(reapplyRunnable, REAPPLY_MS)
@@ -90,9 +87,14 @@ class MuteKeeperService : Service() {
                 )
                 .apply()
         }
-        val ok = MuteAlarmReceiver.applyMute(audio, nm, mode)
-        prefs.edit().putBoolean(MuteAlarmReceiver.KEY_MUTED, ok).apply()
-        Log.i(TAG, "keeper reapply mode=$mode ok=$ok")
+        acquireWakeLock()
+        try {
+            val ok = MuteAlarmReceiver.applyMute(audio, nm, mode)
+            prefs.edit().putBoolean(MuteAlarmReceiver.KEY_MUTED, ok).apply()
+            Log.i(TAG, "keeper reapply mode=$mode ok=$ok")
+        } finally {
+            releaseWakeLock()
+        }
     }
 
     private fun stopAndRestore() {
@@ -128,6 +130,9 @@ class MuteKeeperService : Service() {
                     .setSmallIcon(android.R.drawable.ic_lock_silent_mode)
                     .setContentIntent(openApp)
                     .setOngoing(true)
+                    .setOnlyAlertOnce(true)
+                    .setShowWhen(false)
+                    .setPriority(Notification.PRIORITY_LOW)
                     .build()
             } else {
                 @Suppress("DEPRECATION")
@@ -137,6 +142,9 @@ class MuteKeeperService : Service() {
                     .setSmallIcon(android.R.drawable.ic_lock_silent_mode)
                     .setContentIntent(openApp)
                     .setOngoing(true)
+                    .setOnlyAlertOnce(true)
+                    .setShowWhen(false)
+                    .setPriority(Notification.PRIORITY_LOW)
                     .build()
             }
 
@@ -179,8 +187,8 @@ class MuteKeeperService : Service() {
         } catch (_: Exception) {
         }
         try {
-            // 10-minute chunks; reapplyRunnable refreshes before expiry.
-            wakeLock?.acquire(10 * 60 * 1000L)
+            // Short lock only while ringer/DND is being applied.
+            wakeLock?.acquire(15_000L)
         } catch (e: Exception) {
             Log.w(TAG, "wakelock acquire failed: ${e.message}")
         }
@@ -198,7 +206,7 @@ class MuteKeeperService : Service() {
         private const val TAG = "SukoonMute"
         private const val CHANNEL_ID = "sukoon_mute_keeper"
         private const val NOTIF_ID = 71001
-        private const val REAPPLY_MS = 20_000L
+        private const val REAPPLY_MS = 60_000L
         const val ACTION_START = "com.example.sukoon.MUTE_KEEPER_START"
         const val ACTION_STOP = "com.example.sukoon.MUTE_KEEPER_STOP"
         const val EXTRA_MODE = "mode"

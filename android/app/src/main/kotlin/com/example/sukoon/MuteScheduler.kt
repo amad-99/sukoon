@@ -19,6 +19,7 @@ object MuteScheduler {
         for (i in 0 until MAX_WINDOWS) {
             am.cancel(pending(context, requestEnter(i), MuteAlarmReceiver.ACTION_ENTER))
             am.cancel(pending(context, requestExit(i), MuteAlarmReceiver.ACTION_EXIT))
+            am.cancel(pending(context, requestEnterBackup(i), MuteAlarmReceiver.ACTION_ENTER))
         }
         if (restoreMute) {
             MuteKeeperService.stop(context)
@@ -74,6 +75,21 @@ object MuteScheduler {
                         end,
                     ),
                 )
+                // Backup if the OEM drops the primary ENTER alarm.
+                val backupAt = start + 45_000L
+                if (backupAt < end) {
+                    setQuietBackup(
+                        am,
+                        backupAt,
+                        pending(
+                            context,
+                            requestEnterBackup(index),
+                            MuteAlarmReceiver.ACTION_ENTER,
+                            mode,
+                            end,
+                        ),
+                    )
+                }
             } else {
                 // Already inside window — start keeper immediately.
                 MuteKeeperService.start(context, mode, end)
@@ -101,6 +117,7 @@ object MuteScheduler {
 
     private fun requestEnter(i: Int) = 4000 + i * 2
     private fun requestExit(i: Int) = 4001 + i * 2
+    private fun requestEnterBackup(i: Int) = 5000 + i
 
     private fun pending(
         context: Context,
@@ -169,6 +186,22 @@ object MuteScheduler {
             } else {
                 am.set(AlarmManager.RTC_WAKEUP, triggerAt, pi)
             }
+        }
+    }
+
+    private fun setQuietBackup(
+        am: AlarmManager,
+        triggerAt: Long,
+        pi: PendingIntent,
+    ) {
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pi)
+            } else {
+                am.setExact(AlarmManager.RTC_WAKEUP, triggerAt, pi)
+            }
+        } catch (_: SecurityException) {
+            am.set(AlarmManager.RTC_WAKEUP, triggerAt, pi)
         }
     }
 }

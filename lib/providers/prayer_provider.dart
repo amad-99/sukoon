@@ -53,11 +53,21 @@ class PrayerProvider extends ChangeNotifier {
   LocationService get locationService => _locationService;
 
   Future<void> init() async {
-    _ticker?.cancel();
-    _ticker = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
+    _startTicker();
     await refresh();
     // Fresh GPS after UI is ready — never blocks splash.
     unawaited(_refreshGpsInBackground());
+  }
+
+  void _startTicker() {
+    _ticker?.cancel();
+    _ticker = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
+  }
+
+  /// Stop the 1s UI/mute ticker while the app is in the background.
+  void onAppPaused() {
+    _ticker?.cancel();
+    _ticker = null;
   }
 
   void _onSettingsChanged() {
@@ -184,6 +194,8 @@ class PrayerProvider extends ChangeNotifier {
 
   /// Call when the app returns to foreground (e.g. after DND permission screen).
   Future<void> onAppResumed() async {
+    _startTicker();
+    _tick();
     await refresh();
   }
 

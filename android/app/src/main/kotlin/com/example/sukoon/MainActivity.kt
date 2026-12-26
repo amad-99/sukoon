@@ -18,14 +18,15 @@ class MainActivity : FlutterActivity() {
 
     override fun onStart() {
         super.onStart()
-        // The app is open, so the background guard notification is not needed.
         AppVisibility.inForeground = true
+        // Drop any leftover always-on guard notification from older builds.
         PrayerGuardService.stop(applicationContext)
+        PrayerGuardService.cancelNotifications(applicationContext)
     }
 
     override fun onStop() {
         AppVisibility.inForeground = false
-        // Keep widgets and mute alive after the user leaves the app.
+        // Keep widgets and mute armed after the user leaves the app.
         PrayerGuardService.sync(applicationContext)
         super.onStop()
     }

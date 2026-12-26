@@ -41,7 +41,23 @@ object PrayerWidgetUpdater {
         // Any wake-up is a chance to repair mute alarms an OEM may have dropped.
         MutePlanner.catchUp(context)
         MutePlanner.rearm(context)
-        PrayerGuardService.sync(context)
+        PrayerGuardService.stop(context)
+        PrayerGuardService.cancelNotifications(context)
+        scheduleHeartbeat(context)
+    }
+
+    /**
+     * Unlock / screen-on: redraw widgets and apply mute if a window is active.
+     * Avoid re-arming every AlarmClock on each unlock — that burns battery.
+     */
+    fun onUserPresent(context: Context) {
+        PrayerScheduleExtender.ensureFresh(context)
+        if (anyWidgetPresent(context)) {
+            refreshViews(context)
+        }
+        MutePlanner.catchUp(context)
+        MutePlanner.rearm(context)
+        PrayerGuardService.cancelNotifications(context)
         scheduleHeartbeat(context)
     }
 
@@ -174,11 +190,12 @@ object PrayerWidgetUpdater {
 
         val refreshIn = when {
             next == null -> 30 * MINUTE_MS
-            next.timeMs - now <= 5 * MINUTE_MS -> 30_000L
-            else -> 15 * MINUTE_MS
+            next.timeMs - now <= 5 * MINUTE_MS -> 60_000L
+            else -> 30 * MINUTE_MS
         }
-        // AlarmClock survives Doze / OEM idle better than setExactAndAllowWhileIdle.
-        setWake(context, am, now + refreshIn, tickPending(context), "refresh")
+        // Countdown seconds are drawn by the launcher Chronometer. A quiet exact
+        // refresh is enough here; AlarmClock is reserved for prayer flips.
+        setQuietExact(am, now + refreshIn, tickPending(context), "refresh")
 
         // Arm the next several prayer flips so one dropped alarm cannot stall
         // the widget for days.
@@ -206,8 +223,9 @@ object PrayerWidgetUpdater {
             return
         }
         val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        setWake(
-            context,
+        // Quiet exact: keeps the status bar free of a permanent alarm-clock icon.
+        // Prayer flips and mute windows still use AlarmClock.
+        setQuietExact(
             am,
             System.currentTimeMillis() + 15 * MINUTE_MS,
             heartbeatPending(context),
