@@ -263,5 +263,9 @@
       "month": { "type": "String" },
       "year": { "type": "int" }
     }
-  }
+  },
+  "quitTitle": "دەرچوون لە سوکون؟",
+  "quitMessage": "دەتەوێت لە ئەپەکە دەربچیت؟",
+  "quitConfirm": "دەرچوون",
+  "quitCancel": "پاشگەزبوونەوە"
 }

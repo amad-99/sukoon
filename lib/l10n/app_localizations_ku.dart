@@ -658,4 +658,16 @@ class AppLocalizationsKu extends AppLocalizations {
   String hijriDateLine(int day, String month, int year) {
     return '$day $month $year ک.م';
   }
+
+  @override
+  String get quitTitle => 'دەرچوون لە سوکون؟';
+
+  @override
+  String get quitMessage => 'دەتەوێت لە ئەپەکە دەربچیت؟';
+
+  @override
+  String get quitConfirm => 'دەرچوون';
+
+  @override
+  String get quitCancel => 'پاشگەزبوونەوە';
 }

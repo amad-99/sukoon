@@ -657,4 +657,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String hijriDateLine(int day, String month, int year) {
     return '$day $month $year AH';
   }
+
+  @override
+  String get quitTitle => 'Quit Sukoon?';
+
+  @override
+  String get quitMessage => 'Do you want to exit the app?';
+
+  @override
+  String get quitConfirm => 'Quit';
+
+  @override
+  String get quitCancel => 'Cancel';
 }

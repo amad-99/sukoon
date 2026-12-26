@@ -651,4 +651,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String hijriDateLine(int day, String month, int year) {
     return '$day $month $year هـ';
   }
+
+  @override
+  String get quitTitle => 'الخروج من سكون؟';
+
+  @override
+  String get quitMessage => 'هل تريد إغلاق التطبيق؟';
+
+  @override
+  String get quitConfirm => 'خروج';
+
+  @override
+  String get quitCancel => 'إلغاء';
 }

@@ -263,5 +263,9 @@
       "month": { "type": "String" },
       "year": { "type": "int" }
     }
-  }
+  },
+  "quitTitle": "الخروج من سكون؟",
+  "quitMessage": "هل تريد إغلاق التطبيق؟",
+  "quitConfirm": "خروج",
+  "quitCancel": "إلغاء"
 }

@@ -272,6 +272,17 @@ class _MushafPageBody extends StatelessWidget {
                     maxHeight: constraints.maxHeight,
                     openingPage: openingPage,
                   );
+                  final headerCount =
+                      page.lines.where((line) => line.isHeader).length;
+                  final ayahCount = page.lines.length - headerCount;
+                  const headerFactor = 1.58 * 0.75;
+                  // Header banner is taller than an ayah line so the full
+                  // surah name sits inside with padding above and below.
+                  final lineHeight = openingPage
+                      ? fontSize * 1.9
+                      : constraints.maxHeight /
+                          (ayahCount + headerCount * headerFactor);
+                  final headerHeight = lineHeight * headerFactor;
                   final lines = [
                     for (var i = 0; i < page.lines.length; i++)
                       _MushafLineView(
@@ -279,9 +290,9 @@ class _MushafPageBody extends StatelessWidget {
                         line: page.lines[i],
                         fontSize: fontSize,
                         maxWidth: constraints.maxWidth,
-                        maxHeight: openingPage
-                            ? fontSize * 1.9
-                            : constraints.maxHeight / 15,
+                        maxHeight: page.lines[i].isHeader
+                            ? headerHeight
+                            : lineHeight,
                         highlightedVerse: highlightedVerse,
                         onCopyVerse: onCopyVerse,
                       ),
@@ -291,8 +302,13 @@ class _MushafPageBody extends StatelessWidget {
                     return Column(
                       children: [
                         const Spacer(flex: 1),
-                        for (final line in lines)
-                          SizedBox(height: fontSize * 1.9, child: line),
+                        for (var i = 0; i < lines.length; i++)
+                          SizedBox(
+                            height: page.lines[i].isHeader
+                                ? headerHeight
+                                : lineHeight,
+                            child: lines[i],
+                          ),
                         const Spacer(flex: 3),
                       ],
                     );
@@ -300,7 +316,11 @@ class _MushafPageBody extends StatelessWidget {
 
                   return Column(
                     children: [
-                      for (final line in lines) Expanded(child: line),
+                      for (var i = 0; i < lines.length; i++)
+                        if (page.lines[i].isHeader)
+                          SizedBox(height: headerHeight, child: lines[i])
+                        else
+                          Expanded(child: lines[i]),
                     ],
                   );
                 },
@@ -507,22 +527,101 @@ class _SurahHeaderGlyph extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final at100 = _glyphWidth(word, 100);
-    final byWidth = at100 <= 0 ? 28.0 : (maxWidth * 100 / at100);
-    final size = math.min(byWidth, maxHeight * 0.92).clamp(16.0, 42.0);
-    return Center(
-      child: Text(
-        word.glyph,
-        textDirection: TextDirection.rtl,
-        textScaler: TextScaler.noScaling,
-        style: TextStyle(
-          fontFamily: word.font,
-          fontSize: size,
-          height: 1,
-          letterSpacing: 0,
-          color: _themeColor,
+    // Printed Madani headers span the full text width; the red surah name
+    // sits in the centre of that banner at the same height as the frame.
+    final bannerHeight = maxHeight;
+    return SizedBox(
+      width: maxWidth,
+      height: bannerHeight,
+      child: CustomPaint(
+        painter: _MushafSurahBannerPainter(color: _themeColor),
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: bannerHeight * 0.72,
+            vertical: bannerHeight * 0.20,
+          ),
+          child: Center(
+            child: FittedBox(
+              fit: BoxFit.contain,
+              child: Text(
+                word.glyph,
+                textDirection: TextDirection.rtl,
+                textScaler: TextScaler.noScaling,
+                style: TextStyle(
+                  fontFamily: word.font,
+                  fontSize: 100,
+                  height: 1,
+                  letterSpacing: 0,
+                  color: _themeColor,
+                ),
+              ),
+            ),
+          ),
         ),
       ),
     );
+  }
+}
+
+/// Full-width ornamental surah banner, matching a printed Mushaf heading.
+class _MushafSurahBannerPainter extends CustomPainter {
+  const _MushafSurahBannerPainter({required this.color});
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final outerStroke = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.15
+      ..strokeJoin = StrokeJoin.round;
+    final innerStroke = Paint()
+      ..color = color.withValues(alpha: 0.78)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.7
+      ..strokeJoin = StrokeJoin.round;
+
+    final outer = RRect.fromRectAndRadius(
+      Rect.fromLTWH(0.8, 0.8, size.width - 1.6, size.height - 1.6),
+      const Radius.circular(2),
+    );
+    final inner = outer.deflate(3.1);
+    canvas.drawRRect(outer, outerStroke);
+    canvas.drawRRect(inner, innerStroke);
+
+    final midY = size.height / 2;
+    final ornamentR = size.height * 0.28;
+    _drawSideOrnament(canvas, Offset(size.height * 0.52, midY), ornamentR, outerStroke, innerStroke);
+    _drawSideOrnament(
+      canvas,
+      Offset(size.width - size.height * 0.52, midY),
+      ornamentR,
+      outerStroke,
+      innerStroke,
+    );
+  }
+
+  void _drawSideOrnament(
+    Canvas canvas,
+    Offset center,
+    double radius,
+    Paint outer,
+    Paint inner,
+  ) {
+    canvas.drawCircle(center, radius, outer);
+    canvas.drawCircle(center, radius * 0.58, inner);
+    final diamond = Path()
+      ..moveTo(center.dx, center.dy - radius * 0.34)
+      ..lineTo(center.dx + radius * 0.34, center.dy)
+      ..lineTo(center.dx, center.dy + radius * 0.34)
+      ..lineTo(center.dx - radius * 0.34, center.dy)
+      ..close();
+    canvas.drawPath(diamond, inner);
+  }
+
+  @override
+  bool shouldRepaint(covariant _MushafSurahBannerPainter oldDelegate) {
+    return oldDelegate.color != color;
   }
 }

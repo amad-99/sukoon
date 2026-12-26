@@ -299,5 +299,9 @@
       "month": { "type": "String" },
       "year": { "type": "int" }
     }
-  }
+  },
+  "quitTitle": "Quit Sukoon?",
+  "quitMessage": "Do you want to exit the app?",
+  "quitConfirm": "Quit",
+  "quitCancel": "Cancel"
 }

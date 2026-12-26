@@ -1275,6 +1275,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{day} {month} {year} AH'**
   String hijriDateLine(int day, String month, int year);
+
+  /// No description provided for @quitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Quit Sukoon?'**
+  String get quitTitle;
+
+  /// No description provided for @quitMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Do you want to exit the app?'**
+  String get quitMessage;
+
+  /// No description provided for @quitConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Quit'**
+  String get quitConfirm;
+
+  /// No description provided for @quitCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get quitCancel;
 }
 
 class _AppLocalizationsDelegate
