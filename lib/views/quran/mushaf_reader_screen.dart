@@ -37,6 +37,8 @@ class MushafReaderScreen extends StatefulWidget {
 }
 
 class _MushafReaderScreenState extends State<MushafReaderScreen> {
+  static const _screenChannel = MethodChannel('sukoon/screen');
+
   late final PageController _controller;
   late int _page;
   String? _highlightedVerse;
@@ -50,12 +52,20 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
     _savePage(_page);
     _preloadAround(_page);
     _loadBookmarks();
+    _keepScreenOn(true);
   }
 
   @override
   void dispose() {
+    _keepScreenOn(false);
     _controller.dispose();
     super.dispose();
+  }
+
+  Future<void> _keepScreenOn(bool on) async {
+    try {
+      await _screenChannel.invokeMethod<void>('setKeepScreenOn', {'on': on});
+    } catch (_) {}
   }
 
   Future<void> _savePage(int page) async {
@@ -73,12 +83,27 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
     final repo = QuranRepository.instance;
     for (final n in [page - 1, page, page + 1]) {
       if (n < 1 || n > 604) continue;
-      Qcf4Fonts.ensurePage(repo.page(n).font);
+      Qcf4Fonts.ensureAll(_fontsForPage(repo.page(n)));
+    }
+  }
+
+  static Iterable<String> _fontsForPage(MushafPage page) sync* {
+    yield page.font;
+    for (final line in page.lines) {
+      for (final word in line.words) {
+        yield word.font;
+      }
     }
   }
 
   Future<void> _copyVerse(String verseKey) async {
     if (verseKey.isEmpty) return;
+    // Holding the same verse again clears the highlight.
+    if (_highlightedVerse == verseKey) {
+      setState(() => _highlightedVerse = null);
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      return;
+    }
     final text = QuranRepository.instance.verseText(verseKey);
     if (text == null || text.isEmpty) return;
     setState(() => _highlightedVerse = verseKey);
@@ -180,14 +205,18 @@ class _MushafPageViewState extends State<_MushafPageView> {
   @override
   void initState() {
     super.initState();
-    _fonts = Qcf4Fonts.ensurePage(widget.page.font);
+    _fonts = Qcf4Fonts.ensureAll(
+      _MushafReaderScreenState._fontsForPage(widget.page),
+    );
   }
 
   @override
   void didUpdateWidget(covariant _MushafPageView oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.page.font != widget.page.font) {
-      _fonts = Qcf4Fonts.ensurePage(widget.page.font);
+    if (oldWidget.page.number != widget.page.number) {
+      _fonts = Qcf4Fonts.ensureAll(
+        _MushafReaderScreenState._fontsForPage(widget.page),
+      );
     }
   }
 

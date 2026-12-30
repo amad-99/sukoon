@@ -34,9 +34,16 @@ class Qcf4Fonts {
   }
 
   static Future<void> ensurePage(String pageFont) {
+    return ensureAll([qbsml, pageFont]);
+  }
+
+  /// Loads every QCF family a page actually draws, including Bismillah.
+  /// Bismillah glyphs live in [QCF4_Hafs_01] even when the page font differs;
+  /// skipping that family paints a missing-glyph box under the surah name.
+  static Future<void> ensureAll(Iterable<String> families) {
     return Future.wait([
-      ensure(qbsml),
-      ensure(pageFont),
+      for (final family in families.toSet())
+        if (family.isNotEmpty) ensure(family),
     ]);
   }
 }
